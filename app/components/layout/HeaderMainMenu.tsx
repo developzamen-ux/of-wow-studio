@@ -1,3 +1,4 @@
+import { internalStoreUrl } from '../ofwow/catalog';
 import {
   useEffect,
   useLayoutEffect,
@@ -251,7 +252,7 @@ function MenuEntry({ item, root }: { item: MenuItem; root: boolean }) {
         </a>
       ) : (
         <Link
-          to={item.url}
+          to={internalStoreUrl(item.url)}
           {...(item.target && item.target !== '_self'
             ? { target: item.target, rel: 'noopener noreferrer' }
             : {})}

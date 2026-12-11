@@ -1,3 +1,4 @@
+import { ContinueBrowsing } from '../ofwow/Storefront';
 import { useCallback, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SallaConditionalOffer } from '@salla.sa/twilight-components-react/conditional-offer';
@@ -114,9 +115,8 @@ function CartPageContent({ page }: CartPageProps) {
         <NoContent
           icon="sicon-shopping-bag"
           message={t('pages.cart.empty_cart', 'Your cart is empty')}
-          actionLabel={t('common.elements.back_home', 'Back to Home')}
-          actionUrl="/"
         />
+        <ContinueBrowsing />
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import { ApprovedHome } from '../components/ofwow/ApprovedHome';
 // @auto-generated
 import { createFileRoute } from '@tanstack/react-router';
 import { Home } from '@salla.sa/twilight-theme-engine/routes/home';
@@ -22,6 +23,5 @@ export const Route = createFileRoute('/{-$locale}/')({
  * following React best practices for data fetching in route components.
  */
 function HomeComponent() {
-  const data: HomeLoaderData = Route.useLoaderData();
-  return <Home.Component {...data} />;
+  return <ApprovedHome />;
 }

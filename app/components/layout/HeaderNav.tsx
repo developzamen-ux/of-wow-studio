@@ -1,3 +1,4 @@
+import { internalStoreUrl } from '../ofwow/catalog';
 import {
   Fragment,
   memo,
@@ -157,7 +158,7 @@ function NavColumn({
       {parent && isLinkable(parent.url) && (
         <li>
           <Link
-            to={parent.url}
+            to={internalStoreUrl(parent.url)}
             className="site-nav-drawer__browse-all"
             onClick={onClose}
             {...linkTarget(parent)}
@@ -186,7 +187,7 @@ function NavColumn({
             </button>
           ) : (
             <Link
-              to={item.url}
+              to={internalStoreUrl(item.url)}
               className="site-nav-drawer__link"
               onClick={onClose}
               {...linkTarget(item)}
@@ -225,13 +226,13 @@ function NavHead({ canGoBack, onBack, onClose }: NavHeadProps) {
         >
           <ArrowLeftIcon aria-hidden="true" />
         </button>
-        <a className="site-nav-drawer__brand" href={store?.url || '/'} onClick={onClose}>
+        <Link className="site-nav-drawer__brand" to="/" onClick={onClose}>
           {/* Named by the store name below; an alt would repeat it (with an English "logo"). */}
           {/* ~3x the box `.site-nav-drawer__brand img` draws it in (150x40), so the CDN copy
               stays sharp on 2x/3x screens. */}
           <Image src={store?.logo} alt="" width={450} height={120} priority />
           <span className="sr-only">{storeName}</span>
-        </a>
+        </Link>
       </div>
       <button
         type="button"

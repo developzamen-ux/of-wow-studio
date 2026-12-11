@@ -7,9 +7,8 @@ import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summa
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
-import { Link } from '@salla.sa/twilight-theme-engine/common';
+import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
-import { StoreLogo } from '../common/StoreLogo';
 import { ColorSchemeToggle } from './ColorSchemeToggle';
 import { HeartIcon, MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
@@ -157,6 +156,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
     (theme?.settings as { header_show_wishlist?: boolean } | undefined)?.header_show_wishlist !==
     false;
   const navHasContent = useNavHasContent();
+  const isOfWowPreview = (/(?:^|\/)of-wow-preview(?:\/|$)/.test(store?.url || '') || (import.meta.env.DEV && String(import.meta.env.VITE_STORE_DOMAIN) === '709782622'));
   const [navOpenState, setNavOpenState] = useState(false);
   const navOpen = navOpenProp ?? navOpenState;
   const setNavOpen = (open: boolean) => {
@@ -250,7 +250,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
       <div className="site-header__bullet lg:hidden">
         <salla-bullet-delivery-tag data-testid="store-header-bullet-delivery-mobile" />
       </div>
-      {isDefaultLayout ? (
+      {isDefaultLayout && !isOfWowPreview ? (
         <HeaderTopnav />
       ) : (
         <div className="site-header__bullet site-header__bullet--desktop hidden lg:block">
@@ -288,8 +288,9 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               )}
             </div>
 
-            <a className="site-header__brand" href={store?.url || '/'}>
-              <StoreLogo
+            <Link className="site-header__brand" to="/">
+              <Image
+                src="https://cdn.salla.sa/eEmzO/6rAycERPSbCzZd4HXgoB9tbmCwSCIlfn4oprvOxq.png"
                 alt=""
                 priority
                 // ~3x the largest box the CSS draws it in (160x48), so the CDN copy
@@ -300,7 +301,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               {/* With no intro row, the home page's only `<h1>` is the store name here,
                   as in the engine Header. */}
               <BrandName className="sr-only">{store?.name || 'Store'}</BrandName>
-            </a>
+            </Link>
 
             {isDefaultLayout && (
               <nav
@@ -312,18 +313,19 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
             )}
 
             <div className="site-header__actions">
+              <Link to="/account/notifications" className="owr-bell header-action" aria-label="الإشعارات"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 9h16c0-2-2-3-2-9M10 21h4"/></svg></Link>
               <SallaUserMenu avatarOnly showHeader relativeDropdown className="header-action" />
               {store?.scope && canSwitchScope(store.scope) && (
                 <ScopeButton label={store.scope.name || t('blocks.header.branches', 'Branches')} />
               )}
-              {showWishlist && (
+              {showWishlist && !isOfWowPreview && (
                 <WishlistButton label={t('blocks.header.wishlist', 'Wishlist')} />
               )}
               <SallaCartSummary className="header-action">
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />
               </SallaCartSummary>
-              <SearchButton label={searchLabel} />
-              <ColorSchemeToggle />
+              <button type="button" className="owr-search-trigger" aria-label={searchLabel} onClick={openSearch}><SearchIcon aria-hidden="true"/><span>ابحث</span></button>
+              {!isOfWowPreview && <ColorSchemeToggle />}
             </div>
           </div>
         </div>
