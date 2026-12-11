@@ -1,3 +1,5 @@
+import { PackComparison } from '../ofwow/Storefront';
+import { modeFor } from '../ofwow/catalog';
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
@@ -387,7 +389,12 @@ function CategoryTestimonialsBlock({ enabled }: { enabled: boolean }) {
  * persist in `localStorage`. Upgrade notes: `FORKS.md`.
  */
 
-export function ProductListPage({
+export function ProductListPage(props: ProductListLoaderData) {
+  const location = useLocation();
+  return modeFor(location.pathname) ? <PackComparison /> : <NativeProductList {...props} />;
+}
+
+function NativeProductList({
   page,
   source,
   query,
