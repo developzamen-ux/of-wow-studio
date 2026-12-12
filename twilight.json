@@ -664,6 +664,17 @@
             ]
         },
         {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-flash",
+            "id": "ofwow_quickbuy",
+            "label": "الشراء السريع في أقسام البطاقات",
+            "description": "القسم الذي كل منتجاته رقمية (بطاقات، أكواد، شحن) يظهر كخطوات: اختر الفئة ثم أكمل الشراء في نفس الصفحة.",
+            "value": true,
+            "selected": true,
+            "required": false
+        },
+        {
             "type": "string",
             "format": "text",
             "icon": "sicon-file",

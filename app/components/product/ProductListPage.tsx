@@ -1,5 +1,4 @@
-import { PackComparison } from '../ofwow/Storefront';
-import { modeFor } from '../ofwow/catalog';
+import { QuickBuy, isQuickBuyListing } from '../ofwow/QuickBuy';
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
@@ -390,8 +389,15 @@ function CategoryTestimonialsBlock({ enabled }: { enabled: boolean }) {
  */
 
 export function ProductListPage(props: ProductListLoaderData) {
-  const location = useLocation();
-  return modeFor(location.pathname) ? <PackComparison /> : <NativeProductList {...props} />;
+  const { theme } = useTwilight();
+  const store = useStore();
+  if (!isQuickBuyListing(theme?.settings, props)) return <NativeProductList {...props} />;
+  return (
+    <>
+      <QuickBuy {...props} />
+      <CategoryTestimonialsBlock enabled={!!store?.settings?.category?.testimonial_enabled} />
+    </>
+  );
 }
 
 function NativeProductList({
