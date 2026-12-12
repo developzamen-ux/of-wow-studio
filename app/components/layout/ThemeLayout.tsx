@@ -1,5 +1,5 @@
-import { NativeAccountLinks } from '../ofwow/NativeLinks';
-import { StoreLinks } from '../ofwow/Storefront';
+import { NativeAccountLinks } from '../games/NativeLinks';
+import { accentColor } from '../../lib/accentColor';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
@@ -192,17 +192,18 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     ? ' square-photos--cover'
     : '';
 
-  const isOfWowPreview = (/(?:^|\/)of-wow-preview(?:\/|$)/.test(store?.url || '') || (import.meta.env.DEV && String(import.meta.env.VITE_STORE_DOMAIN) === '709782622'));
-  const isComparison = /\/c(?:809743094|1125432062|485612031|984831467)\/?$/.test(pathname);
+  const accent = accentColor(theme?.settings);
   return (
     <>
+      {/* The merchant's accent colour, server-rendered so the first paint already has it. */}
+      {accent && <style>{`:root{--gx-accent:${accent}}`}</style>}
       <div
-        className={`owr-app${isOfWowPreview ? ' owr-exact-dev' : ''}${isComparison ? ' owr-comparison-route' : ''} app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}`}
+        className={`owr-app app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}`}
         suppressHydrationWarning
       >
         <Header navOpen={navOpen} onNavOpenChange={setNavOpen} />
         <NavProgress />
-        {!isComparison && <MobilePageTitleBar />}
+        <MobilePageTitleBar />
         <main id="main-content" className="flex-1">
           {children}
         </main>
@@ -210,9 +211,8 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
             once the SDK is ready, which can be before a boundary hydrates, and some insert next
             to `.store-footer` (a "recently viewed" section on agran): inside a boundary still
             waiting, React found their nodes, failed to hydrate (React #418) and dropped them. */}
-        <StoreLinks />
         <Footer />
-        {!isComparison && <MobileBottomBar
+        <MobileBottomBar
           navOpen={navOpen}
           onOpenNav={() => setNavOpen(true)}
           onCloseNav={() => setNavOpen(false)}
@@ -220,7 +220,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
           onAccountOpenChange={setAccountOpen}
           secondSheetOpen={importantLinksOpen}
           onCloseSecondSheet={() => setImportantLinksOpen(false)}
-        />}
+        />
       </div>
 
       <MobileAccountSheet

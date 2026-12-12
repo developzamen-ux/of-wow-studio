@@ -314,11 +314,11 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
 }
 
 .mobile-bottom-bar__item.is-active {
-  color: #261744;
+  color: color-mix(in oklab, var(--color-primary) 70%, black);
 
   .mobile-bottom-bar__icon {
-    background: #ede6f8;
-    color: #41297a;
+    background: color-mix(in oklab, var(--color-primary) 10%, white);
+    color: var(--color-primary);
   }
 
   .mobile-bottom-bar__label {
@@ -327,15 +327,15 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
 }
 
 .mobile-bottom-bar__item--quick {
-  color: #41297a;
+  color: var(--color-primary);
 
   .mobile-bottom-bar__icon {
     width: 58px;
     height: 58px;
     margin-top: -26px;
-    background: #ffe681;
-    color: #41297a;
-    box-shadow: 0 0 0 6px #fff, 0 10px 20px -6px rgb(201 160 0 / 0.75), inset 0 0 0 1px #c9a000;
+    background: color-mix(in oklab, var(--gx-accent) 49%, white);
+    color: var(--color-primary);
+    box-shadow: 0 0 0 6px #fff, 0 10px 20px -6px rgb(201 160 0 / 0.75), inset 0 0 0 1px color-mix(in oklab, var(--gx-accent) 86%, black);
   }
 
   svg {
@@ -347,11 +347,11 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
 }
 
 .mobile-bottom-bar__item--quick:active .mobile-bottom-bar__icon {
-  background: #f2c800;
+  background: var(--gx-accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .mobile-bottom-bar__item:not(.is-active):not(.mobile-bottom-bar__item--quick):hover .mobile-bottom-bar__icon {
-    background: #f2eef8;
+    background: color-mix(in oklab, var(--color-primary) 7%, white);
   }
 }

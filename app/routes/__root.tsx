@@ -26,7 +26,7 @@ import productCriticalCss from '../styles/critical-product.scss?inline';
 // Dev-only: reads the theme's local twilight.json (settings + components),
 // fills defaults, and lets you edit them live. Imported from the engine's `/dev`
 // subpath under an import.meta.env.DEV gate so it is tree-shaken from prod builds.
-const DevSettingsWidget = import.meta.env.DEV && import.meta.env.VITE_OFWOW_SHOW_DEV_WIDGET === '1'
+const DevSettingsWidget = import.meta.env.DEV && import.meta.env.VITE_SHOW_DEV_WIDGET === '1'
   ? lazy(() =>
       import('@salla.sa/twilight-theme-engine/dev').then((m) => ({ default: m.DevSettingsWidget }))
     )

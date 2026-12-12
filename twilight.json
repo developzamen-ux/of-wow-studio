@@ -562,9 +562,36 @@
         {
             "type": "static",
             "format": "title",
-            "id": "static-label-ofwow-header",
-            "value": "<div class='rounded-lg' style='background-color: #3b1f6b; display: flex; justify-content: center; align-items: center;padding: 15px;margin-bottom: 20px !important; flex-direction: column;gap: 15px;'><h6 style='color: #ffffff;font-size: 15px; font-weight: bold;'>أوف واو: رأس الصفحة</h6></div>",
+            "id": "static-label-games-header",
+            "value": "<div class='rounded-lg' style='background-color: #2d1d54; display: flex; justify-content: center; align-items: center;padding: 15px;margin-bottom: 20px !important; flex-direction: column;gap: 15px;'><h6 style='color: #ffffff;font-size: 15px; font-weight: bold;'>رأس الصفحة</h6></div>",
             "variant": "h6",
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "type": "string",
+            "format": "color",
+            "icon": "sicon-color-palette",
+            "id": "accent_color",
+            "label": "لون التمييز",
+            "description": "لون الأزرار البارزة مثل «اشترِ الآن» والفئة المختارة. الألوان البنفسجية في الثيم تتبع اللون الأساسي للمتجر.",
+            "value": "#f6c544",
+            "required": false,
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-toggle-off",
+            "id": "header_show_topnav",
+            "label": "شريط علوي (تواصل، اللغة، العملة)",
+            "description": "شريط رفيع فوق رأس الصفحة فيه وسائل التواصل وتبديل اللغة والعملة. مخفي افتراضيًا، واللغة والعملة موجودة في القائمة الجانبية.",
+            "value": false,
+            "selected": false,
+            "required": false,
             "groups": [
                 "header"
             ]
@@ -573,7 +600,7 @@
             "type": "string",
             "format": "text",
             "icon": "sicon-megaphone",
-            "id": "ofwow_announcement_text",
+            "id": "announcement_text",
             "label": "نص شريط الإعلان",
             "description": "سطر ذهبي فوق رأس الصفحة. اتركه فارغًا لإخفائه.",
             "value": "معكم 24/7 على الواتساب، إحنا هنا لخدمتكم دائمًا",
@@ -587,7 +614,7 @@
             "type": "string",
             "format": "text",
             "icon": "sicon-link",
-            "id": "ofwow_announcement_url",
+            "id": "announcement_url",
             "label": "رابط شريط الإعلان (اختياري)",
             "description": "رابط داخل المتجر مثل /offers، أو رابط كامل يبدأ بـ https://",
             "value": null,
@@ -601,7 +628,7 @@
             "type": "string",
             "format": "text",
             "icon": "sicon-search",
-            "id": "ofwow_search_placeholder",
+            "id": "search_placeholder",
             "label": "نص خانة البحث",
             "description": null,
             "value": "ابحث عن أي لعبة أو بطاقة تبيها هنا!",
@@ -615,7 +642,7 @@
             "type": "boolean",
             "format": "switch",
             "icon": "sicon-toggle-off",
-            "id": "ofwow_header_whatsapp",
+            "id": "header_whatsapp",
             "label": "زر واتساب في رأس الصفحة",
             "description": "يظهر عند إضافة رقم واتساب في بيانات التواصل للمتجر.",
             "value": true,
@@ -628,8 +655,8 @@
         {
             "type": "static",
             "format": "title",
-            "id": "static-label-ofwow-footer",
-            "value": "<div class='rounded-lg' style='background-color: #3b1f6b; display: flex; justify-content: center; align-items: center;padding: 15px;margin-bottom: 20px !important; flex-direction: column;gap: 15px;'><h6 style='color: #ffffff;font-size: 15px; font-weight: bold;'>أوف واو: تذييل الصفحة</h6></div>",
+            "id": "static-label-games-footer",
+            "value": "<div class='rounded-lg' style='background-color: #2d1d54; display: flex; justify-content: center; align-items: center;padding: 15px;margin-bottom: 20px !important; flex-direction: column;gap: 15px;'><h6 style='color: #ffffff;font-size: 15px; font-weight: bold;'>تذييل الصفحة</h6></div>",
             "variant": "h6",
             "groups": [
                 "footer"
@@ -639,9 +666,9 @@
             "type": "boolean",
             "format": "switch",
             "icon": "sicon-toggle-off",
-            "id": "ofwow_footer_purple",
-            "label": "تذييل بنفسجي فاخر",
-            "description": "يستبدل ألوان التذييل بهوية أوف واو.",
+            "id": "footer_branded",
+            "label": "تذييل بلون المتجر",
+            "description": "يلوّن التذييل بلون المتجر الأساسي بدل الألوان الفاتحة.",
             "value": true,
             "selected": true,
             "required": false,
@@ -653,7 +680,7 @@
             "type": "boolean",
             "format": "switch",
             "icon": "sicon-toggle-off",
-            "id": "ofwow_footer_apps",
+            "id": "footer_show_apps",
             "label": "إظهار أزرار تحميل التطبيق",
             "description": "فعّلها فقط إذا كان للمتجر تطبيق خاص على App Store أو Google Play.",
             "value": false,
@@ -667,7 +694,7 @@
             "type": "boolean",
             "format": "switch",
             "icon": "sicon-flash",
-            "id": "ofwow_quickbuy",
+            "id": "quick_buy",
             "label": "الشراء السريع في أقسام البطاقات",
             "description": "القسم الذي كل منتجاته رقمية (بطاقات، أكواد، شحن) يظهر كخطوات: اختر الفئة ثم أكمل الشراء في نفس الصفحة.",
             "value": true,
@@ -678,7 +705,7 @@
             "type": "string",
             "format": "text",
             "icon": "sicon-file",
-            "id": "ofwow_cr_number",
+            "id": "cr_number",
             "label": "رقم السجل التجاري",
             "description": "يظهر في التذييل. اتركه فارغًا لإخفائه.",
             "value": null,
@@ -2498,11 +2525,11 @@
         {
             "key": "d8ca74d1-02ef-48fd-83dc-c907e996a0e9",
             "title": {
-                "ar": "أوف واو: البنر الرئيسي",
-                "en": "OF WOW: Hero"
+                "ar": "ألعاب: البنر الرئيسي",
+                "en": "Games: Hero"
             },
             "icon": "sicon-image-carousel",
-            "path": "home.ofwow-hero",
+            "path": "home.games-hero",
             "fields": [
                 {
                     "id": "hero-note",
@@ -2676,11 +2703,11 @@
         {
             "key": "f2fa2538-1709-4308-9215-cb599a06e148",
             "title": {
-                "ar": "أوف واو: شبكة الألعاب والبطاقات",
-                "en": "OF WOW: Games grid"
+                "ar": "ألعاب: شبكة الألعاب والبطاقات",
+                "en": "Games: Games grid"
             },
             "icon": "sicon-grid",
-            "path": "home.ofwow-games",
+            "path": "home.games-grid",
             "fields": [
                 {
                     "type": "string",
@@ -2996,11 +3023,11 @@
         {
             "key": "9a025c5e-2e75-4e1d-98f8-79efdaaa3e9a",
             "title": {
-                "ar": "أوف واو: قسم التقسيط",
-                "en": "OF WOW: Installments"
+                "ar": "ألعاب: قسم التقسيط",
+                "en": "Games: Installments"
             },
             "icon": "sicon-credit-card",
-            "path": "home.ofwow-installment",
+            "path": "home.games-installment",
             "fields": [
                 {
                     "type": "string",
@@ -3167,11 +3194,11 @@
         {
             "key": "f0b9e105-741c-4449-8aa1-c5d1c88559c8",
             "title": {
-                "ar": "أوف واو: مميزات المتجر",
-                "en": "OF WOW: Trust strip"
+                "ar": "ألعاب: مميزات المتجر",
+                "en": "Games: Trust strip"
             },
             "icon": "sicon-shield-check",
-            "path": "home.ofwow-trust",
+            "path": "home.games-trust",
             "fields": [
                 {
                     "id": "items",

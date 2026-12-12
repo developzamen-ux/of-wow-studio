@@ -11,7 +11,7 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({ to, children }: { to: string; children?: unknown }) => <a href={to}>{children as never}</a>,
 }));
 
-const { AnnouncementBar } = await import('../../../app/components/ofwow/AnnouncementBar');
+const { AnnouncementBar } = await import('../../../app/components/games/AnnouncementBar');
 
 describe('whatsappUrl', () => {
   it('turns a number in any format into a wa.me link', () => {
@@ -36,29 +36,29 @@ describe('AnnouncementBar', () => {
   });
 
   it('is in the server HTML, linked when the merchant set a link', () => {
-    settings.ofwow_announcement_text = 'كاش باك 10%';
-    settings.ofwow_announcement_url = '/offers';
+    settings.announcement_text = 'كاش باك 10%';
+    settings.announcement_url = '/offers';
     const html = renderToString(<AnnouncementBar />);
     expect(html).toContain('كاش باك 10%');
     expect(html).toContain('href="/offers"');
   });
 
   it('opens an external link in a new tab', () => {
-    settings.ofwow_announcement_text = 'تابعنا';
-    settings.ofwow_announcement_url = 'https://example.com';
+    settings.announcement_text = 'تابعنا';
+    settings.announcement_url = 'https://example.com';
     render(<AnnouncementBar />);
     expect(screen.getByText('تابعنا').closest('a')?.getAttribute('target')).toBe('_blank');
   });
 
   it('stays closed for the visit once closed, until the text changes', () => {
-    settings.ofwow_announcement_text = 'أهلًا';
+    settings.announcement_text = 'أهلًا';
     const { unmount } = render(<AnnouncementBar />);
     fireEvent.click(screen.getByRole('button', { name: 'إغلاق الإعلان' }));
     expect(screen.queryByText('أهلًا')).toBeNull();
     unmount();
     render(<AnnouncementBar />);
     expect(screen.queryByText('أهلًا')).toBeNull();
-    settings.ofwow_announcement_text = 'عرض جديد';
+    settings.announcement_text = 'عرض جديد';
     render(<AnnouncementBar />);
     expect(screen.getByText('عرض جديد')).toBeTruthy();
   });

@@ -5,7 +5,7 @@ interface Feature {
   text?: string;
 }
 
-export interface OfwowTrustProps {
+export interface TrustStripProps {
   data: { items?: Feature[]; [key: string]: unknown };
 }
 
@@ -21,7 +21,7 @@ const ICONS = [
 ];
 
 /** Short promises (delivery, support, payment) under one row of icons. */
-export const TrustStrip = memo(function TrustStrip({ data }: OfwowTrustProps) {
+export const TrustStrip = memo(function TrustStrip({ data }: TrustStripProps) {
   const items = (data.items ?? []).filter((f) => f.title);
   if (!items.length) return null;
   return (

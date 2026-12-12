@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumb, Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
@@ -6,7 +6,9 @@ import { product as productApi, parseNextPageToken } from '@salla.sa/twilight-th
 import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
-import { quickBuyGroup } from '../../lib/quickBuyGroups';
+import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
+import { buildQuickBuyGroups, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { useStorePath } from '../../hooks/useStorePath';
 
 /** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
 const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
@@ -15,13 +17,13 @@ const MAX_PAGES = 8;
 
 /**
  * True for a category whose products are all digital (cards, codes, top-ups), while the
- * merchant keeps `ofwow_quickbuy` on. Every other listing keeps the regular product grid.
+ * merchant keeps `quick_buy` on. Every other listing keeps the regular product grid.
  */
 export function isQuickBuyListing(
   settings: object | undefined,
   data: Pick<ProductListLoaderData, 'source' | 'products'>
 ): boolean {
-  if ((settings as { ofwow_quickbuy?: unknown } | undefined)?.ofwow_quickbuy === false) return false;
+  if ((settings as { quick_buy?: unknown } | undefined)?.quick_buy === false) return false;
   if (data.source.type !== 'categories') return false;
   const items = data.products ?? [];
   return items.length > 0 && items.every((p) => QUICK_TYPES.has(String(p.type)));
@@ -145,7 +147,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // The loader brings the first page and the API pages by 15 whatever is asked, so a
   // long category (35 UC packs) loads the rest in the browser, page after page.
   const rest = useQuery({
-    queryKey: ['ofwow', 'quick-buy', 'all', source.value],
+    queryKey: ['games', 'quick-buy', 'all', source.value],
     queryFn: async () => {
       const all = new Map<string, Product>();
       let next: { cursor?: string; page?: number } = {};
@@ -182,6 +184,13 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // Switching amounts keeps the current form on screen (dimmed, inert) until the
   // next one's details arrive: no placeholder flash. Touching an amount prefetches
   // them, so most picks have nothing left to wait for.
+  // The store's categories, grouped by game, give the tabs (cash ways / installments).
+  const storePath = useStorePath();
+  const categories = useQuery(categoryApi.queries.list());
+  const groups = useMemo(
+    () => buildQuickBuyGroups(categories.data ?? [], storePath),
+    [categories.data, storePath]
+  );
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
     enabled: !!selected,
@@ -255,7 +264,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
     (category?.id_ != null ? String(category.id_) : undefined) ??
     /\/c(\d+)\/?(?:[?#]|$)/.exec(String(category?.url ?? ''))?.[1] ??
     '';
-  const group = quickBuyGroup(currentId);
+  const group = quickBuyGroup(groups, currentId);
   const onInstallment = !!group?.installment && group.installment.id === currentId;
   const cashTab = group?.tabs[0];
   // A parent category (every game's cards under one roof) offers its sections, not

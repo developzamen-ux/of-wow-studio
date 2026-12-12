@@ -235,7 +235,7 @@ describe('Header', () => {
         disconnect() {}
       }
     );
-    state.theme = { settings: { header_layout: 'default' } };
+    state.theme = { settings: { header_layout: 'default', header_show_topnav: true } };
     state.store = { ...state.store, contacts: { phone: '8001111210', email: 'hi@acme.test' } };
     const { container } = render(<Header />);
     const contacts = container.querySelector('[data-testid="store-header-contacts"]')!;
@@ -254,7 +254,7 @@ describe('Header', () => {
         disconnect() {}
       }
     );
-    state.theme = { settings: { header_layout: 'default' } };
+    state.theme = { settings: { header_layout: 'default', header_show_topnav: true } };
     state.store = { ...state.store, contacts: { whatsapp: '966500000000' } };
     const { container } = render(<Header />);
     expect(container.querySelector('.site-header__topnav')).toBeTruthy();
@@ -347,7 +347,8 @@ describe('Header', () => {
     state.theme = { settings: {} };
     const { container } = render(<Header />);
     expect(container.querySelector('header.site-header--default')).toBeTruthy();
-    expect(container.querySelector('.site-header__topnav')).toBeTruthy();
+    // The top strip is opt-in (`header_show_topnav`).
+    expect(container.querySelector('.site-header__topnav')).toBeNull();
   });
 
   it('renders the lite layout when header_layout is lite', () => {
@@ -395,7 +396,7 @@ describe('Header', () => {
     );
     // Only the header's pin observer sets a top margin; other observers on the page don't.
     const pinMargins = () => margins.filter((m) => m.startsWith('-'));
-    state.theme = { settings: { header_layout: 'default' } };
+    state.theme = { settings: { header_layout: 'default', header_show_topnav: true } };
     document.documentElement.style.setProperty('--app-safe-area-top', '62px');
     render(<Header />);
     expect(pinMargins().at(-1)).toBe('-62px 0px 0px 0px');

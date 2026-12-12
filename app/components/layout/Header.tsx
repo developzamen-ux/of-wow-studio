@@ -1,4 +1,4 @@
-import { AnnouncementBar } from '../ofwow/AnnouncementBar';
+import { AnnouncementBar } from '../games/AnnouncementBar';
 import { whatsappUrl } from '../../lib/whatsapp';
 import { useEffect, useRef, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
@@ -9,9 +9,10 @@ import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summa
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
-import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
+import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { ColorSchemeToggle } from './ColorSchemeToggle';
+import { StoreLogo } from '../common/StoreLogo';
 import { HeartIcon, MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
@@ -152,13 +153,15 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
   const { store, theme } = useTwilight();
   const { t } = useTranslation();
   const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
+  const showTopnav =
+    isDefaultLayout &&
+    (theme?.settings as { header_show_topnav?: boolean } | undefined)?.header_show_topnav === true;
   const stickyEnabled = theme?.settings?.header_is_sticky !== false;
   // On unless the merchant turns it off (a store saved before the setting has no value).
   const showWishlist =
     (theme?.settings as { header_show_wishlist?: boolean } | undefined)?.header_show_wishlist !==
     false;
   const navHasContent = useNavHasContent();
-  const isOfWowPreview = (/(?:^|\/)of-wow-preview(?:\/|$)/.test(store?.url || '') || (import.meta.env.DEV && String(import.meta.env.VITE_STORE_DOMAIN) === '709782622'));
   const [navOpenState, setNavOpenState] = useState(false);
   const navOpen = navOpenProp ?? navOpenState;
   const setNavOpen = (open: boolean) => {
@@ -230,12 +233,12 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
   }, [isDefaultLayout, stickyEnabled, safeTop]);
 
   const searchLabel = t('blocks.header.search', 'Search');
-  const ofwow = theme?.settings as
-    | { ofwow_search_placeholder?: string; ofwow_header_whatsapp?: boolean }
+  const headerSettings = theme?.settings as
+    | { search_placeholder?: string; header_whatsapp?: boolean }
     | undefined;
   const searchPlaceholder =
-    ofwow?.ofwow_search_placeholder?.trim() || 'ابحث عن أي لعبة أو بطاقة تبيها هنا!';
-  const whatsapp = ofwow?.ofwow_header_whatsapp !== false ? whatsappUrl(store?.contacts?.whatsapp) : undefined;
+    headerSettings?.search_placeholder?.trim() || 'ابحث عن أي لعبة أو بطاقة تبيها هنا!';
+  const whatsapp = headerSettings?.header_whatsapp !== false ? whatsappUrl(store?.contacts?.whatsapp) : undefined;
 
   return (
     <header
@@ -260,7 +263,9 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
       <div className="site-header__bullet lg:hidden">
         <salla-bullet-delivery-tag data-testid="store-header-bullet-delivery-mobile" />
       </div>
-      {isDefaultLayout && !isOfWowPreview ? (
+      {/* The bar itself carries search, WhatsApp and the cart; the slim top strip
+          (contacts, language, currency) is the merchant's choice, off by default. */}
+      {showTopnav ? (
         <HeaderTopnav />
       ) : (
         <div className="site-header__bullet site-header__bullet--desktop hidden lg:block">
@@ -299,8 +304,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
             </div>
 
             <Link className="site-header__brand" to="/">
-              <Image
-                src="https://cdn.salla.sa/eEmzO/6rAycERPSbCzZd4HXgoB9tbmCwSCIlfn4oprvOxq.png"
+              <StoreLogo
                 alt=""
                 priority
                 // ~3x the largest box the CSS draws it in (160x48), so the CDN copy
@@ -311,7 +315,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               {/* With no intro row, the home page's only `<h1>` is the store name here,
                   as in the engine Header. */}
               <BrandName className="sr-only">{store?.name || 'Store'}</BrandName>
-              {isOfWowPreview && store?.name && (
+              {store?.name && (
                 <span className="owr-brand-text" aria-hidden="true">
                   {store.name}
                 </span>
@@ -333,7 +337,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               {store?.scope && canSwitchScope(store.scope) && (
                 <ScopeButton label={store.scope.name || t('blocks.header.branches', 'Branches')} />
               )}
-              {showWishlist && !isOfWowPreview && (
+              {showWishlist && (
                 <WishlistButton label={t('blocks.header.wishlist', 'Wishlist')} />
               )}
               <SallaCartSummary className="header-action">
@@ -345,7 +349,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
                 </a>
               )}
-              {!isOfWowPreview && <ColorSchemeToggle />}
+              <ColorSchemeToggle />
             </div>
           </div>
         </div>

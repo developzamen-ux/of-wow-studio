@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { GamesGrid } from '../../../app/components/ofwow/blocks/GamesGrid';
-import { HeroBanner } from '../../../app/components/ofwow/blocks/HeroBanner';
-import { InstallmentRail } from '../../../app/components/ofwow/blocks/InstallmentRail';
-import { TrustStrip } from '../../../app/components/ofwow/blocks/TrustStrip';
+import { GamesGrid } from '../../../app/components/games/blocks/GamesGrid';
+import { HeroBanner } from '../../../app/components/games/blocks/HeroBanner';
+import { InstallmentRail } from '../../../app/components/games/blocks/InstallmentRail';
+import { TrustStrip } from '../../../app/components/games/blocks/TrustStrip';
 
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({ to, children, className }: { to: string; children?: unknown; className?: string }) => (

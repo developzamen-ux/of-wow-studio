@@ -1,17 +1,17 @@
-/* OF WOW home blocks (app/components/ofwow/blocks): hero, games grid, installment band, trust strip.
+/* OF WOW home blocks (app/components/games/blocks): hero, games grid, installment band, trust strip.
    Server-rendered markup + these rules only: no runtime style injection, so the first paint is final. */
 
 .owh,
 .owg,
 .owi,
 .owt {
-  --ow-ink: #24133f;
-  --ow-violet: #3b1f6b;
-  --ow-violet-2: #5b34a0;
-  --ow-gold: #f6c544;
-  --ow-gold-2: #ffd96b;
-  --ow-wash: #f5f1fb;
-  --ow-line: #ebe4f5;
+  --ow-ink: color-mix(in oklab, var(--color-primary) 66%, black);
+  --ow-violet: color-mix(in oklab, var(--color-primary) 90%, black);
+  --ow-violet-2: color-mix(in oklab, var(--color-primary) 88%, white);
+  --ow-gold: var(--gx-accent);
+  --ow-gold-2: color-mix(in oklab, var(--gx-accent) 67%, white);
+  --ow-wash: color-mix(in oklab, var(--color-primary) 6%, white);
+  --ow-line: color-mix(in oklab, var(--color-primary) 11%, white);
   --ow-muted: #6a6177;
 }
 
@@ -70,8 +70,8 @@
   color: #fff;
   text-decoration: none;
   background:
-    radial-gradient(120% 140% at 100% 0%, #6b3fc0 0%, transparent 55%),
-    linear-gradient(120deg, #1d0f36 0%, var(--ow-violet) 55%, #2a1650 100%);
+    radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, var(--color-primary) 79%, white) 0%, transparent 55%),
+    linear-gradient(120deg, color-mix(in oklab, var(--color-primary) 59%, black) 0%, var(--ow-violet) 55%, color-mix(in oklab, var(--color-primary) 74%, black) 100%);
 }
 
 .owh__slide--banner {
@@ -112,7 +112,7 @@
 .owh__desc {
   margin: 0 0 16px;
   max-inline-size: 42ch;
-  color: #e9defa;
+  color: color-mix(in oklab, var(--color-primary) 13%, white);
   font-size: clamp(13px, 1.5vw, 16px);
 }
 
@@ -124,7 +124,7 @@
   padding: 8px 18px;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--ow-gold-2), var(--ow-gold));
-  color: #2a1848;
+  color: color-mix(in oklab, var(--color-primary) 73%, black);
   font-weight: 800;
   box-shadow: 0 6px 18px rgb(246 197 68 / 0.35);
   transition: transform 0.2s ease;
@@ -179,7 +179,7 @@
       inline-size: 8px;
       block-size: 8px;
       border-radius: 999px;
-      background: #d8cde8;
+      background: color-mix(in oklab, var(--color-primary) 21%, white);
       transition: inline-size 0.25s ease, background 0.25s ease;
     }
 
@@ -261,15 +261,15 @@
     font-weight: 800;
 
     i {
-      background: #ffe681;
+      background: color-mix(in oklab, var(--gx-accent) 49%, white);
       color: var(--ow-ink);
-      box-shadow: inset 0 0 0 1px #c9a000, 0 6px 14px -6px rgb(201 160 0 / 0.6);
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gx-accent) 86%, black), 0 6px 14px -6px rgb(201 160 0 / 0.6);
     }
   }
 
   @media (hover: hover) and (pointer: fine) {
     button:not([aria-pressed='true']):hover i {
-      background: #e8ddf6;
+      background: color-mix(in oklab, var(--color-primary) 13%, white);
     }
   }
 
@@ -301,8 +301,8 @@
     }
 
     button[aria-pressed='true'] {
-      background: #ffe681;
-      box-shadow: inset 0 0 0 1px #c9a000;
+      background: color-mix(in oklab, var(--gx-accent) 49%, white);
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gx-accent) 86%, black);
 
       i {
         background: #fffaf0;
@@ -353,7 +353,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 22%;
-  background: #efeaf7;
+  background: color-mix(in oklab, var(--color-primary) 9%, white);
   box-shadow: 0 6px 16px -8px rgb(32 23 71 / 0.4);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
@@ -407,8 +407,8 @@
   z-index: 1;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #ffe681;
-  color: #2a1848;
+  background: color-mix(in oklab, var(--gx-accent) 49%, white);
+  color: color-mix(in oklab, var(--color-primary) 73%, black);
   font-size: 10px;
   font-style: normal;
   font-weight: 800;
@@ -434,7 +434,7 @@
 .owi__band {
   padding: clamp(16px, 3vw, 28px);
   border-radius: 28px;
-  background: linear-gradient(135deg, var(--ow-gold-2), var(--ow-gold) 60%, #eeb21f);
+  background: linear-gradient(135deg, var(--ow-gold-2), var(--ow-gold) 60%, color-mix(in oklab, var(--gx-accent) 94%, black));
   box-shadow: 0 16px 36px rgb(238 178 31 / 0.25);
 }
 
@@ -584,19 +584,19 @@
   .owi,
   .owt,
   .owh {
-    --ow-ink: #f3edfc;
-    --ow-wash: #221a30;
-    --ow-line: #352a47;
-    --ow-muted: #b7abc9;
+    --ow-ink: color-mix(in oklab, var(--color-primary) 7%, white);
+    --ow-wash: color-mix(in oklab, var(--color-primary) 66%, black);
+    --ow-line: color-mix(in oklab, var(--color-primary) 87%, black);
+    --ow-muted: color-mix(in oklab, var(--color-primary) 37%, white);
   }
 
   .owi__card,
   .owi__providers li {
-    background: #1b1426;
+    background: color-mix(in oklab, var(--color-primary) 58%, black);
   }
 
   .owg__icon {
-    background: linear-gradient(150deg, #3a2d52, #241a35);
+    background: linear-gradient(150deg, color-mix(in oklab, var(--color-primary) 92%, black), color-mix(in oklab, var(--color-primary) 68%, black));
   }
 
   .owt__list li {

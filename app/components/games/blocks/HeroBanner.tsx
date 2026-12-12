@@ -12,7 +12,7 @@ interface HeroSlide {
   url__type?: string;
 }
 
-export interface OfwowHeroProps {
+export interface HeroBannerProps {
   data: { slides?: HeroSlide[]; auto_play?: boolean; position?: number; [key: string]: unknown };
 }
 
@@ -23,7 +23,7 @@ const INTERVAL = 5500;
  * timer that pauses on hover, focus, a hidden tab or reduced motion. A slide with
  * no title is a full-bleed banner image; with a title, the image is the artwork.
  */
-export const HeroBanner = memo(function HeroBanner({ data }: OfwowHeroProps) {
+export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
   const slides = (data.slides ?? []).filter((s) => s.image || s.title);
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);

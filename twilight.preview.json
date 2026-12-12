@@ -4,7 +4,7 @@
   "layout": [
     {
       "id": "b-065a67281e4f",
-      "path": "ofwow-hero",
+      "path": "games-hero",
       "fields": {
         "key": "d8ca74d1-02ef-48fd-83dc-c907e996a0e9",
         "auto_play": true,
@@ -28,7 +28,7 @@
     },
     {
       "id": "b-2123dcb363a7",
-      "path": "ofwow-games",
+      "path": "games-grid",
       "fields": {
         "key": "f2fa2538-1709-4308-9215-cb599a06e148",
         "title": "",
@@ -173,7 +173,7 @@
     },
     {
       "id": "b-be95284bdfdb",
-      "path": "ofwow-installment",
+      "path": "games-installment",
       "fields": {
         "key": "9a025c5e-2e75-4e1d-98f8-79efdaaa3e9a",
         "title": "قسم التقسيط",
@@ -195,7 +195,7 @@
     },
     {
       "id": "b-c5f1e17a0aa2",
-      "path": "ofwow-trust",
+      "path": "games-trust",
       "fields": {
         "key": "f0b9e105-741c-4449-8aa1-c5d1c88559c8",
         "items": [

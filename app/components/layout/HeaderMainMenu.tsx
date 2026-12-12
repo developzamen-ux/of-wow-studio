@@ -1,4 +1,4 @@
-import { internalStoreUrl } from '../ofwow/catalog';
+import { useStorePath } from '../../hooks/useStorePath';
 import {
   useEffect,
   useLayoutEffect,
@@ -199,6 +199,7 @@ function MenuItems({ items, root }: { items: MenuItem[]; root: boolean }) {
  * opens rather than with the page.
  */
 function MenuEntry({ item, root }: { item: MenuItem; root: boolean }) {
+  const storePath = useStorePath();
   const children = item.children ?? [];
   const hasChildren = children.length > 0;
   const productIds = hasChildren ? menuProductIds(item) : [];
@@ -252,7 +253,7 @@ function MenuEntry({ item, root }: { item: MenuItem; root: boolean }) {
         </a>
       ) : (
         <Link
-          to={internalStoreUrl(item.url)}
+          to={storePath(item.url)}
           {...(item.target && item.target !== '_self'
             ? { target: item.target, rel: 'noopener noreferrer' }
             : {})}

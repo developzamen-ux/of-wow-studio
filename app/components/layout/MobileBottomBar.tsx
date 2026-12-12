@@ -198,7 +198,7 @@ const useUserMenuOpen = (enabled: boolean) => useDomFlag(isMenuOpen, enabled);
  * `routeId`-based) because the twilight route id lags SPA navigation into engine
  * routes — the account pages would otherwise never light their tab.
  */
-/** Scrolls the home games grid (the `ofwow-games` block) into view; false when it is not on the page. */
+/** Scrolls the home games grid (the `games-grid` block) into view; false when it is not on the page. */
 function scrollToBrowse(): boolean {
   const grid = document.getElementById('ow-browse');
   if (!grid) return false;
@@ -388,7 +388,7 @@ export function MobileBottomBar({
     cart: t('blocks.header.cart', 'Cart'),
     // The sheet opens with the customer's own links (orders, wishlist, …).
     account: t('common.titles.my_account', 'My Account'),
-    quick: t('ofwow.quick_browse', 'تصفّح سريع'),
+    quick: t('games.quick_browse', 'تصفّح سريع'),
   };
 
   return (

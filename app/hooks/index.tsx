@@ -4,7 +4,7 @@ import type { BlockScope } from '@salla.sa/twilight-theme-engine/api/home';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddProductToast } from '../components/cart';
 import { DigitalFilesSettings } from '../components/product';
-import { NotFoundShortcuts } from '../components/ofwow/NotFoundShortcuts';
+import { NotFoundShortcuts } from '../components/games/NotFoundShortcuts';
 
 /**
  * The thank-you page hooks, in render order. The merchant's thank-you blocks

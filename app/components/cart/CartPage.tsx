@@ -1,4 +1,4 @@
-import { ContinueBrowsing } from '../ofwow/Storefront';
+import { ContinueBrowsing } from '../games/Storefront';
 import { useCallback, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SallaConditionalOffer } from '@salla.sa/twilight-components-react/conditional-offer';

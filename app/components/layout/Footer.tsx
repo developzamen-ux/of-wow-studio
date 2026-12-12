@@ -127,10 +127,10 @@ function FooterSbc({ dark }: { dark: boolean }) {
   );
 }
 
-/** The commercial registration number (theme setting `ofwow_cr_number`). Nothing when unset. */
+/** The commercial registration number (theme setting `cr_number`). Nothing when unset. */
 function FooterCr({ dark }: { dark: boolean }) {
   const { theme } = useTwilight();
-  const number = (theme.settings as { ofwow_cr_number?: string } | undefined)?.ofwow_cr_number?.trim();
+  const number = (theme.settings as { cr_number?: string } | undefined)?.cr_number?.trim();
   if (!number) return null;
   return (
     <div className="store-footer__cr flex items-end gap-2">
@@ -208,7 +208,7 @@ function FooterLinksMenu({
 }
 
 /** App-store / Google-Play buttons. Hidden unless the merchant turns on
- *  `ofwow_footer_apps`: Salla fills `store.apps` with its own app links for stores that
+ *  `footer_show_apps`: Salla fills `store.apps` with its own app links for stores that
  *  have no app of their own. Nothing shows -- not even the wrapping div -- when the
  *  store has neither link set. */
 function FooterApps({ className }: { className: string }) {
@@ -216,7 +216,7 @@ function FooterApps({ className }: { className: string }) {
   const { t } = useTranslation();
   // The web component fills its light DOM before React hydrates the footer, a hydration error.
   const isClient = useIsClient();
-  if ((theme.settings as { ofwow_footer_apps?: unknown } | undefined)?.ofwow_footer_apps !== true) return null;
+  if ((theme.settings as { footer_show_apps?: unknown } | undefined)?.footer_show_apps !== true) return null;
   if (!store.apps?.appstore && !store.apps?.googleplay) return null;
 
   return (
@@ -406,9 +406,9 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
   const isCentered = theme.settings?.footer_layout === 'centered';
-  // OF WOW's purple footer (theme setting `ofwow_footer_purple`, on unless switched off) is a dark footer.
+  // OF WOW's purple footer (theme setting `footer_branded`, on unless switched off) is a dark footer.
   const isPurple =
-    (theme.settings as { ofwow_footer_purple?: boolean } | undefined)?.ofwow_footer_purple !== false;
+    (theme.settings as { footer_branded?: boolean } | undefined)?.footer_branded !== false;
   const isDark = isPurple || !!theme.settings?.footer_is_dark;
   const onMobile = footerShownOnMobile(theme.settings);
 

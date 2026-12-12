@@ -30,10 +30,10 @@ import {
 } from './components/home/FeaturedProducts';
 import { PhotosSliderWithText } from './components/home/PhotosSliderWithText';
 import { registerThemeHooks } from './hooks';
-import { GamesGrid } from './components/ofwow/blocks/GamesGrid';
-import { HeroBanner } from './components/ofwow/blocks/HeroBanner';
-import { InstallmentRail } from './components/ofwow/blocks/InstallmentRail';
-import { TrustStrip } from './components/ofwow/blocks/TrustStrip';
+import { GamesGrid } from './components/games/blocks/GamesGrid';
+import { HeroBanner } from './components/games/blocks/HeroBanner';
+import { InstallmentRail } from './components/games/blocks/InstallmentRail';
+import { TrustStrip } from './components/games/blocks/TrustStrip';
 import { ProductListSkeleton } from './components/product/ProductListSkeleton';
 
 const ProductListPage = lazy(() =>
@@ -86,26 +86,26 @@ registerHomeComponents({
   'enhanced-square-banners': EnhancedSquareBanners,
   blog: Blog,
   // OF WOW blocks (twilight.json `home.ofwow-*`).
-  'ofwow-hero': HeroBanner,
-  'ofwow-games': GamesGrid,
-  'ofwow-installment': InstallmentRail,
-  'ofwow-trust': TrustStrip,
+  'games-hero': HeroBanner,
+  'games-grid': GamesGrid,
+  'games-installment': InstallmentRail,
+  'games-trust': TrustStrip,
 });
 
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
 // the literal `styleN` values; this covers the semantic `view_style`s too.
 // `custom-testimonials` gets `s-block--full-bg` so the gray band runs edge-to-edge.
-function ofwowBlock(className: string, height: string) {
+function gamesBlock(className: string, height: string) {
   return { className, height, renderOnMount: true, placeholder: null };
 }
 
 registerHomeComponentConfig({
   // OF WOW blocks hold only the merchant's own settings (no API call), so they are in the
   // server HTML wherever they sit: no loading skeleton, no empty gap while scrolling.
-  'ofwow-hero': ofwowBlock('s-block s-block--ofwow-hero', 'clamp(220px, 28vw, 330px)'),
-  'ofwow-games': ofwowBlock('s-block s-block--ofwow-games', '560px'),
-  'ofwow-installment': ofwowBlock('s-block s-block--ofwow-installment', '340px'),
-  'ofwow-trust': ofwowBlock('s-block s-block--ofwow-trust', '170px'),
+  'games-hero': gamesBlock('s-block s-block--games-hero', 'clamp(220px, 28vw, 330px)'),
+  'games-grid': gamesBlock('s-block s-block--games-grid', '560px'),
+  'games-installment': gamesBlock('s-block s-block--games-installment', '340px'),
+  'games-trust': gamesBlock('s-block s-block--games-trust', '170px'),
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,

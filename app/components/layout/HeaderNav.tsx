@@ -1,4 +1,4 @@
-import { internalStoreUrl } from '../ofwow/catalog';
+import { useStorePath } from '../../hooks/useStorePath';
 import {
   Fragment,
   memo,
@@ -152,13 +152,14 @@ function NavColumn({
   onClose,
 }: NavColumnProps) {
   const { t } = useTranslation();
+  const storePath = useStorePath();
 
   return (
     <ul className={`site-nav-drawer__list${staggered ? ' is-in' : ''}`}>
       {parent && isLinkable(parent.url) && (
         <li>
           <Link
-            to={internalStoreUrl(parent.url)}
+            to={storePath(parent.url)}
             className="site-nav-drawer__browse-all"
             onClick={onClose}
             {...linkTarget(parent)}
@@ -187,7 +188,7 @@ function NavColumn({
             </button>
           ) : (
             <Link
-              to={internalStoreUrl(item.url)}
+              to={storePath(item.url)}
               className="site-nav-drawer__link"
               onClick={onClose}
               {...linkTarget(item)}

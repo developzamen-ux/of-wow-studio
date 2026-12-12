@@ -1,4 +1,4 @@
-import { QuickBuy, isQuickBuyListing } from '../ofwow/QuickBuy';
+import { QuickBuy, isQuickBuyListing } from '../games/QuickBuy';
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';

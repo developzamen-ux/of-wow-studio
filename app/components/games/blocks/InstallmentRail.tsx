@@ -9,7 +9,7 @@ interface Card {
   url__type?: string;
 }
 
-export interface OfwowInstallmentProps {
+export interface InstallmentRailProps {
   data: {
     title?: string;
     subtitle?: string;
@@ -21,7 +21,7 @@ export interface OfwowInstallmentProps {
 }
 
 /** A gold band of installment categories, each a card that links to its category. */
-export const InstallmentRail = memo(function InstallmentRail({ data }: OfwowInstallmentProps) {
+export const InstallmentRail = memo(function InstallmentRail({ data }: InstallmentRailProps) {
   const cards = (data.items ?? []).filter((c) => c.image);
   if (!cards.length) return null;
   const providers = (data.providers ?? '')

@@ -2,8 +2,8 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 @import "./app.scss";
-@import "./of-wow.css";
-@import "./of-wow-approved-category.css";
+@import "./games-base.css";
+@import "./games-category.css";
 
 /* RTL-specific font */
 [dir="rtl"] {

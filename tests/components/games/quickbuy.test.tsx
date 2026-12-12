@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { QuickBuy, amountLabel, isQuickBuyListing } from '../../../app/components/ofwow/QuickBuy';
+import { QuickBuy, amountLabel, isQuickBuyListing } from '../../../app/components/games/QuickBuy';
 
 const listMock = vi.fn((_params: { cursor?: string | null }) =>
   Promise.resolve({ items: [] as unknown[], next: null as string | null })
@@ -24,6 +24,18 @@ vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
       }),
     },
   },
+}));
+
+// The store's categories, which group the tabs. None here: these tests are about one list.
+const categoriesMock = vi.fn(() => Promise.resolve([] as unknown[]));
+vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
+  category: {
+    queries: { list: () => ({ queryKey: ['categories', 'list'], queryFn: () => categoriesMock() }) },
+  },
+}));
+
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({ store: { url: 'https://store.test' } }),
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
@@ -91,7 +103,7 @@ describe('isQuickBuyListing', () => {
   it('is off when a product is physical, the list is empty, or the merchant turns it off', () => {
     expect(isQuickBuyListing({}, data([item(1), item(2, { type: 'product' })]))).toBe(false);
     expect(isQuickBuyListing({}, data([]))).toBe(false);
-    expect(isQuickBuyListing({ ofwow_quickbuy: false }, data([item(1)]))).toBe(false);
+    expect(isQuickBuyListing({ quick_buy: false }, data([item(1)]))).toBe(false);
   });
 
   it('is off outside categories (search, offers…)', () => {

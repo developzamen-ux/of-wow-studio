@@ -2,8 +2,8 @@
 
 /* Announcement line ------------------------------------------------------ */
 .ow-announce {
-  background: linear-gradient(90deg, #f6c544, #ffd96b 50%, #f6c544);
-  color: #24133f;
+  background: linear-gradient(90deg, var(--gx-accent), color-mix(in oklab, var(--gx-accent) 67%, white) 50%, var(--gx-accent));
+  color: color-mix(in oklab, var(--color-primary) 66%, black);
   font-size: 13px;
   font-weight: 700;
 }
@@ -89,8 +89,8 @@
 .store-footer--ofwow {
   background:
     radial-gradient(80% 120% at 100% 0%, rgb(107 63 192 / 0.35), transparent 60%),
-    #1f1038;
-  color: #e9e1f6;
+    color-mix(in oklab, var(--color-primary) 61%, black);
+  color: color-mix(in oklab, var(--color-primary) 12%, white);
 
   a {
     color: inherit;
@@ -98,11 +98,11 @@
 
   .store-footer__menu a,
   .s-menu-footer-item {
-    color: #d9cdee;
+    color: color-mix(in oklab, var(--color-primary) 21%, white);
     transition: color 0.2s ease;
 
     &:hover {
-      color: #f6c544;
+      color: var(--gx-accent);
     }
   }
 
@@ -117,8 +117,8 @@
     color: #fff;
 
     &:hover {
-      border-color: #f6c544;
-      color: #f6c544;
+      border-color: var(--gx-accent);
+      color: var(--gx-accent);
     }
   }
 
@@ -127,7 +127,7 @@
   }
 
   .copyright-text {
-    color: #cbbfe0;
+    color: color-mix(in oklab, var(--color-primary) 27%, white);
   }
 
   /* Payment icons as white pills, as on the best gaming stores. */
@@ -153,13 +153,13 @@
   block-size: 40px;
   border-radius: 12px;
   background: rgb(246 197 68 / 0.15);
-  color: #f6c544;
+  color: var(--gx-accent);
 }
 
 /* The quick links band right above the footer reads as part of it. */
 body .owr-app .owr-footer {
   margin-top: 32px;
-  background: #1f1038;
+  background: color-mix(in oklab, var(--color-primary) 61%, black);
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 
   + .store-footer {
@@ -172,7 +172,7 @@ body .owr-app .owr-footer {
     background: rgb(255 255 255 / 0.06);
 
     &:hover {
-      border-color: #f6c544;
+      border-color: var(--gx-accent);
     }
   }
 }

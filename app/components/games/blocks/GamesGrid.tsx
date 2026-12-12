@@ -12,7 +12,7 @@ interface Tile {
   url__type?: string;
 }
 
-export interface OfwowGamesProps {
+export interface GamesGridProps {
   data: {
     title?: string;
     show_filters?: boolean;
@@ -48,7 +48,7 @@ export function groupIcon(group: string): string {
  * App-icon grid of games and cards with filter chips. Every tile is in the server
  * HTML; a chip only hides tiles, so nothing loads when filtering.
  */
-export const GamesGrid = memo(function GamesGrid({ data }: OfwowGamesProps) {
+export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   const tiles = useMemo(() => (data.items ?? []).filter((t) => t.image && t.name), [data.items]);
   const groups = useMemo(
     () => [...new Set(tiles.map((t) => t.group?.trim()).filter((g): g is string => Boolean(g)))],

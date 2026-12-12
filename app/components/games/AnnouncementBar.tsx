@@ -2,23 +2,23 @@ import { useEffect, useState } from 'react';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 
-const DISMISSED = 'ofwow-announcement-dismissed';
+const DISMISSED = 'announcement-dismissed';
 
 interface AnnouncementSettings {
-  ofwow_announcement_text?: string;
-  ofwow_announcement_url?: string;
+  announcement_text?: string;
+  announcement_url?: string;
 }
 
 /**
- * A slim line above the header (theme settings `ofwow_announcement_*`). Server-rendered
+ * A slim line above the header (theme settings `announcement_*`). Server-rendered
  * so it is in the first paint; closing it hides it for the rest of the visit, keyed
  * by its text so a new message shows again.
  */
 export function AnnouncementBar() {
   const { theme } = useTwilight();
   const settings = theme?.settings as AnnouncementSettings | undefined;
-  const text = settings?.ofwow_announcement_text?.trim();
-  const url = settings?.ofwow_announcement_url?.trim();
+  const text = settings?.announcement_text?.trim();
+  const url = settings?.announcement_url?.trim();
   const [closed, setClosed] = useState(false);
 
   useEffect(() => {
