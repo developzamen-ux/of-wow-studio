@@ -151,5 +151,16 @@
   "games.qb_buy_failed": "ما قدرنا نكمل الطلب، جرّب مرة ثانية.",
   "games.search_categories": "أقسام تناسب بحثك",
   "games.search_empty": "ما لقينا منتجات بهالبحث",
-  "games.search_empty_hint": "جرّب كلمة ثانية أو تصفّح الأقسام."
+  "games.search_empty_hint": "جرّب كلمة ثانية أو تصفّح الأقسام.",
+  "games.qbp_title": "الشراء السريع",
+  "games.qbp_lead": "اختر القسم والفئة، عبّ المطلوب، وكمّل الدفع.",
+  "games.qbp_section": "القسم",
+  "games.qb_change": "تغيير",
+  "games.qbp_empty_section": "ما فيه منتجات متاحة في هذا القسم حاليًا.",
+  "games.qbp_regular_section": "هذا القسم يُطلب من صفحته.",
+  "games.qbp_open_section": "افتح القسم",
+  "games.qbp_tab": "شراء سريع",
+  "games.my_orders": "طلباتي",
+  "games.qb_add_and_pay": "أضف وادفع",
+  "games.qb_add_to_cart": "أضف للسلة"
 }

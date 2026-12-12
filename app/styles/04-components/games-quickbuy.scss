@@ -1077,3 +1077,276 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     color: #c0392b;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Quick-buy page (`/quick-buy`): the store's sections as a grid, then the
+   section's quick buy in place with a pinned summary bar.
+   --------------------------------------------------------------------------- */
+.qbp {
+  --owq-ink: color-mix(in oklab, var(--color-primary) 66%, black);
+  --owq-line: color-mix(in oklab, var(--color-primary) 11%, white);
+  --owq-wash: color-mix(in oklab, var(--color-primary) 5%, white);
+
+  padding-block: 16px 140px;
+}
+
+.qbp__head {
+  margin-block-end: 14px;
+}
+
+.qbp__title {
+  color: var(--owq-ink);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.qbp__lead {
+  margin-block-start: 4px;
+  opacity: 0.7;
+  font-size: 13.5px;
+}
+
+.qbp__search {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding-inline: 16px;
+  border: 1px solid var(--owq-line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.qbp__chips {
+  display: flex;
+  gap: 8px;
+  margin-block: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    flex: none;
+    padding: 8px 16px;
+    border: 1px solid var(--owq-line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+
+    &[aria-pressed='true'] {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-primary-reverse, #fff);
+    }
+  }
+}
+
+.qbp__grid {
+  display: grid;
+  gap: 14px 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 12px;
+  border-radius: 20px;
+  background: #fff;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+.qbp__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  inline-size: 100%;
+  text-align: center;
+}
+
+.qbp__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--owq-wash);
+  color: var(--color-primary);
+  font-size: 26px;
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  em {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--gx-accent, #f5c400);
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 800;
+  }
+}
+
+.qbp__name {
+  overflow: hidden;
+  inline-size: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qbp__skeleton {
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: var(--owq-wash);
+}
+
+.qbp__chosen,
+.owq-picked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.owq-picked {
+  margin-block: 4px 0;
+  border: 1px solid var(--owq-line);
+}
+
+.qbp__chosen-label {
+  opacity: 0.6;
+}
+
+.owq-picked__what,
+.qbp__chosen strong {
+  flex: 1;
+  font-weight: 800;
+}
+
+.owq-picked__price {
+  font-weight: 800;
+}
+
+.qbp__change,
+.owq-picked__change {
+  color: var(--color-primary);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.qbp__other {
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+
+.qbp__open {
+  color: var(--color-primary);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+/* Inside the page: no breadcrumb or top bar, Salla's sticky bar gives way to the
+   summary bar below. */
+.owq--embedded {
+  padding-block: 0;
+}
+
+/* Same weight as the rules that pin Salla's bar on quick-buy pages. */
+html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-bar {
+  display: none !important;
+}
+
+.owq-buynow--sticky {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 12px;
+  inset-block-end: calc(var(--twilight-bottom-inset, 0px) + 10px);
+  margin: 0;
+  padding: 12px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+
+  /* Desktop: the buy panel is already beside the packs, so the bar sits in it. */
+  @media (min-width: 1024px) {
+    position: static;
+    margin-block-start: 12px;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .owq-buynow__actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .owq-buynow__btn {
+    flex: 1 1 0;
+    inline-size: auto;
+    min-inline-size: 0;
+    min-block-size: 46px;
+  }
+
+  .owq-buynow__btn--cart {
+    flex: 0 0 auto;
+    inline-size: auto;
+    padding-inline: 16px;
+    border: 1px solid var(--owq-line, #ddd);
+    background: #fff;
+    color: inherit;
+  }
+}
+
+.owq-buynow__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 10px;
+  font-size: 14px;
+}
+
+.owq-buynow__what {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owq-buynow__price {
+  flex: none;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.dark {
+  .qbp__search,
+  .qbp__chips button,
+  .qbp__grid,
+  .qbp__chosen,
+  .owq-picked,
+  .qbp__other,
+  .owq-buynow--sticky,
+  .owq-buynow--sticky .owq-buynow__btn--cart {
+    border-color: rgb(255 255 255 / 0.12);
+    background: var(--color-dark-surface, #1d1b22);
+    color: inherit;
+  }
+}

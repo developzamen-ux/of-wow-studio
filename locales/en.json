@@ -151,5 +151,16 @@
   "games.qb_buy_failed": "We couldn't complete the order. Please try again.",
   "games.search_categories": "Sections that match your search",
   "games.search_empty": "No products match your search",
-  "games.search_empty_hint": "Try another word or browse the sections."
+  "games.search_empty_hint": "Try another word or browse the sections.",
+  "games.qbp_title": "Quick buy",
+  "games.qbp_lead": "Pick a section and a pack, fill in what is asked, and pay.",
+  "games.qbp_section": "Section",
+  "games.qb_change": "Change",
+  "games.qbp_empty_section": "No products are available in this section right now.",
+  "games.qbp_regular_section": "This section is ordered from its own page.",
+  "games.qbp_open_section": "Open the section",
+  "games.qbp_tab": "Quick buy",
+  "games.my_orders": "My orders",
+  "games.qb_add_and_pay": "Add and pay",
+  "games.qb_add_to_cart": "Add to cart"
 }

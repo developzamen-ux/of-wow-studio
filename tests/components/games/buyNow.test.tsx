@@ -3,7 +3,13 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { useRef } from 'react';
 import { BuyNowButton } from '../../../app/components/games/BuyNowButton';
 
-function Panel({ product }: { product: { id: number; options: { id: number; required: boolean }[] } }) {
+function Panel({
+  product,
+  sticky,
+}: {
+  product: { id: number; options: { id: number; required: boolean }[] };
+  sticky?: boolean;
+}) {
   const host = useRef<HTMLDivElement>(null);
   return (
     <div ref={host}>
@@ -11,7 +17,7 @@ function Panel({ product }: { product: { id: number; options: { id: number; requ
         <input name="options[1]" defaultValue="" />
         <input name="quantity" defaultValue="1" />
       </form>
-      <BuyNowButton product={product} formHost={host} />
+      <BuyNowButton product={product} formHost={host} sticky={sticky} summary={sticky ? 'ببجي · 10' : undefined} />
     </div>
   );
 }
@@ -47,5 +53,23 @@ describe('BuyNowButton', () => {
     });
     expect(submit).not.toHaveBeenCalled();
     expect(view.getByRole('alert').textContent).toBe('ما قدرنا نكمل الطلب، جرّب مرة ثانية.');
+  });
+
+  it('as the pinned summary bar: shows the pick, adds to the cart alone, or adds and pays', async () => {
+    const addItem = vi.fn(() => Promise.resolve());
+    const submit = vi.fn(() => Promise.resolve());
+    (window as unknown as { salla: unknown }).salla = { cart: { addItem, submit } };
+    const view = render(<Panel product={{ id: 5, options: [] }} sticky />);
+    expect(view.getByText('ببجي · 10')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(view.getByRole('button', { name: 'أضف للسلة' }));
+    });
+    expect(addItem).toHaveBeenCalledTimes(1);
+    expect(submit).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(view.getByRole('button', { name: 'أضف وادفع' }));
+    });
+    expect(addItem).toHaveBeenCalledTimes(2);
+    expect(submit).toHaveBeenCalled();
   });
 });

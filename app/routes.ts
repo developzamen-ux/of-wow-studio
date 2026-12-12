@@ -1,4 +1,5 @@
+import { route } from '@tanstack/virtual-file-routes';
 import type { VirtualRouteNode } from '@tanstack/virtual-file-routes';
 
-// Add or replace routes here, e.g. `route('/faq', 'faq.tsx')` from '@tanstack/virtual-file-routes'.
-export const routes: VirtualRouteNode[] = [];
+// Custom pages of this theme. Each one also has its file in `app/routes/`.
+export const routes: VirtualRouteNode[] = [route('/quick-buy', 'quick-buy.tsx')];

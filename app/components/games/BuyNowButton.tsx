@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { missingRequired, readFilledForm, type RequiredSource } from '../../lib/buyNow';
 
@@ -17,9 +17,15 @@ const cartOf = () => (window as unknown as { salla?: { cart?: SallaCart } }).sal
 export function BuyNowButton({
   product,
   formHost,
+  sticky,
+  summary,
 }: {
   product: RequiredSource & { id: number | string };
   formHost: RefObject<HTMLElement | null>;
+  /** Pinned to the bottom of the screen, with "add to cart" beside "add and pay". */
+  sticky?: boolean;
+  /** What is being bought and its price, shown above the buttons. */
+  summary?: ReactNode;
 }) {
   const { t } = useTranslation();
   const read = useCallback(() => {
@@ -48,7 +54,7 @@ export function BuyNowButton({
     };
   }, [formHost, product, read]);
 
-  const buy = async () => {
+  const buy = async (checkout = true) => {
     const filled = read();
     const cart = cartOf();
     if (!filled || !cart) return;
@@ -62,7 +68,7 @@ export function BuyNowButton({
     setFailed(false);
     try {
       await cart.addItem({ id: product.id, quantity: filled.quantity, options: filled.options });
-      await cart.submit();
+      if (checkout) await cart.submit();
     } catch {
       setFailed(true);
     } finally {
@@ -72,17 +78,30 @@ export function BuyNowButton({
 
   const blocked = missing.length > 0;
   return (
-    <div className="owq-buynow">
-      <button
-        type="button"
-        className="owq-buynow__btn"
-        disabled={blocked || busy}
-        aria-busy={busy || undefined}
-        aria-describedby={blocked ? 'owq-buynow-hint' : undefined}
-        onClick={() => void buy()}
-      >
-        {t('games.qb_buy_now', 'اشترِ الآن')}
-      </button>
+    <div className={`owq-buynow${sticky ? ' owq-buynow--sticky' : ''}`}>
+      {summary && <p className="owq-buynow__summary">{summary}</p>}
+      <div className="owq-buynow__actions">
+        <button
+          type="button"
+          className="owq-buynow__btn"
+          disabled={blocked || busy}
+          aria-busy={busy || undefined}
+          aria-describedby={blocked ? 'owq-buynow-hint' : undefined}
+          onClick={() => void buy()}
+        >
+          {sticky ? t('games.qb_add_and_pay', 'أضف وادفع') : t('games.qb_buy_now', 'اشترِ الآن')}
+        </button>
+        {sticky && (
+          <button
+            type="button"
+            className="owq-buynow__btn owq-buynow__btn--cart"
+            disabled={blocked || busy}
+            onClick={() => void buy(false)}
+          >
+            {t('games.qb_add_to_cart', 'أضف للسلة')}
+          </button>
+        )}
+      </div>
       {blocked && (
         <p id="owq-buynow-hint" className="owq-buynow__hint">
           {t('games.qb_fill_required', 'عبّ الحقول المطلوبة عشان تكمل.')}

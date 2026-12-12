@@ -43,6 +43,13 @@ vi.mock('@tanstack/react-router', () => ({
     select({ location: { pathname: route.pathname } }),
 }));
 
+// The merchant's bar settings. Most tests run the search + quick-browse layout; the
+// default (orders + quick-buy page) has its own tests below.
+const bar: { settings: Record<string, unknown> } = { settings: {} };
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({ theme: { settings: bar.settings } }),
+}));
+
 const nav = { hasContent: true };
 vi.mock('../../../app/hooks/useNavHasContent', () => ({
   useNavHasContent: () => nav.hasContent,
@@ -77,6 +84,7 @@ beforeEach(() => {
   route.pathname = '/';
   route.locale = 'en';
   nav.hasContent = true;
+  bar.settings = { bottom_bar_second: 'search', bottom_bar_quick: 'sheet' };
   delete (window as unknown as { salla?: unknown }).salla;
 });
 
@@ -475,5 +483,29 @@ describe('MobileBottomBar', () => {
     });
 
     expect(screen.getByTestId('mobile-bottom-bar-cart-count').textContent).toBe('5');
+  });
+
+  it('by default: orders in the second slot and the quick-buy page in the centre', () => {
+    bar.settings = {};
+    route.pathname = '/quick-buy';
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} />);
+
+    expect(screen.queryByTestId('mobile-bottom-bar-search')).toBeNull();
+    expect(screen.getByTestId('mobile-bottom-bar-orders').getAttribute('href')).toBe('/account/orders');
+    expect(screen.getByText('طلباتي')).toBeTruthy();
+    const quick = screen.getByTestId('mobile-bottom-bar-quick');
+    expect(quick.getAttribute('href')).toBe('/quick-buy');
+    expect(quick.className).toContain('is-active');
+    expect(screen.getByText('شراء سريع')).toBeTruthy();
+    expect(screen.queryByTestId('quick-browse-sheet')).toBeNull();
+  });
+
+  it('lights the orders tab on the orders pages, not the account tab', () => {
+    bar.settings = { bottom_bar_second: [{ value: 'orders' }] };
+    route.pathname = '/account/orders/12';
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} />);
+
+    expect(screen.getByTestId('mobile-bottom-bar-orders').className).toContain('is-active');
+    expect(screen.getByTestId('mobile-bottom-bar-account').className).not.toContain('is-active');
   });
 });

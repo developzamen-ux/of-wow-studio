@@ -225,6 +225,28 @@ describe('QuickBuy', () => {
     expect(withSalla.container.querySelector('.owq-buynow')).toBeNull();
   });
 
+  it('inside the quick-buy page: folds the packs into the pick, with a pinned summary to pay', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const onCategory = vi.fn();
+    const view = render(
+      <QueryClientProvider client={client}>
+        <QuickBuy {...data([item(1), item(2)])} embedded={{ onCategory }} />
+      </QueryClientProvider>
+    );
+    expect(view.queryByTestId('crumb')).toBeNull();
+    fireEvent.click(amounts(view)[1]);
+    const picked = view.container.querySelector('.owq-picked')!;
+    expect(picked.textContent).toContain('20 شدة');
+    expect(amounts(view)).toHaveLength(0);
+    await view.findAllByTestId('buy-form');
+    const bar = view.container.querySelector('.owq-buynow--sticky')!;
+    expect(bar.textContent).toContain('ببجي · 20 شدة');
+    expect(view.getByRole('button', { name: 'أضف وادفع' })).toBeTruthy();
+
+    fireEvent.click(view.getByRole('button', { name: 'تغيير' }));
+    expect(amounts(view)).toHaveLength(2);
+  });
+
   it('promises nothing for a service whose details carry no field', async () => {
     detailMock.mockImplementationOnce((id: string) =>
       Promise.resolve({ id: Number(id), name: `details ${id}`, type: 'service', has_custom_form: true } as never)

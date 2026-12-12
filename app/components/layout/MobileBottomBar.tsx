@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { pickerValue } from '../../lib/pickerValue';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useBottomInset } from '@salla.sa/twilight-theme-engine/hooks/useBottomInset';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
@@ -64,7 +66,7 @@ function getCartSdk(): CartSdk | undefined {
    web components elsewhere on the page, so there is no ref or React state
    that reaches them. */
 
-type Tab = 'home' | 'categories' | 'search' | 'cart' | 'account';
+type Tab = 'home' | 'categories' | 'search' | 'cart' | 'account' | 'orders' | 'quick';
 
 const searchModal = (): Element | null => document.querySelector('salla-modal.s-search-modal');
 
@@ -118,13 +120,16 @@ function closeOverlays(
  */
 function activeTab(
   state: { searchOpen: boolean; menuOpen: boolean; navOpen: boolean },
-  path: string
+  path: string,
+  withOrders = false
 ): Tab | null {
   if (state.searchOpen) return 'search';
   if (state.menuOpen) return 'account';
   if (state.navOpen) return 'categories';
   if (path === '/') return 'home';
   if (path === '/cart') return 'cart';
+  if (path === '/quick-buy') return 'quick';
+  if (withOrders && (path === '/account/orders' || path.startsWith('/account/orders/'))) return 'orders';
   if (path === '/account' || path.startsWith('/account/')) return 'account';
   return null;
 }
@@ -262,6 +267,14 @@ function useCartCount(): number {
   return count;
 }
 
+/** The customer's orders: a receipt, in the bar's line-icon style. */
+const OrdersIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+    <path d="M9 8h6M9 12h6M9 16h3" />
+  </svg>
+);
+
 interface BarItemProps {
   label: string;
   active: boolean;
@@ -326,6 +339,12 @@ export function MobileBottomBar({
   onCloseSecondSheet,
 }: MobileBottomBarProps) {
   const { t } = useTranslation();
+  const { theme } = useTwilight();
+  const settings = theme?.settings as Record<string, unknown> | undefined;
+  // The merchant's bar: the second tab is the customer's orders (default) or search, and
+  // the centre button opens the quick-buy page (default) or the quick-browse sheet.
+  const withOrders = (pickerValue(settings?.bottom_bar_second) ?? 'orders') !== 'search';
+  const quickPage = (pickerValue(settings?.bottom_bar_quick) ?? 'page') !== 'sheet';
   const cartCount = useCartCount();
   const isMobile = useMobileViewport();
   const searchOpen = useSearchOpen(isMobile);
@@ -334,7 +353,7 @@ export function MobileBottomBar({
   const moreOpen = accountOpen || secondSheetOpen;
   const menuOpen = moreOpen || headerMenuOpen;
   const path = normalizePath(useRouterState({ select: (s) => s.location.pathname }));
-  const active = activeTab({ searchOpen, menuOpen, navOpen }, path);
+  const active = activeTab({ searchOpen, menuOpen, navOpen }, path, withOrders);
   // Publishes the bar height as --twilight-bottom-inset so app widgets can sit above it.
   const barRef = useBottomInset<HTMLElement>();
 
@@ -372,7 +391,8 @@ export function MobileBottomBar({
     cart: t('blocks.header.cart', 'Cart'),
     // The sheet opens with the customer's own links (orders, wishlist, …).
     account: t('common.titles.my_account', 'My Account'),
-    quick: t('games.quick_browse', 'تصفّح سريع'),
+    quick: quickPage ? t('games.qbp_tab', 'شراء سريع') : t('games.quick_browse', 'تصفّح سريع'),
+    orders: t('games.my_orders', 'طلباتي'),
   };
 
   return (
@@ -396,6 +416,16 @@ export function MobileBottomBar({
             onClick={() => openTab('home')}
           />
 
+          {withOrders ? (
+            <BarLink
+              to="/account/orders"
+              label={labels.orders}
+              active={active === 'orders'}
+              icon={<OrdersIcon />}
+              testId="mobile-bottom-bar-orders"
+              onClick={() => openTab('account')}
+            />
+          ) : (
           <button
             type="button"
             className={`mobile-bottom-bar__item${active === 'search' ? ' is-active' : ''}`}
@@ -408,8 +438,25 @@ export function MobileBottomBar({
             </span>
             <span className="mobile-bottom-bar__label">{labels.search}</span>
           </button>
+          )}
 
-          {/* The raised centre button opens the quick-browse sheet. */}
+          {/* The raised centre button: the quick-buy page, or the quick-browse sheet. */}
+          {quickPage ? (
+            <Link
+              to="/quick-buy"
+              className={`mobile-bottom-bar__item mobile-bottom-bar__item--quick${active === 'quick' ? ' is-active' : ''}`}
+              aria-current={active === 'quick' ? 'page' : undefined}
+              data-testid="mobile-bottom-bar-quick"
+              onClick={() => openTab('home')}
+            >
+              <span className="mobile-bottom-bar__icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m13 2-8 12h6l-1 8 9-12h-6z" />
+                </svg>
+              </span>
+              <span className="mobile-bottom-bar__label">{labels.quick}</span>
+            </Link>
+          ) : (
           <button
             type="button"
             className="mobile-bottom-bar__item mobile-bottom-bar__item--quick"
@@ -425,6 +472,7 @@ export function MobileBottomBar({
             </span>
             <span className="mobile-bottom-bar__label">{labels.quick}</span>
           </button>
+          )}
 
           <Link
             to="/cart"
@@ -465,7 +513,7 @@ export function MobileBottomBar({
           </button>
         </div>
       </nav>
-      <QuickBrowseSheet open={quickOpen} onClose={() => setQuickOpen(false)} />
+      {!quickPage && <QuickBrowseSheet open={quickOpen} onClose={() => setQuickOpen(false)} />}
     </>
   );
 }

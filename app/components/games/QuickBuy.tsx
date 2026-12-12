@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useRef, useState } from 'react';
+import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumb, Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
@@ -107,7 +107,47 @@ const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.tes
  * Everything comes from the store: the products, prices, options and the theme's own
  * `AddToCartForm` (cart, buy now, Apple Pay), so nothing here is hard-coded.
  */
-export function QuickBuy({ page, source, products, pagination }: ProductListLoaderData) {
+/** Quick buy inside another page (the quick-buy page): switches category in place. */
+export interface EmbeddedQuickBuy {
+  /** A tab, section or payment way was picked: its category number. */
+  onCategory: (id: string) => void;
+}
+
+/** Picks the button (in place) or the link (a page of its own) for a category. */
+function CategoryLink({
+  embedded,
+  id,
+  to,
+  className,
+  children,
+}: {
+  embedded?: EmbeddedQuickBuy;
+  id: string;
+  to: string;
+  className: string;
+  children: ReactNode;
+}) {
+  if (embedded && id) {
+    return (
+      <button type="button" className={className} onClick={() => embedded.onCategory(id)}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <Link to={to} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+export function QuickBuy({
+  page,
+  source,
+  products,
+  pagination,
+  embedded,
+}: ProductListLoaderData & { embedded?: EmbeddedQuickBuy }) {
   const { format } = useMoney();
   const { theme, store } = useTwilight();
   const { t, locale } = useTranslation();
@@ -183,6 +223,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   const visible = showAll ? items : items.slice(0, NAMES_SHOWN);
 
   const panel = useRef<HTMLDivElement>(null);
+  const [folded, setFolded] = useState(false);
   const formHost = useRef<HTMLDivElement>(null);
   const picked = useRef(false);
   useEffect(() => {
@@ -238,12 +279,15 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   const choose = (id: string) => {
     picked.current = true;
     setSelectedId(id);
+    // On the quick-buy page the picked pack folds into one line, as a step done.
+    if (embedded) setFolded(true);
   };
 
   return (
-    <div className="owq container">
-      <Breadcrumb page={page} />
+    <div className={`owq${embedded ? ' owq--embedded' : ' container'}`}>
+      {!embedded && <Breadcrumb page={page} />}
 
+      {!embedded && (
       <div className="owq-topbar">
         <button
           type="button"
@@ -268,6 +312,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
         </button>
       </div>
+      )}
 
       <header className="owq-hero">
         {heroImage ? (
@@ -303,10 +348,10 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           <ul>
             {subs.map((sub) => (
               <li key={String(sub.id)}>
-                <Link to={sub.url} className="owq-subs__item">
+                <CategoryLink embedded={embedded} id={/\/c(\d+)/.exec(String(sub.url))?.[1] ?? ''} to={sub.url} className="owq-subs__item">
                   <span className="owq-subs__name">{sub.name}</span>
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-                </Link>
+                </CategoryLink>
               </li>
             ))}
           </ul>
@@ -321,9 +366,9 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                   {tab.label}
                 </span>
               ) : (
-                <Link key={tab.id} to={tab.url} className="owq-tabs__item">
+                <CategoryLink key={tab.id} embedded={embedded} id={tab.id} to={tab.url} className="owq-tabs__item">
                   {tab.label}
-                </Link>
+                </CategoryLink>
               )
             )}
           </nav>
@@ -334,6 +379,16 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             <i className="owq-step__n" aria-hidden="true">1</i>
             {t('games.qb_pick', 'اختر الفئة')}
           </h2>
+          {folded && embedded ? (
+            <p className="owq-picked">
+              <span className="owq-picked__what">{selected.name}</span>
+              <bdi className="owq-picked__price">{format(priceOf(selected))}</bdi>
+              <button type="button" className="owq-picked__change" onClick={() => setFolded(false)}>
+                {t('games.qb_change', 'تغيير')}
+              </button>
+            </p>
+          ) : (
+          <>
           <ul className="owq-options owq-options--names">
             {visible.map((item) => {
               const id = String(item.id);
@@ -366,6 +421,8 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               {showAll ? t('games.qb_show_less', 'عرض أقل') : `${t('games.qb_show_all', 'عرض كل الخيارات')} (${items.length})`}
             </button>
           )}
+          </>
+          )}
         </section>
 
         {group?.installment && cashTab && (
@@ -376,9 +433,9 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             </h2>
             <div className="owq-pay">
               {onInstallment ? (
-                <Link to={cashTab.url} className="owq-pay__item">
+                <CategoryLink embedded={embedded} id={cashTab.id} to={cashTab.url} className="owq-pay__item">
                   <strong>{cashTab.label}</strong>
-                </Link>
+                </CategoryLink>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
                   <strong>{cashTab.label}</strong>
@@ -389,9 +446,9 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                   <strong>{group.installment.label}</strong>
                 </span>
               ) : (
-                <Link to={group.installment.url} className="owq-pay__item">
+                <CategoryLink embedded={embedded} id={group.installment.id} to={group.installment.url} className="owq-pay__item">
                   <strong>{group.installment.label}</strong>
-                </Link>
+                </CategoryLink>
               )}
             </div>
           </section>
@@ -451,8 +508,26 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               <AddToCartForm key={String(details.data.id)} product={details.data} />
               {/* Salla's own buy now (store setting) already checks the required fields and
                   goes to checkout; ours stands in only where the store has it off. */}
-              {!isSoldOut(selected) && !updating && !(details.data.can_quick_buy ?? !!store?.settings?.buy_now) && (
-                <BuyNowButton key={`buy-${details.data.id}`} product={details.data} formHost={formHost} />
+              {/* On the quick-buy page a pinned summary bar takes over from Salla's. */}
+              {!isSoldOut(selected) && !updating && (embedded || !(details.data.can_quick_buy ?? !!store?.settings?.buy_now)) && (
+                <BuyNowButton
+                  key={`buy-${details.data.id}`}
+                  product={details.data}
+                  formHost={formHost}
+                  {...(embedded
+                    ? {
+                        sticky: true,
+                        summary: (
+                          <>
+                            <span className="owq-buynow__what">
+                              {title} · {selected.name}
+                            </span>
+                            <bdi className="owq-buynow__price">{format(priceOf(selected))}</bdi>
+                          </>
+                        ),
+                      }
+                    : {})}
+                />
               )}
             </div>
           ) : details.isError ? (

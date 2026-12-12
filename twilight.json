@@ -430,6 +430,70 @@
             ]
         },
         {
+            "id": "bottom_bar_quick",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-flash",
+            "label": "زر الوسط في الشريط السفلي (الجوال)",
+            "description": "صفحة الشراء السريع: الأقسام ثم الفئة والحقول والدفع في صفحة وحدة. التصفح السريع: نافذة بالأقسام تودّي لصفحة القسم.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "صفحة الشراء السريع",
+                    "value": "page",
+                    "key": "bottom-bar-quick-page"
+                }
+            ],
+            "options": [
+                {
+                    "label": "صفحة الشراء السريع",
+                    "value": "page",
+                    "key": "bottom-bar-quick-page"
+                },
+                {
+                    "label": "التصفح السريع",
+                    "value": "sheet",
+                    "key": "bottom-bar-quick-sheet"
+                }
+            ],
+            "groups": [
+                "footer"
+            ]
+        },
+        {
+            "id": "bottom_bar_second",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-list",
+            "label": "الزر الثاني في الشريط السفلي (الجوال)",
+            "description": "«طلباتي» يفتح طلبات العميل، و«بحث» يفتح البحث (البحث موجود في رأس الصفحة أيضًا).",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "طلباتي",
+                    "value": "orders",
+                    "key": "bottom-bar-second-orders"
+                }
+            ],
+            "options": [
+                {
+                    "label": "طلباتي",
+                    "value": "orders",
+                    "key": "bottom-bar-second-orders"
+                },
+                {
+                    "label": "بحث",
+                    "value": "search",
+                    "key": "bottom-bar-second-search"
+                }
+            ],
+            "groups": [
+                "footer"
+            ]
+        },
+        {
             "type": "static",
             "id": "static-line5",
             "format": "line"
@@ -716,6 +780,44 @@
             "required": false,
             "selected": [],
             "icon": "sicon-keyboard_arrow_down",
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
+        },
+        {
+            "id": "quick_buy_page_title",
+            "type": "string",
+            "format": "text",
+            "icon": "sicon-flash",
+            "label": "عنوان صفحة الشراء السريع",
+            "description": "يظهر أعلى الصفحة اللي يفتحها زر الوسط في الشريط السفلي. اتركه فارغًا للنص الافتراضي.",
+            "value": "",
+            "required": false,
+            "placeholder": "الشراء السريع",
+            "multilanguage": true,
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
+        },
+        {
+            "id": "quick_buy_page_subtitle",
+            "type": "string",
+            "format": "text",
+            "icon": "sicon-format-text",
+            "label": "وصف صفحة الشراء السريع",
+            "description": "سطر تحت العنوان. اتركه فارغًا للنص الافتراضي.",
+            "value": "",
+            "required": false,
+            "placeholder": "اختر القسم والفئة، عبّ المطلوب، وكمّل الدفع.",
+            "multilanguage": true,
             "conditions": [
                 {
                     "id": "quick_buy",
