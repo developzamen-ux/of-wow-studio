@@ -115,6 +115,14 @@ describe('optionPacks', () => {
     ]);
   });
 
+  it('does not quote a product price for a missing SKU, or replace an explicit zero SKU price', () => {
+    const values = { ...amounts, details: amounts.details.slice(0, 2) };
+    const first = { price: { amount: 0 }, stock_quantity: -1, related_option_values: [71] };
+    const second = { price: { amount: 18 }, stock_quantity: 0, related_option_values: [72] };
+    expect(optionPacks({ price: 4, options: [values], skus: [first] })).toEqual([]);
+    expect(optionPacks({ price: 4, options: [values], skus: [first, second] }).map((p) => [p.price, p.out])).toEqual([[0, false], [18, true]]);
+  });
+
   it('makes up nothing when there is no such choice', () => {
     expect(optionPacks({ price: 4 })).toEqual([]);
     expect(optionPacks({ price: 4, options: [idField] })).toEqual([]);

@@ -19,6 +19,7 @@ export function BuyNowButton({
   formHost,
   sticky,
   summary,
+  unavailable = false,
 }: {
   product: RequiredSource & { id: number | string };
   formHost: RefObject<HTMLElement | null>;
@@ -26,6 +27,8 @@ export function BuyNowButton({
   sticky?: boolean;
   /** What is being bought and its price, shown above the buttons. */
   summary?: ReactNode;
+  /** The current option value is sold out in Salla's product detail. */
+  unavailable?: boolean;
 }) {
   const { t } = useTranslation();
   const read = useCallback(() => {
@@ -62,7 +65,7 @@ export function BuyNowButton({
   const buy = async (checkout = true) => {
     const filled = read();
     const cart = cartOf();
-    if (!filled || !cart) return;
+    if (!filled || !cart || unavailable) return;
     const left = missingRequired(product, filled);
     if (left.length) {
       setMissing(left);
@@ -89,7 +92,7 @@ export function BuyNowButton({
         <button
           type="button"
           className="owq-buynow__btn"
-          disabled={blocked || busy}
+          disabled={blocked || busy || unavailable}
           aria-busy={busy || undefined}
           aria-describedby={blocked ? 'owq-buynow-hint' : undefined}
           onClick={() => void buy()}
@@ -100,7 +103,7 @@ export function BuyNowButton({
           <button
             type="button"
             className="owq-buynow__btn owq-buynow__btn--cart"
-            disabled={blocked || busy}
+            disabled={blocked || busy || unavailable}
             onClick={() => void buy(false)}
           >
             {t('games.qb_add_to_cart', 'أضف للسلة')}

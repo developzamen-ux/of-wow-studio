@@ -101,6 +101,7 @@ export interface PackOptionValue {
   id?: number | string | null;
   name?: string | null;
   additional_price?: number | string | null;
+  price?: number | string | null;
   is_out?: boolean | null;
 }
 
@@ -132,8 +133,12 @@ export interface Pack {
 
 const CHOICE_OPTIONS = new Set(['single-option', 'radio', 'select', 'thumbnail', 'color']);
 
-const amount = (v: PackSku['price']) =>
-  Number(v && typeof v === 'object' ? v.amount : v) || 0;
+const amount = (v: PackSku['price']): number | undefined => {
+  const raw = v != null && typeof v === 'object' ? v.amount : v;
+  if (raw == null || raw === '') return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : undefined;
+};
 
 /**
  * The packs of a product sold as one item with a choice of amounts or kinds: its single
@@ -142,25 +147,30 @@ const amount = (v: PackSku['price']) =>
  * and keeps its own product page; nothing is made up from its name.
  */
 export function optionPacks(p: PackSource): Pack[] {
-  const choices = (p.options ?? []).filter(
-    (o) => o && CHOICE_OPTIONS.has(String(o.type)) && o.required === true
-  );
-  if (choices.length !== 1) return [];
+  const choices = (p.options ?? []).filter((o) => o && CHOICE_OPTIONS.has(String(o.type)));
+  if (choices.length !== 1 || choices[0].required !== true || choices[0].id == null) return [];
   const option = choices[0];
   const values = option.details ?? option.values ?? [];
-  if (values.length < 2) return [];
-  const base = Number(p.is_on_sale && Number(p.sale_price) > 0 ? p.sale_price : p.price) || 0;
+  if (values.length < 2 || values.some((v) => v.id == null || !String(v.name ?? '').trim())) return [];
+  if ((p.options ?? []).some((o) => o !== option && o && !INPUT_OPTIONS.has(String(o.type)))) return [];
   const skus = p.skus ?? [];
-  return values.map((v) => {
-    const sku = skus.find((k) => (k.related_option_values ?? []).map(String).includes(String(v.id)));
-    const skuPrice = sku ? (sku.has_special_price && amount(sku.sale_price) > 0 ? amount(sku.sale_price) : amount(sku.price)) : 0;
-    const skuOut = sku ? !sku.unlimited_quantity && sku.stock_quantity != null && sku.stock_quantity <= 0 : false;
+  const skuValues = skus.map((sku) => sku.related_option_values?.length === 1 ? String(sku.related_option_values[0]) : '');
+  if (skus.length && (new Set(skuValues).size !== skus.length || values.some((value) => !skuValues.includes(String(value.id))))) return [];
+  const base = (p.is_on_sale ? amount(p.sale_price) : undefined) ?? amount(p.price);
+  if (base == null && !skus.length) return [];
+  const packs = values.map((v) => {
+    const sku = skus[skuValues.indexOf(String(v.id))];
+    const skuPrice = sku ? ((sku.has_special_price ? amount(sku.sale_price) : undefined) ?? amount(sku.price)) : undefined;
+    const skuOut = sku ? !sku.unlimited_quantity && sku.stock_quantity != null && sku.stock_quantity === 0 : false;
+    const price = sku ? skuPrice : (base ?? 0) + (Number(v.additional_price ?? v.price) || 0);
     return {
-      optionId: String(option.id ?? ''),
-      valueId: String(v.id ?? ''),
-      name: String(v.name ?? '').trim(),
-      price: skuPrice > 0 ? skuPrice : base + (Number(v.additional_price) || 0),
+      optionId: String(option.id),
+      valueId: String(v.id),
+      name: String(v.name).trim(),
+      price,
       out: v.is_out === true || skuOut,
     };
   });
+  const priced = packs.filter((pack): pack is Pack => pack.price != null);
+  return priced.length === packs.length ? priced : [];
 }

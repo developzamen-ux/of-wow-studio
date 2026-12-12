@@ -14,7 +14,8 @@ import { useStorePath } from '../../hooks/useStorePath';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
-import { fulfilmentOf, productProfile, type Fulfilment, type ProductProfile } from '../../lib/productProfile';
+import { fulfilmentOf, optionPacks, productProfile, type Fulfilment, type ProductProfile } from '../../lib/productProfile';
+import { readFilledForm } from '../../lib/buyNow';
 
 /** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
 const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
@@ -225,6 +226,28 @@ export function QuickBuy({
   const panel = useRef<HTMLDivElement>(null);
   const [folded, setFolded] = useState(false);
   const formHost = useRef<HTMLDivElement>(null);
+  const [nativePack, setNativePack] = useState<{ product: Product; value: string } | null>(null);
+  const productDetails = updating ? undefined : details.data;
+  const variants = useMemo(() => productDetails ? optionPacks(productDetails) : [], [productDetails]);
+  useEffect(() => {
+    const form = formHost.current?.querySelector('form');
+    if (!form || !productDetails || !variants.length) return;
+    const sync = () => {
+      const option = readFilledForm(new FormData(form)).options[variants[0].optionId];
+      const value = typeof option === 'string' ? option : '';
+      setNativePack((current) => current?.product === productDetails && current.value === value
+        ? current : { product: productDetails, value });
+    };
+    const events = ['changed', 'change', 'input'];
+    events.forEach((event) => form.addEventListener(event, sync));
+    const observer = new MutationObserver(sync);
+    observer.observe(form, { childList: true, subtree: true });
+    sync();
+    return () => {
+      observer.disconnect();
+      events.forEach((event) => form.removeEventListener(event, sync));
+    };
+  }, [productDetails, variants]);
   const picked = useRef(false);
   useEffect(() => {
     // On phones the form sits under the amounts: bring it up after a pick, not on load.
@@ -274,7 +297,15 @@ export function QuickBuy({
   // The ID tip belongs to a pack the shopper must type an ID for, nothing else.
   // A field alone is no proof of a top-up: the merchant's direct way or ID-help picture says so.
   const asksForId = buy.fields.length > 0 && (fulfilment === 'direct' || !!idHelp.image);
-  const what = selected.name;
+  const variant = nativePack?.product === productDetails
+    ? variants.find((p) => p.valueId === nativePack?.value)
+    : undefined;
+  const what = variant ? `${selected.name} · ${variant.name}` : selected.name;
+  // A variant remains selectable in Salla's form. Only quote a price until after
+  // selection when the form is known to carry a matching, in-stock choice.
+  const packPrice = updating || (productDetails && !variants.length && productDetails.starting_price != null)
+    ? undefined
+    : variants.length ? (variant && !variant.out ? variant.price : undefined) : priceOf(selected);
 
   const choose = (id: string) => {
     picked.current = true;
@@ -337,7 +368,7 @@ export function QuickBuy({
           {!subs.length && !allSoldOut && !isSoldOut(selected) && (
             <p className="owq-hero__pick" aria-live="polite">
               <span className="owq-hero__pick-what">{what}</span>
-              <bdi className="owq-hero__pick-price">{format(priceOf(selected))}</bdi>
+              {packPrice != null && <bdi className="owq-hero__pick-price">{format(packPrice)}</bdi>}
             </p>
           )}
         </div>
@@ -381,8 +412,8 @@ export function QuickBuy({
           </h2>
           {folded && embedded ? (
             <p className="owq-picked">
-              <span className="owq-picked__what">{selected.name}</span>
-              <bdi className="owq-picked__price">{format(priceOf(selected))}</bdi>
+              <span className="owq-picked__what">{what}</span>
+              {packPrice != null && <bdi className="owq-picked__price">{format(packPrice)}</bdi>}
               <button type="button" className="owq-picked__change" onClick={() => setFolded(false)}>
                 {t('games.qb_change', 'تغيير')}
               </button>
@@ -481,16 +512,23 @@ export function QuickBuy({
               </span>
             ) : (
               <>
-                <span className="owq-confirm__total">
-                  {t('games.qb_total', 'المجموع')} <strong><bdi>{format(priceOf(selected))}</bdi></strong>
-                </span>
+                {packPrice != null && (
+                  <span className="owq-confirm__total">
+                    {t('games.qb_total', 'المجموع')} <strong><bdi>{format(packPrice)}</bdi></strong>
+                  </span>
+                )}
+                {variant?.out && (
+                  <span className="owq-confirm__line owq-confirm__line--out">
+                    {t('games.qb_pack_out', 'هذي الفئة نافدة حاليًا، اختر فئة ثانية.')}
+                  </span>
+                )}
                 <span className="owq-confirm__line">
                   {deliveryText(buy, fulfilment, way.note, t)}
                 </span>
               </>
             )}
           </p>
-          {!isSoldOut(selected) && <SallaInstallment price={String(priceOf(selected))} />}
+          {!isSoldOut(selected) && packPrice != null && <SallaInstallment price={String(packPrice)} />}
           {asksForId && (
             <details className="owq-idhelp">
               <summary>{t('games.qb_where_id', 'وين ألقى الآيدي؟')}</summary>
@@ -514,15 +552,16 @@ export function QuickBuy({
                   key={`buy-${details.data.id}`}
                   product={details.data}
                   formHost={formHost}
+                  unavailable={variant?.out === true}
                   {...(embedded
                     ? {
                         sticky: true,
                         summary: (
                           <>
                             <span className="owq-buynow__what">
-                              {title} · {selected.name}
+                              {title} · {what}
                             </span>
-                            <bdi className="owq-buynow__price">{format(priceOf(selected))}</bdi>
+                            {packPrice != null && <bdi className="owq-buynow__price">{format(packPrice)}</bdi>}
                           </>
                         ),
                       }

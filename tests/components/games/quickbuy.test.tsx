@@ -57,8 +57,16 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
 }));
 
 vi.mock('../../../app/components/product/AddToCartForm', () => ({
-  AddToCartForm: ({ product }: { product: { name: string } }) => (
-    <form data-testid="buy-form">{product.name}</form>
+  AddToCartForm: ({ product }: { product: { name: string; options?: { id: number; details?: { id: number; name: string }[] }[] } }) => (
+    <form data-testid="buy-form">
+      {product.name}
+      {product.options?.filter((option) => option.details?.length).map((option) => (
+        <select key={option.id} name={`options[${option.id}]`} aria-label="الفئة" defaultValue="">
+          <option value="">اختر الفئة</option>
+          {option.details?.map((value) => <option key={value.id} value={value.id}>{value.name}</option>)}
+        </select>
+      ))}
+    </form>
   ),
 }));
 
@@ -210,6 +218,32 @@ describe('QuickBuy', () => {
     const view = renderQuickBuy([item(3)]);
     expect(view.getByTestId('installment').getAttribute('data-price')).toBe('3');
     expect(view.container.textContent).not.toMatch(/قسّط|تقسيط/);
+  });
+
+  it('shows the SKU selected in the native form and blocks an unavailable option', async () => {
+    detailMock.mockResolvedValueOnce({
+      ...item(1),
+      options: [{ id: 7, type: 'select', required: true, details: [{ id: 71, name: '60 UC' }, { id: 72, name: '325 UC' }] }],
+      skus: [
+        { price: { amount: 4 }, related_option_values: [71] },
+        { price: { amount: 18 }, related_option_values: [72], stock_quantity: 0 },
+      ],
+    });
+    const view = renderQuickBuy([item(1)]);
+    const native = await view.findByRole<HTMLSelectElement>('combobox', { name: 'الفئة' });
+    const button = view.getByRole<HTMLButtonElement>('button', { name: 'اشترِ الآن' });
+    const confirmation = view.container.querySelector('.owq-confirm');
+    expect(button.disabled).toBe(true);
+    expect(view.queryByTestId('installment')).toBeNull();
+    fireEvent.change(native, { target: { value: '71' } });
+    expect(button.disabled).toBe(false);
+    expect(confirmation?.textContent).toContain('4 SAR');
+    expect(view.getByTestId('installment').getAttribute('data-price')).toBe('4');
+    expect(view.container.querySelector('.owq-hero__pick')?.textContent).toContain('60 UC');
+    fireEvent.change(native, { target: { value: '72' } });
+    expect(button.disabled).toBe(true);
+    expect(confirmation?.textContent).toContain('نافدة');
+    expect(view.queryByTestId('installment')).toBeNull();
   });
 
   it("adds its own buy now only where Salla's is off", async () => {
