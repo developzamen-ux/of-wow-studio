@@ -11,7 +11,7 @@
         "slides": [
           {
             "image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
-            "title": "شحن شدات ببجي والبطاقات الرقمية بالتقسيط",
+            "title": "شحن شدات ببجي والبطاقات الرقمية",
             "description": "بأسعار تنافسية وتجربة شراء سهلة وسريعة.",
             "button_text": "تصفّح الأقسام",
             "url": "/تقسيط-شدات-ببجي/c485612031"
@@ -19,7 +19,7 @@
           {
             "image": "https://cdn.salla.sa/eEmzO/CPN7NkBM94R6htWTsc5k6ofk4Uc04gLuM1ixSrs8.png",
             "title": "قسّطها على راحتك",
-            "description": "اشحن الحين وادفع على دفعات مع تابي وتمارا ومدفوع.",
+            "description": "اشحن الحين وادفع على دفعات حسب المزوّد المتاح في متجرك.",
             "button_text": "أقسام التقسيط",
             "url": "/قسطها-مع-أوف-واو/c1034572671"
           }
@@ -178,7 +178,7 @@
         "key": "9a025c5e-2e75-4e1d-98f8-79efdaaa3e9a",
         "title": "قسم التقسيط",
         "subtitle": "اشحن الحين وقسّطها براحتك",
-        "providers": "تابي، تمارا، مدفوع",
+        "providers": "مزوّد التقسيط حسب المتاح في متجرك",
         "items": [
           {
             "image": "https://cdn.salla.sa/eEmzO/80f6eba2-b003-4c07-956e-6ed671ceacad-1000x948-9Jxqn0oQFGtC85WlgY6tB47ELAIDPtdpnJBqBopB.png",
@@ -212,8 +212,8 @@
             "text": "مدى، البطاقات، STC Pay، Apple Pay"
           },
           {
-            "title": "جميع أنواع التقسيط",
-            "text": "تابي، تمارا، مدفوع"
+            "title": "التقسيط",
+            "text": "المزوّد يظهر من بيانات متجرك عند الدفع"
           }
         ]
       }

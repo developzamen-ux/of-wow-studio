@@ -15,6 +15,8 @@ vi.mock('@tanstack/react-router', () => ({
 const theme = vi.hoisted(() => ({ settings: {} as Record<string, unknown> }));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ theme, store: {} }),
+  useNavigate: () => () => {},
+  useLocation: () => ({ pathname: '/ar' }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k }),
