@@ -2835,14 +2835,159 @@
                     "id": "games-note",
                     "type": "static",
                     "format": "description",
-                    "value": "اتركها فاضية وتتعبى تلقائيًا من أقسام متجرك: كل قسم فرعي مربع، واسم القسم الرئيسي زر تصفية. أو أضف عناصرك بنفسك؛ أزرار التصفية تُبنى من حقل «المجموعة»."
+                    "value": "اختر مصدر البطاقات. للتصفية استخدم المفتاح نفسه في كل تبويب وفي حقل «المجموعة» للبطاقة. اترك التبويبات فارغة لإبقائها بحسب ترتيب المجموعات في البطاقات."
+                },
+                {
+                    "type": "items",
+                    "icon": "sicon-list",
+                    "id": "grid_source",
+                    "label": "مصدر البطاقات",
+                    "format": "dropdown-list",
+                    "required": false,
+                    "source": "Manual",
+                    "options": [
+                        {
+                            "label": "السلوك الحالي",
+                            "value": "standard",
+                            "key": "grid_source-standard"
+                        },
+                        {
+                            "label": "اختيار التاجر فقط",
+                            "value": "curated",
+                            "key": "grid_source-curated"
+                        },
+                        {
+                            "label": "تصنيفات المتجر تلقائيًا",
+                            "value": "automatic",
+                            "key": "grid_source-automatic"
+                        }
+                    ],
+                    "selected": [
+                        {
+                            "label": "السلوك الحالي",
+                            "value": "standard",
+                            "key": "grid_source-standard"
+                        }
+                    ],
+                    "description": "السلوك الحالي: استخدم اختيارات التاجر إن وجدت، وإلا اعرض تصنيفات المتجر."
+                },
+                {
+                    "type": "string",
+                    "icon": "sicon-format-text-alt",
+                    "id": "all_label",
+                    "label": "اسم تبويب «الكل»",
+                    "format": "text",
+                    "multilanguage": true,
+                    "required": false,
+                    "value": null,
+                    "placeholder": "",
+                    "minLength": 0,
+                    "maxLength": 24
+                },
+                {
+                    "id": "tabs",
+                    "type": "collection",
+                    "format": "collection",
+                    "required": false,
+                    "minLength": 0,
+                    "maxLength": 10,
+                    "label": "تبويبات التصفية",
+                    "item_label": "تبويب",
+                    "value": [],
+                    "fields": [
+                        {
+                            "type": "string",
+                            "icon": "sicon-format-text-alt",
+                            "id": "tabs.group",
+                            "label": "مفتاح المجموعة",
+                            "format": "text",
+                            "multilanguage": false,
+                            "required": false,
+                            "value": null,
+                            "placeholder": "",
+                            "minLength": 0,
+                            "maxLength": 30,
+                            "description": "استخدم المفتاح نفسه في حقل «المجموعة» للبطاقات، مثل offers."
+                        },
+                        {
+                            "type": "string",
+                            "icon": "sicon-format-text-alt",
+                            "id": "tabs.label",
+                            "label": "اسم التبويب",
+                            "format": "text",
+                            "multilanguage": true,
+                            "required": false,
+                            "value": null,
+                            "placeholder": "",
+                            "minLength": 0,
+                            "maxLength": 30
+                        },
+                        {
+                            "type": "items",
+                            "icon": "sicon-list",
+                            "id": "tabs.icon",
+                            "label": "أيقونة التبويب",
+                            "format": "dropdown-list",
+                            "required": false,
+                            "source": "Manual",
+                            "options": [
+                                {
+                                    "label": "تلقائية",
+                                    "value": "auto",
+                                    "key": "tabs.icon-auto"
+                                },
+                                {
+                                    "label": "ألعاب",
+                                    "value": "game",
+                                    "key": "tabs.icon-game"
+                                },
+                                {
+                                    "label": "بطاقات",
+                                    "value": "card",
+                                    "key": "tabs.icon-card"
+                                },
+                                {
+                                    "label": "اتصالات",
+                                    "value": "phone",
+                                    "key": "tabs.icon-phone"
+                                },
+                                {
+                                    "label": "تسوق",
+                                    "value": "bag",
+                                    "key": "tabs.icon-bag"
+                                },
+                                {
+                                    "label": "تقسيط",
+                                    "value": "pie",
+                                    "key": "tabs.icon-pie"
+                                },
+                                {
+                                    "label": "عروض",
+                                    "value": "tag",
+                                    "key": "tabs.icon-tag"
+                                },
+                                {
+                                    "label": "تطبيقات",
+                                    "value": "apps",
+                                    "key": "tabs.icon-apps"
+                                }
+                            ],
+                            "selected": [
+                                {
+                                    "label": "تلقائية",
+                                    "value": "auto",
+                                    "key": "tabs.icon-auto"
+                                }
+                            ]
+                        }
+                    ]
                 },
                 {
                     "id": "items",
                     "type": "collection",
                     "format": "collection",
-                    "required": true,
-                    "minLength": 1,
+                    "required": false,
+                    "minLength": 0,
                     "maxLength": 60,
                     "label": "العناصر",
                     "item_label": "عنصر",
@@ -2887,7 +3032,8 @@
                             "value": null,
                             "placeholder": "",
                             "minLength": 0,
-                            "maxLength": 30
+                            "maxLength": 30,
+                            "description": "اكتب مفتاح التبويب نفسه، أو اسم المجموعة إذا لم تضف تبويبات مخصصة."
                         },
                         {
                             "type": "string",
@@ -2901,6 +3047,39 @@
                             "placeholder": "",
                             "minLength": 0,
                             "maxLength": 12
+                        },
+                        {
+                            "type": "items",
+                            "icon": "sicon-list",
+                            "id": "items.badge_style",
+                            "label": "نمط الشارة",
+                            "format": "dropdown-list",
+                            "required": false,
+                            "source": "Manual",
+                            "options": [
+                                {
+                                    "label": "لون الثيم",
+                                    "value": "accent",
+                                    "key": "items.badge_style-accent"
+                                },
+                                {
+                                    "label": "داكن",
+                                    "value": "ink",
+                                    "key": "items.badge_style-ink"
+                                },
+                                {
+                                    "label": "فاتح",
+                                    "value": "light",
+                                    "key": "items.badge_style-light"
+                                }
+                            ],
+                            "selected": [
+                                {
+                                    "label": "لون الثيم",
+                                    "value": "accent",
+                                    "key": "items.badge_style-accent"
+                                }
+                            ]
                         },
                         {
                             "type": "items",

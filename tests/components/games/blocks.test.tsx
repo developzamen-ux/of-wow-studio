@@ -68,6 +68,38 @@ describe('GamesGrid', () => {
     expect(screen.getByText('ببجي').closest('li')?.hidden).toBe(false);
   });
 
+  it('uses curated tab order, labels and icons without changing tile order or navigation', () => {
+    const curated = [tiles[0], { ...tiles[1], group: 'offers', badge_style: [{ value: 'ink' }] }, tiles[2]];
+    render(<GamesGrid data={{ items: curated, all_label: 'تصفّح الكل', tabs: [
+      { group: 'unused', label: 'فارغ' },
+      { group: 'offers', label: 'مختارات', icon: [{ value: 'tag' }] },
+      { group: 'offers', label: 'مكرر', icon: 'game' },
+      { group: 'ألعاب', label: 'الألعاب', icon: { value: 'apps' } },
+    ] }} />);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['تصفّح الكل', 'مختارات', 'الألعاب']);
+    expect(buttons[1].querySelector('path')?.getAttribute('d')).toMatch(/^M3 5v6/);
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['ببجي', 'أكوادآيتونز', 'لودو']);
+    fireEvent.click(buttons[1]);
+    expect(screen.getByText('ببجي').closest('li')?.hidden).toBe(true);
+    expect(screen.getByText('آيتونز').closest('a')?.getAttribute('href')).toBe('/itunes/c2');
+    expect(screen.getByText('أكواد').className).toBe('owg__badge owg__badge--ink');
+    fireEvent.click(buttons[0]);
+    expect(screen.getByText('ببجي').closest('li')?.hidden).toBe(false);
+  });
+
+  it('does not silently inject catalog categories in curated-only mode', () => {
+    storeCategories = [cat(3, 'ستيم')];
+    try {
+      expect(renderToString(<GamesGrid data={{ items: [], grid_source: [{ value: 'curated' }] }} />)).toBe('');
+      const html = renderToString(<GamesGrid data={{ items: tiles, grid_source: { value: 'automatic' } }} />);
+      expect(html).toContain('ستيم');
+      expect(html).not.toContain('ببجي');
+    } finally {
+      storeCategories = [];
+    }
+  });
+
   it('links a tile only when the merchant picked a link', () => {
     render(<GamesGrid data={{ items: tiles }} />);
     expect(screen.getByText('ببجي').closest('a')?.getAttribute('href')).toBe('/pubg/c1');
