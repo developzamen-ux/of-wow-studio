@@ -103,5 +103,9 @@
   "blocks.order_options.subtitle": "اختر من الخيارات المتاحة.",
   "blocks.order_options.continue": "متابعة",
   "blocks.order_options.total": "الإجمالي",
-  "blocks.order_options.required_message": "يرجى تعبئة الحقول المطلوبة"
+  "blocks.order_options.required_message": "يرجى تعبئة الحقول المطلوبة",
+  "games.quick_browse_search": "اكتب اسم اللعبة أو البطاقة",
+  "games.quick_browse_empty": "ما لقينا شي بهالاسم.",
+  "games.all": "الكل",
+  "games.continue_browsing": "متابعة التصفح"
 }

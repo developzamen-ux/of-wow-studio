@@ -34,6 +34,10 @@ function mountSearchModal({ visible = false }: { visible?: boolean } = {}) {
 
 const route = { pathname: '/', locale: 'en' };
 
+vi.mock('../../../app/components/games/QuickBrowseSheet', () => ({
+  QuickBrowseSheet: ({ open }: { open: boolean }) => <div data-testid="quick-browse-sheet" data-open={String(open)} />,
+}));
+
 vi.mock('@tanstack/react-router', () => ({
   useRouterState: ({ select }: { select: (s: { location: { pathname: string } }) => unknown }) =>
     select({ location: { pathname: route.pathname } }),
@@ -416,19 +420,16 @@ describe('MobileBottomBar', () => {
     expect(screen.getByTestId('mobile-bottom-bar-home').className).not.toContain('is-active');
   });
 
-  // OF WOW: the raised centre button takes the Menu tab's place and jumps to the games grid.
-  it('scrolls to the games grid when the quick-browse button is tapped on the home page', () => {
-    const grid = document.createElement('div');
-    grid.id = 'ow-browse';
-    const scroll = vi.fn();
-    grid.scrollIntoView = scroll;
-    document.body.appendChild(grid);
+  // The raised centre button takes the Menu tab's place and opens the quick-browse sheet.
+  it('opens the quick-browse sheet from the centre button', () => {
     render(<MobileBottomBar navOpen={false} onOpenNav={noop} />);
+    const quick = screen.getByTestId('mobile-bottom-bar-quick');
+    expect(quick.getAttribute('aria-expanded')).toBe('false');
 
-    fireEvent.click(screen.getByTestId('mobile-bottom-bar-quick'));
+    fireEvent.click(quick);
 
-    expect(scroll).toHaveBeenCalledTimes(1);
-    grid.remove();
+    expect(quick.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByTestId('quick-browse-sheet').getAttribute('data-open')).toBe('true');
   });
 
   it('lights no route tab while the nav drawer is open', () => {
