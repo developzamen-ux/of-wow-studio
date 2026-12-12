@@ -4,6 +4,8 @@ import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { blockLinkUrl } from '../../../lib/blockLink';
 import { categoryTiles } from '../../../lib/categoryTiles';
+import { pickerValue } from '../../../lib/pickerValue';
+import { sallaIcon } from '../../../lib/sallaIcon';
 import { useStorePath } from '../../../hooks/useStorePath';
 
 interface Tile {
@@ -38,13 +40,6 @@ export interface GamesGridProps {
   };
 }
 
-function pickerValue(raw: unknown): string | undefined {
-  const first = Array.isArray(raw) ? raw[0] : raw;
-  if (typeof first === 'string') return first;
-  if (!first || typeof first !== 'object') return undefined;
-  const option = first as { value?: unknown; key?: unknown };
-  return typeof option.value === 'string' ? option.value : typeof option.key === 'string' ? option.key : undefined;
-}
 
 /* 24px line icons for the filter boxes. */
 const ICONS: Record<string, string> = {
@@ -81,14 +76,14 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   );
   const tabs = useMemo(() => {
     const groups = new Set(tiles.map((t) => t.group?.trim()).filter((g): g is string => Boolean(g)));
-    const result: { key: string; label: string; path: string }[] = [];
+    const result: { key: string; label: string; path: string; font?: string }[] = [];
     for (const tab of data.tabs ?? []) {
       const key = tab.group?.trim();
       if (!key || !groups.delete(key)) continue;
       const label = tab.label?.trim() || key;
       const icon = pickerValue(tab.icon);
       const path = icon && Object.hasOwn(ICONS, icon) ? ICONS[icon] : groupIcon(label);
-      result.push({ key, label, path });
+      result.push({ key, label, path, font: sallaIcon(tab.icon) });
     }
     for (const key of groups) result.push({ key, label: key, path: groupIcon(key) });
     return result;
@@ -104,12 +99,16 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
       {data.title && <h2 className="ow-heading">{data.title}</h2>}
       {showFilters && (
         <div className="owg__chips" role="toolbar" aria-label="تصفية الأقسام">
-          {[{ key: null, label: data.all_label?.trim() || 'الكل', path: ICONS.all }, ...tabs].map(({ key, label, path }) => (
+          {[{ key: null, label: data.all_label?.trim() || 'الكل', path: ICONS.all }, ...tabs].map(({ key, label, path, font }: { key: string | null; label: string; path: string; font?: string }) => (
             <button key={key === null ? 'all' : `group:${key}`} type="button" aria-pressed={group === key} onClick={() => setSelected(key)}>
               <i aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d={path} />
-                </svg>
+                {font ? (
+                  <span className={`owg__font-icon ${font}`} />
+                ) : (
+                  <svg viewBox="0 0 24 24">
+                    <path d={path} />
+                  </svg>
+                )}
               </i>
               <span>{label}</span>
             </button>

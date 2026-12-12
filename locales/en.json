@@ -107,5 +107,9 @@
   "games.quick_browse_search": "Type a game or card name",
   "games.quick_browse_empty": "Nothing matches that name.",
   "games.all": "All",
-  "games.continue_browsing": "Continue browsing"
+  "games.continue_browsing": "Continue browsing",
+  "games.hero_label": "Offers",
+  "games.hero_cta": "Shop now",
+  "games.slide": "Slide",
+  "games.installment_providers": "Pay in installments with"
 }

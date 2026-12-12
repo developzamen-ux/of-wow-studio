@@ -643,3 +643,103 @@
     transition: none;
   }
 }
+
+/* Arrows point the way the page reads: ← in Arabic, → in English. */
+[dir='ltr'] .ow-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* Phone hero, compact as on the best games stores: about 2.6:1, so the grid of
+   games starts on the first screen. */
+@media (max-width: 639px) {
+  .owh__slide:not(.owh__slide--banner) {
+    min-block-size: 132px;
+    padding: 14px 16px;
+    border-radius: 20px;
+  }
+
+  .owh__title {
+    margin-bottom: 4px;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .owh__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .owh__cta {
+    min-block-size: 32px;
+    padding: 4px 14px;
+    font-size: 13px;
+  }
+
+  .owh__art {
+    flex-basis: 34%;
+
+    img {
+      max-block-size: 110px;
+      object-fit: contain;
+    }
+  }
+}
+
+/* Installment cards: the ways to pay in parts sit on the picture, like a tag. */
+.owi__media {
+  position: relative;
+  display: block;
+}
+
+.owi__providers {
+  position: absolute;
+  inset-inline: 6px;
+  inset-block-end: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  em {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ow-ink);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+  }
+}
+
+/* One small row of tags at most, so the picture stays the hero of the card. */
+.owi__providers {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 3px;
+
+  em {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+}
+
+/* An icon the merchant picked from Salla Icons sits where the drawn icon would. */
+.owg__font-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.owt__icon {
+  flex: 0 0 auto;
+  font-size: 24px;
+  line-height: 1;
+}

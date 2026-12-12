@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { GamesGrid } from '../../../app/components/games/blocks/GamesGrid';
 import { HeroBanner } from '../../../app/components/games/blocks/HeroBanner';
 import { InstallmentRail } from '../../../app/components/games/blocks/InstallmentRail';
-import { TrustStrip } from '../../../app/components/games/blocks/TrustStrip';
+import { TRUST_ICONS, TrustStrip } from '../../../app/components/games/blocks/TrustStrip';
 
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({ to, children, className }: { to: string; children?: unknown; className?: string }) => (
@@ -86,6 +86,17 @@ describe('GamesGrid', () => {
     expect(screen.getByText('أكواد').className).toBe('owg__badge owg__badge--ink');
     fireEvent.click(buttons[0]);
     expect(screen.getByText('ببجي').closest('li')?.hidden).toBe(false);
+  });
+
+  it("shows a tab's Salla icon when the merchant picked one", () => {
+    render(
+      <GamesGrid
+        data={{ items: tiles, tabs: [{ group: 'ألعاب', label: 'الألعاب', icon: 'sicon-game' }] }}
+      />
+    );
+    const tab = screen.getByRole('button', { name: 'الألعاب' });
+    expect(tab.querySelector('.sicon-game')).toBeTruthy();
+    expect(tab.querySelector('svg')).toBeNull();
   });
 
   it('does not silently inject catalog categories in curated-only mode', () => {
@@ -173,9 +184,9 @@ describe('InstallmentRail', () => {
         data={{ title: 'قسم التقسيط', providers: 'تمارا، تابي, مدفوع', items: [{ image: 'x.png', title: 'تقسيط ببجي', url: '/i' }] }}
       />
     );
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toContain('تابي');
-    expect(screen.getByText('تمارا')).toBeTruthy();
-    expect(screen.getByText('مدفوع')).toBeTruthy();
+    // Shown on each card's picture, like a shelf tag.
+    const tags = [...document.querySelectorAll('.owi__card .owi__providers em')].map((e) => e.textContent);
+    expect(tags).toEqual(['تمارا', 'تابي', 'مدفوع']);
   });
 });
 
@@ -191,6 +202,26 @@ describe('InstallmentRail with no cards set up', () => {
 });
 
 describe('TrustStrip', () => {
+  it('shows a Salla icon the merchant picked, and refuses anything that is not one', () => {
+    const view = render(
+      <TrustStrip data={{ items: [{ title: 'هدايا', icon: 'sicon-gift' }, { title: 'x', icon: 'sicon-gift evil' }] }} />
+    );
+    const items = view.container.querySelectorAll('li');
+    expect(items[0].querySelector('i')?.className).toBe('owt__icon sicon-gift');
+    expect(items[1].querySelector('i')).toBeNull();
+    expect(items[1].querySelector('path')?.getAttribute('d')).toBe(TRUST_ICONS.support);
+  });
+
+  it('uses the icon the merchant picked, else the one for its place', () => {
+    const view = render(
+      <TrustStrip data={{ items: [{ title: 'هدايا', icon: [{ value: 'gift' }] }, { title: 'دعم' }, { title: 'x', icon: 'nope' }] }} />
+    );
+    const paths = [...view.container.querySelectorAll('path')].map((p) => p.getAttribute('d'));
+    expect(paths[0]).toBe(TRUST_ICONS.gift);
+    expect(paths[1]).toBe(TRUST_ICONS.support);
+    expect(paths[2]).toBe(TRUST_ICONS.shield);
+  });
+
   it('renders the titled items only', () => {
     render(<TrustStrip data={{ items: [{ title: 'شحن فوري', text: 'دقائق' }, { text: 'بلا عنوان' }] }} />);
     expect(screen.getByText('شحن فوري')).toBeTruthy();

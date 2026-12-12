@@ -2923,62 +2923,14 @@
                             "maxLength": 30
                         },
                         {
-                            "type": "items",
-                            "icon": "sicon-list",
+                            "type": "string",
+                            "icon": "sicon-star2",
                             "id": "tabs.icon",
                             "label": "أيقونة التبويب",
-                            "format": "dropdown-list",
+                            "format": "icon",
                             "required": false,
-                            "source": "Manual",
-                            "options": [
-                                {
-                                    "label": "تلقائية",
-                                    "value": "auto",
-                                    "key": "tabs.icon-auto"
-                                },
-                                {
-                                    "label": "ألعاب",
-                                    "value": "game",
-                                    "key": "tabs.icon-game"
-                                },
-                                {
-                                    "label": "بطاقات",
-                                    "value": "card",
-                                    "key": "tabs.icon-card"
-                                },
-                                {
-                                    "label": "اتصالات",
-                                    "value": "phone",
-                                    "key": "tabs.icon-phone"
-                                },
-                                {
-                                    "label": "تسوق",
-                                    "value": "bag",
-                                    "key": "tabs.icon-bag"
-                                },
-                                {
-                                    "label": "تقسيط",
-                                    "value": "pie",
-                                    "key": "tabs.icon-pie"
-                                },
-                                {
-                                    "label": "عروض",
-                                    "value": "tag",
-                                    "key": "tabs.icon-tag"
-                                },
-                                {
-                                    "label": "تطبيقات",
-                                    "value": "apps",
-                                    "key": "tabs.icon-apps"
-                                }
-                            ],
-                            "selected": [
-                                {
-                                    "label": "تلقائية",
-                                    "value": "auto",
-                                    "key": "tabs.icon-auto"
-                                }
-                            ]
+                            "value": null,
+                            "description": "اختر أي أيقونة من مكتبة سلة. اتركها فاضية لأيقونة تلقائية."
                         }
                     ]
                 },
@@ -3376,6 +3328,16 @@
                             "placeholder": "",
                             "minLength": 0,
                             "maxLength": 80
+                        },
+                        {
+                            "type": "string",
+                            "icon": "sicon-star2",
+                            "id": "items.icon",
+                            "label": "الأيقونة",
+                            "format": "icon",
+                            "required": false,
+                            "value": null,
+                            "description": "اختر أي أيقونة من مكتبة سلة. اتركها فاضية لأيقونة مكانها: شحن، دعم، دفع آمن، تقسيط."
                         }
                     ]
                 }

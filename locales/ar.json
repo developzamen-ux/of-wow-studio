@@ -107,5 +107,9 @@
   "games.quick_browse_search": "اكتب اسم اللعبة أو البطاقة",
   "games.quick_browse_empty": "ما لقينا شي بهالاسم.",
   "games.all": "الكل",
-  "games.continue_browsing": "متابعة التصفح"
+  "games.continue_browsing": "متابعة التصفح",
+  "games.hero_label": "العروض",
+  "games.hero_cta": "تسوّق الآن",
+  "games.slide": "الشريحة",
+  "games.installment_providers": "طرق التقسيط"
 }

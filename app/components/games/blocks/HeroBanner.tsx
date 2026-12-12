@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { blockLinkUrl } from '../../../lib/blockLink';
 import { useMotionAllowed } from '../../../hooks/useMotionAllowed';
 
@@ -24,6 +25,7 @@ const INTERVAL = 5500;
  * no title is a full-bleed banner image; with a title, the image is the artwork.
  */
 export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
+  const { t } = useTranslation();
   const slides = (data.slides ?? []).filter((s) => s.image || s.title);
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -69,7 +71,7 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="owh__track" ref={track} aria-roledescription="carousel" aria-label="العروض">
+      <div className="owh__track" ref={track} aria-roledescription="carousel" aria-label={t('games.hero_label', 'العروض')}>
         {slides.map((s, i) => {
           const href = blockLinkUrl(s);
           const banner = !s.title;
@@ -90,8 +92,10 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
                 {s.description && <p className="owh__desc">{s.description}</p>}
                 {href && (
                   <span className="owh__cta">
-                    {s.button_text || 'تسوّق الآن'}
-                    <span aria-hidden="true">←</span>
+                    {s.button_text || t('games.hero_cta', 'تسوّق الآن')}
+                    <span className="ow-arrow" aria-hidden="true">
+                      ←
+                    </span>
                   </span>
                 )}
               </div>
@@ -138,7 +142,7 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
             <button
               key={i}
               type="button"
-              aria-label={`الشريحة ${i + 1}`}
+              aria-label={`${t('games.slide', 'الشريحة')} ${i + 1}`}
               aria-current={i === active}
               onClick={() => go(i)}
             />
