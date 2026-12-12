@@ -39,6 +39,17 @@
     box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
   }
 
+  &__img--icon {
+    display: grid;
+    place-items: center;
+    background: rgb(255 255 255 / 0.12);
+    color: var(--owq-gold);
+  }
+
+  &__copy {
+    min-inline-size: 0;
+  }
+
   &__title {
     margin: 0;
     font-size: clamp(22px, 3vw, 32px);
@@ -83,23 +94,14 @@
 }
 
 .owq-step {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   color: var(--owq-ink);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
 
   span {
-    display: grid;
-    place-items: center;
-    inline-size: 30px;
-    block-size: 30px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, var(--owq-violet-2), var(--owq-ink));
-    color: var(--owq-gold);
-    font-size: 14px;
+    color: #9a8fb0;
+    font-weight: 700;
   }
 }
 
@@ -157,9 +159,11 @@
 
   &__price {
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: center;
     justify-content: center;
     gap: 6px;
+    white-space: nowrap;
     color: var(--owq-violet);
     font-size: 13px;
     font-weight: 700;
@@ -286,4 +290,592 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   .owq-layout:has(.sticky-product-bar) {
     padding-bottom: 120px;
   }
+}
+
+/* Phones, as Abady sells a top-up: the violet band runs on from the header, the
+   picker is a white sheet over its lower edge, amounts are a tight 3-up grid. */
+@media (max-width: 767px) {
+  .owq {
+    padding-block-start: 0;
+
+    nav[aria-label]:not(.owq-tabs):not(.owq-subs),
+    .breadcrumb,
+    salla-breadcrumb {
+      display: none;
+    }
+  }
+
+  .owq-hero {
+    gap: 14px;
+    margin: -30px -16px 0;
+    padding: 30px 18px 44px;
+    border-radius: 0;
+    background: linear-gradient(180deg, #261744, #3a2366);
+    box-shadow: none;
+
+    &__img {
+      inline-size: 64px;
+      block-size: 64px;
+      border: 0;
+      border-radius: 18px;
+    }
+
+    &__title {
+      font-size: 22px;
+    }
+
+    &__desc {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+
+  .owq-layout {
+    position: relative;
+    gap: 0;
+    margin: -26px -16px 0;
+    padding: 22px 16px 8px;
+    border-radius: 26px 26px 0 0;
+    background: #fff;
+  }
+
+  .owq-card {
+    padding: 0 0 22px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+
+    & + .owq-card {
+      padding-top: 20px;
+      border-top: 1px solid var(--owq-line);
+    }
+  }
+
+  .owq-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .owq-option {
+    min-block-size: 58px;
+    padding: 8px 6px;
+    border-radius: 14px;
+    background: #fff;
+
+    &[aria-pressed='true'] {
+      border: 2px solid #261744;
+      background: #f6f1fd;
+      box-shadow: none;
+    }
+
+    &__name {
+      font-size: 14px;
+    }
+
+    &__price {
+      font-size: 12px;
+    }
+  }
+
+  .owq-summary {
+    padding: 10px;
+  }
+}
+
+/* Abady-style top-up page chrome: own top bar, tabs between ways to buy,
+   cash / installment cards, a swipeable two-row amount grid, and a dark buy bar. */
+.owq-topbar {
+  display: none;
+}
+
+.owq-tabs {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #f1edf7;
+
+  &__item {
+    display: grid;
+    place-items: center;
+    min-block-size: 42px;
+    border-radius: 12px;
+    color: #6a6177;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+
+    &.is-active {
+      background: #fff;
+      color: var(--owq-ink);
+      box-shadow: 0 2px 8px rgb(38 23 68 / 0.1);
+    }
+  }
+}
+
+.owq-pay {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  &__item {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--owq-line);
+    border-radius: 16px;
+    color: var(--owq-ink);
+    text-decoration: none;
+
+    strong {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    span {
+      color: var(--owq-muted);
+      font-size: 12px;
+    }
+
+    &.is-active {
+      border: 2px solid #261744;
+      background: #f6f1fd;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  /* The page draws its own top bar; no store header, page title or dock here. */
+  .owr-app:has(.owq) {
+    .site-header__bar-outer,
+    .site-header__ad,
+    .mobile-page-title,
+    .mobile-bottom-bar,
+    .mobile-bottom-bar-scrim {
+      display: none !important;
+    }
+  }
+
+  .owq-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline: -16px;
+    padding: 10px 14px;
+    background: #261744;
+
+    &__btn {
+      display: grid;
+      place-items: center;
+      inline-size: 40px;
+      block-size: 40px;
+      border: 1px solid rgb(255 255 255 / 0.18);
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.08);
+      color: #fff;
+
+      &--end {
+        margin-inline-start: auto;
+      }
+    }
+  }
+
+  .owq-hero {
+    margin-top: 0;
+    padding-top: 8px;
+  }
+
+  .owq-options--swipe {
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: calc((100% - 24px) / 3.6);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    li {
+      scroll-snap-align: start;
+    }
+  }
+
+  /* No dock on this page: the buy bar sits at the very bottom. */
+  html body .owr-app:has(.owq) .sticky-product-bar.sticky-product-bar.sticky-product-bar {
+    bottom: 0 !important;
+  }
+
+  .owq .sticky-product-bar {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--owq-line);
+    box-shadow: 0 -8px 24px rgb(38 23 68 / 0.08);
+
+    salla-add-product-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 0;
+    }
+
+    .s-add-product-button-mini-checkout {
+      order: -1;
+      flex: 1 1 auto;
+      margin: 0;
+    }
+
+    .s-fast-checkout-button {
+      inline-size: 100%;
+      min-block-size: 50px;
+      border: 0 !important;
+      border-radius: 25px !important;
+      background: #261744 !important;
+      color: #fff !important;
+      font-weight: 800;
+    }
+
+    salla-button {
+      flex: 0 0 auto;
+    }
+
+    salla-button .s-button-element {
+      min-block-size: 50px;
+      padding-inline: 16px;
+      border: 1.5px solid #261744 !important;
+      border-radius: 25px !important;
+      background: #fff !important;
+      color: #261744 !important;
+      font-weight: 800;
+    }
+  }
+}
+
+/* Desktop: choices (tabs, amounts, payment) down the first column, the order panel
+   held in the second, beside all of them. */
+@media (min-width: 1024px) {
+  .owq-layout > .owq-tabs,
+  .owq-layout > .owq-card:not(.owq-panel) {
+    grid-column: 1;
+  }
+
+  .owq-layout > .owq-panel {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .owq-tabs {
+    margin-bottom: 0;
+  }
+}
+
+/* One selected look at every width: navy ring on a pale violet wash. */
+.owq-option[aria-pressed='true'] {
+  border: 2px solid #261744;
+  background: #f6f1fd;
+  box-shadow: none;
+}
+
+/* A parent category: its sections as large tappable rows. */
+.owq-subs {
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-block-size: 58px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--owq-line);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--owq-ink);
+    font-weight: 800;
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-color: #261744;
+    }
+
+    svg {
+      flex: none;
+      color: #9a8fb0;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .owq-subs {
+    position: relative;
+    margin: -26px -16px 0;
+    padding: 22px 16px 24px;
+    border-radius: 26px 26px 0 0;
+    background: #fff;
+
+    ul {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+/* Amounts: one height at every width, a white card, and a check mark on the
+   chosen one, so the pick is unmistakable at a glance. */
+.owq-option {
+  position: relative;
+  min-block-size: 64px;
+  background: #fff;
+
+  &__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -7px;
+    inset-inline-end: -7px;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #261744 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat;
+    box-shadow: 0 3px 8px rgb(38 23 68 / 0.3);
+  }
+}
+
+@media (min-width: 768px) {
+  .owq-options {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .owq-option {
+    min-block-size: 72px;
+  }
+}
+
+/* Payment cards: a radio dot says which one is on. */
+.owq-pay__item {
+  position: relative;
+  padding-inline-end: 40px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 14px;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 2px solid #c9c2d6;
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  &.is-active::after {
+    border: 5.5px solid #261744;
+    background: #fff;
+  }
+
+  &:not(.is-active):hover {
+    border-color: #b9aed0;
+  }
+}
+
+/* The layout column must never grow to its content: a swipe row of 33 amounts
+   would otherwise widen the whole page past the screen. */
+.owq-layout {
+  grid-template-columns: minmax(0, 1fr);
+
+  > * {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}
+
+/* The form of the previous amount, held while the next one's details load. */
+.owq-form {
+  transition: opacity 0.15s ease;
+
+  &.is-updating {
+    opacity: 0.55;
+  }
+}
+
+/* Compact picker for number packs (UC, diamonds): the number large, the price
+   small under it on every pack (Abady shows it only on the chosen one). */
+.owq-option__value {
+  color: var(--owq-ink);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  direction: ltr;
+}
+
+.owq-options--compact {
+  .owq-option {
+    gap: 2px;
+    min-block-size: 54px;
+    padding: 6px 4px;
+    border-radius: 14px;
+  }
+
+  .owq-option__price {
+    color: #8a7fa0;
+    font-size: 11.5px;
+    font-weight: 700;
+
+    s {
+      display: none;
+    }
+  }
+
+  .owq-option[aria-pressed='true'] .owq-option__price {
+    color: var(--owq-ink);
+  }
+}
+
+.owq-swipe-hint {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .owq-options--compact.owq-options--swipe {
+    grid-auto-columns: calc((100% - 32px) / 4.6);
+  }
+
+  .owq-options--compact:not(.owq-options--swipe) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .owq-swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0 0;
+    color: #8a7fa0;
+    font-size: 12px;
+    font-weight: 600;
+
+    &__dots {
+      display: inline-flex;
+      gap: 4px;
+
+      i {
+        inline-size: 6px;
+        block-size: 6px;
+        border-radius: 3px;
+        background: #d9d2e6;
+        transition: inline-size 0.25s ease, background 0.25s ease;
+
+        &.is-on {
+          inline-size: 18px;
+          background: #261744;
+        }
+      }
+    }
+  }
+
+  /* No separate "order" box on phones: the form follows the choices directly. */
+  .owq-panel {
+    > .owq-step,
+    > .owq-summary {
+      display: none;
+    }
+  }
+
+  /* A lighter buy bar: the total, then a wide "buy now" and a short "cart". */
+  .owq .sticky-product-bar {
+    .s-quantity-input,
+    salla-quantity-input {
+      display: none !important;
+    }
+
+    .sticky-product-bar__quantity {
+      margin-bottom: 8px;
+    }
+
+    salla-button {
+      flex: 0 0 auto;
+    }
+
+    salla-button .s-button-text {
+      font-size: 0;
+
+      &::after {
+        content: 'السلة';
+        font-size: 15px;
+      }
+    }
+  }
+}
+
+/* An offer among number packs ("عرض الرويل باس 1 - 720 شدة"): its name in two
+   small lines rather than cut after two words. */
+.owq-options--compact .owq-option__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The offer a pack belongs to, as a small gold tag riding the card's top edge. */
+.owq-option__tag {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline: 6px;
+  overflow: hidden;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffd96b, #f6c544);
+  color: #2a1848;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.owq-options--swipe {
+  padding-top: 9px;
+}
+
+/* Number packs, as Abady: the square holds only the number; the price shows on
+   the chosen square alone (and in the buy bar). */
+.owq-options--compact .owq-option:not([aria-pressed='true']) .owq-option__price {
+  display: none;
+}
+
+.owq-options--compact .owq-option {
+  min-block-size: 50px;
 }

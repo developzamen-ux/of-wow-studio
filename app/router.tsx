@@ -179,7 +179,11 @@ export function getRouter() {
   }
 
   // On SSR or first client load: create new router
-  const router = createRouter(routeTree);
+  // Navigation feels like an app, not a reload: the current page stays on screen
+  // while the next one loads (NavProgress shows a thin bar), and only a really slow
+  // load (3s+) falls back to the page skeleton. Pages then cross-fade.
+  const router = createRouter(routeTree, { defaultPendingMs: 3000, defaultPendingMinMs: 300 });
+  router.update({ ...router.options, defaultViewTransition: true });
 
   // Cache for client-side
   if (typeof window !== 'undefined') {

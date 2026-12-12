@@ -1,8 +1,8 @@
 export const routes = {
-  installment: { id: '1573714062', label: 'تقسيط الشدات', title: 'تقسيط شدات ببجي', slug: 'تقسيط-شدات-ببجي', note: 'تُشحن لحسابك بالآيدي' },
-  direct: { id: '1381114388', label: 'نشحنها لك', title: 'شدات ببجي نشحنها لك', slug: 'شدات-ببجي-نشحنها-لك', note: 'شحن مباشر لحسابك بالآيدي' },
-  codes: { id: '1044187667', label: 'أكواد ببجي', title: 'أكواد ببجي', slug: 'أكواد-ببجي', note: 'كود تشحنه بنفسك' },
-  popularity: { id: '742342933', label: 'شعبية ببجي', title: 'شعبية ببجي', slug: 'شعبية-ببجي', note: 'شعبية داخل اللعبة، وليست شدات' },
+  installment: { id: '485612031', label: 'تقسيط الشدات', title: 'تقسيط شدات ببجي', slug: 'تقسيط-شدات-ببجي', note: 'تُشحن لحسابك بالآيدي' },
+  direct: { id: '1125432062', label: 'نشحنها لك', title: 'شدات ببجي نشحنها لك', slug: 'شدات-ببجي-نشحنها-لك', note: 'شحن مباشر لحسابك بالآيدي' },
+  codes: { id: '809743094', label: 'أكواد ببجي', title: 'أكواد ببجي', slug: 'بطاقات-ببجي', note: 'كود تشحنه بنفسك' },
+  popularity: { id: '984831467', label: 'شعبية ببجي', title: 'شعبية ببجي', slug: 'شعبية-ببجي', note: 'شعبية داخل اللعبة، وليست شدات' },
 } as const;
 export type Mode = keyof typeof routes;
 export const modes = Object.keys(routes) as Mode[];

@@ -4,6 +4,7 @@ import type { BlockScope } from '@salla.sa/twilight-theme-engine/api/home';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddProductToast } from '../components/cart';
 import { DigitalFilesSettings } from '../components/product';
+import { NotFoundShortcuts } from '../components/ofwow/NotFoundShortcuts';
 
 /**
  * The thank-you page hooks, in render order. The merchant's thank-you blocks
@@ -46,6 +47,9 @@ export function registerThemeHooks() {
     },
     50
   );
+
+  // A 404 that leads somewhere: the busiest sections and the search.
+  hookRegistry.register(HookName.NOTFOUND_CONTENT, () => <NotFoundShortcuts />, 50);
 
   // Register DigitalFilesSettings at product:single.description hook slot
   // Receives product from ProductDetails via context prop

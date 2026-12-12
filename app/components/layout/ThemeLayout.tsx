@@ -14,6 +14,7 @@ import { ImportantLinksSheet } from './ImportantLinksSheet';
 import { MobileAccountSheet } from './MobileAccountSheet';
 import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
+import { NavProgress } from './NavProgress';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 import { canSwitchScope } from '../../lib/storeSwitchers';
 import { useColorScheme, useIsDark } from '../../hooks/useColorScheme';
@@ -188,7 +189,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     : '';
 
   const isOfWowPreview = (/(?:^|\/)of-wow-preview(?:\/|$)/.test(store?.url || '') || (import.meta.env.DEV && String(import.meta.env.VITE_STORE_DOMAIN) === '709782622'));
-  const isComparison = /\/c(?:1044187667|1381114388|1573714062|742342933)\/?$/.test(pathname);
+  const isComparison = /\/c(?:809743094|1125432062|485612031|984831467)\/?$/.test(pathname);
   return (
     <>
       <div
@@ -196,6 +197,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
         suppressHydrationWarning
       >
         <Header navOpen={navOpen} onNavOpenChange={setNavOpen} />
+        <NavProgress />
         {!isComparison && <MobilePageTitleBar />}
         <main id="main-content" className="flex-1">
           {children}
