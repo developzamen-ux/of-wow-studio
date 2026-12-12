@@ -1,0 +1,64 @@
+/* OF WOW: مطابقة شكل عبادي لصفحات الباقات (الجوال فقط)
+   يوضع بعد CSS التخصيص الحالي. لا يغير المحتوى ولا JS، ونقاط التنقل
+   تعيد حساب الصفحات تلقائيا من عرض الأعمدة. */
+@media (max-width: 767px) {
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-layout { gap: 26px; }
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-card {
+    border: 0; box-shadow: none; background: transparent; padding: 0 2px;
+  }
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-number { display: none; }
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-step {
+    font-size: 18px !important; margin: 0 0 12px !important;
+  }
+  /* خمس باقات في الصف، صفين، بدون قص */
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-choices[data-mode] {
+    grid-auto-columns: calc((100% - 32px) / 5); column-gap: 8px; row-gap: 8px;
+  }
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-choices[data-mode] .owb-option {
+    height: 46px; min-height: 46px; padding: 0 2px;
+    border: 1px solid #d9d7e3; border-radius: 14px;
+    background: #fff; color: #1d1d1f; font-size: 14px; font-weight: 700;
+  }
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-choices[data-mode] .owb-option bdi::after {
+    content: none !important;
+  }
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-choices[data-mode] .owb-option[aria-pressed="true"] {
+    background: #fff !important; color: #201747 !important; border: 2px solid #201747 !important;
+  }
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-choices[data-mode] .owb-option[aria-pressed="true"] small {
+    display: block !important; color: #201747 !important;
+    font-size: 9.5px; font-weight: 600; margin-top: 1px; white-space: nowrap;
+  }
+}
+@media (max-width: 379px) {
+  html body .owb-root#owb-batch#owb-batch#owb-batch .owb-choices[data-mode] .owb-option { font-size: 12.5px; }
+}
+
+/* يلا لودو: نفس شكل الحبوب، مع إبقاء ترقيم الصفحات الحالي (6 للماس، 4 للذهب) */
+@media (max-width: 767px) {
+  html body .ow-ludo .ow-ludo-rail .ow-ludo-choices {
+    width: 100% !important; grid-template-columns: none !important;
+    grid-auto-columns: calc((100% - 16px) / 3) !important;
+    column-gap: 8px !important; row-gap: 8px !important;
+  }
+  html body .ow-ludo .ow-ludo-rail .ow-ludo-choices > button {
+    height: 46px !important; min-height: 46px !important; padding: 0 4px !important;
+    border: 1px solid #d9d7e3 !important; border-radius: 14px !important;
+    background: #fff !important; color: #1d1d1f !important; box-shadow: none !important;
+  }
+  html body .ow-ludo .ow-ludo-rail .ow-ludo-choices > button .ow-ludo-amount {
+    font-size: 15px !important; font-weight: 700 !important; color: inherit !important;
+  }
+  html body .ow-ludo .ow-ludo-rail .ow-ludo-choices > button .ow-ludo-amount > span { display: none !important; }
+  html body .ow-ludo .ow-ludo-rail .ow-ludo-choices > button[aria-pressed="true"] {
+    background: #fff !important; color: #201747 !important; border: 2px solid #201747 !important;
+  }
+  html body .ow-ludo .ow-ludo-rail .ow-ludo-choices > button[aria-pressed="true"] .ow-ludo-pill-price {
+    color: #201747 !important; font-size: 10px !important; font-weight: 600 !important;
+  }
+}
+
+/* العنوان بلونين (مع abady-match.js) */
+html body .owb-root#owb-batch#owb-batch#owb-batch .owb-step .ow-step-q { color: #827993; }
+/* إخفاء صفر السلة في كل الصفحات. JS الحالي يضع data-ow-empty عند الصفر ويشيله لما تنضاف باقة */
+html body .s-cart-summary-count[data-ow-empty] { display: none !important; }
