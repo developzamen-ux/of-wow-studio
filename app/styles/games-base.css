@@ -33,7 +33,7 @@
 
 /* The theme accent (gold by default); ThemeLayout sets it from the merchant setting `accent_color`.
    Brand purples follow the store primary colour (`--color-primary`), so every store keeps its own colours. */
-:root{--gx-accent:var(--gx-accent)}
+:root{--gx-accent:#f6c544}
 
 /* Abady-style phone header: brand row on the violet band, the white search pill
    hanging off its lower edge, then a lighter hero. */
