@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { QuickBuy, amountLabel, isQuickBuyListing } from '../../../app/components/games/QuickBuy';
+import { QuickBuy, isQuickBuyListing } from '../../../app/components/games/QuickBuy';
 
 const listMock = vi.fn((_params: { cursor?: string | null }) =>
   Promise.resolve({ items: [] as unknown[], next: null as string | null })
@@ -36,6 +36,10 @@ vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: { url: 'https://store.test' } }),
+}));
+
+vi.mock('@salla.sa/twilight-components-react/installment', () => ({
+  SallaInstallment: ({ price }: { price: string }) => <div data-testid="installment" data-price={price} />,
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
@@ -96,19 +100,23 @@ function renderQuickBuy(products: unknown[], next: string | null = null) {
 }
 
 describe('isQuickBuyListing', () => {
-  it('is on for a category of digital products', () => {
-    expect(isQuickBuyListing({}, data([item(1), item(2, { type: 'digital' })]))).toBe(true);
+  const ways = { buy_ways: [{ group: 'x', category: [{ value: 55 }] }] };
+
+  it("is on only for a category the merchant put in a buy way", () => {
+    expect(isQuickBuyListing(ways, data([item(1), item(2, { type: 'digital' })]))).toBe(true);
+    expect(isQuickBuyListing({}, data([item(1)]))).toBe(false);
+    expect(isQuickBuyListing({ buy_ways: [{ group: 'x', category: 99 }] }, data([item(1)]))).toBe(false);
   });
 
   it('is off when a product is physical, the list is empty, or the merchant turns it off', () => {
-    expect(isQuickBuyListing({}, data([item(1), item(2, { type: 'product' })]))).toBe(false);
-    expect(isQuickBuyListing({}, data([]))).toBe(false);
-    expect(isQuickBuyListing({ quick_buy: false }, data([item(1)]))).toBe(false);
+    expect(isQuickBuyListing(ways, data([item(1), item(2, { type: 'product' })]))).toBe(false);
+    expect(isQuickBuyListing(ways, data([]))).toBe(false);
+    expect(isQuickBuyListing({ ...ways, quick_buy: false }, data([item(1)]))).toBe(false);
   });
 
   it('is off outside categories (search, offers…)', () => {
     const search = { ...(data([item(1)]) as object), source: { type: 'search' } };
-    expect(isQuickBuyListing({}, search as never)).toBe(false);
+    expect(isQuickBuyListing(ways, search as never)).toBe(false);
   });
 });
 
@@ -116,7 +124,7 @@ describe('QuickBuy', () => {
   it('lists every amount with its price and loads the first one’s buy form', async () => {
     const view = renderQuickBuy([item(1), item(2)]);
     const options = amounts(view);
-    expect(shown(view)).toEqual(['10 1 SAR', '20 2 SAR']);
+    expect(shown(view)).toEqual(['10 شدة 1 SAR', '20 شدة 2 SAR']);
     expect(options[0].textContent).toContain('10 شدة');
     expect(options[0].getAttribute('aria-pressed')).toBe('true');
     expect(await view.findByTestId('buy-form')).toHaveProperty('textContent', 'details 1');
@@ -141,7 +149,7 @@ describe('QuickBuy', () => {
 
   it('lists the amounts cheapest first', () => {
     const view = renderQuickBuy([item(3), item(1), item(2)]);
-    expect(shown(view)).toEqual(['10 1 SAR', '20 2 SAR', '30 3 SAR']);
+    expect(shown(view)).toEqual(['10 شدة 1 SAR', '20 شدة 2 SAR', '30 شدة 3 SAR']);
   });
 
   it('loads every page of a long category, following each cursor', async () => {
@@ -154,7 +162,7 @@ describe('QuickBuy', () => {
     );
     const view = renderQuickBuy([item(1)], 'page-2');
     await view.findByText('30 شدة');
-    expect(shown(view)).toEqual(['10 1 SAR', '20 2 SAR', '30 3 SAR']);
+    expect(shown(view)).toEqual(['10 شدة 1 SAR', '20 شدة 2 SAR', '30 شدة 3 SAR']);
     expect(listMock.mock.calls.map(([p]) => p.cursor)).toEqual([undefined, 'page-2']);
   });
 
@@ -168,23 +176,30 @@ describe('QuickBuy', () => {
     expect(picked?.textContent).toContain('20 شدة');
   });
 
-  it("says how a pack is fulfilled from Salla's data, and promises no time", async () => {
+  it("calls a Salla code a code, promises no time, and takes no field for a top-up", async () => {
     detailMock.mockImplementationOnce((id: string) =>
       Promise.resolve({
         id: Number(id),
         name: `details ${id}`,
+        type: 'codes',
         options: [{ id: 1, name: 'آيدي اللاعب', type: 'text', required: true, placeholder: 'تحت اسمك' }],
       } as never)
     );
     const view = renderQuickBuy([item(1)]);
     const confirm = view.container.querySelector('.owq-confirm')!;
     expect(confirm.textContent).toContain('1 SAR');
-    // A Salla 'codes' pack until the details show a field to type an ID into.
     expect(confirm.textContent).toContain('تستلم الكود بعد إتمام الدفع.');
-    expect(confirm.textContent).not.toMatch(/فور/);
     await view.findByTestId('buy-form');
-    expect(confirm.textContent).toContain('نشحنها على «آيدي اللاعب».');
-    expect(view.container.querySelector('.owq-idhelp')).toBeTruthy();
+    expect(confirm.textContent).toContain('تستلم الكود بعد إتمام الدفع.');
+    expect(confirm.textContent).not.toMatch(/فور|نشحن/);
+    // No buy way and no ID-help picture for this category: no top-up tip either.
+    expect(view.container.querySelector('.owq-idhelp')).toBeNull();
+  });
+
+  it("leaves installments to Salla's own widget, at the pack's price", () => {
+    const view = renderQuickBuy([item(3)]);
+    expect(view.getByTestId('installment').getAttribute('data-price')).toBe('3');
+    expect(view.container.textContent).not.toMatch(/قسّط|تقسيط/);
   });
 
   it('promises nothing for a service whose details carry no field', async () => {
@@ -252,13 +267,17 @@ describe('QuickBuy', () => {
     expect(shown(view)).toEqual(['بطاقة أمازون 50 ريال 1 SAR', 'بطاقة نون 100 ريال 2 SAR']);
   });
 
-  it('shortens gift card names to what tells them apart', () => {
+  it('shows gift card names as the merchant wrote them', () => {
     const view = renderQuickBuy([
       item(1, { name: 'بطاقة أمازون سعودي 50 ريال' }),
       item(2, { name: 'بطاقة أمازون سعودي 100ريال' }),
       item(3, { name: 'بطاقة أمازون سعودي 200 ريال' }),
     ]);
-    expect(shown(view)).toEqual(['50 ريال 1 SAR', '100 ريال 2 SAR', '200 ريال 3 SAR']);
+    expect(shown(view)).toEqual([
+      'بطاقة أمازون سعودي 50 ريال 1 SAR',
+      'بطاقة أمازون سعودي 100ريال 2 SAR',
+      'بطاقة أمازون سعودي 200 ريال 3 SAR',
+    ]);
   });
 
   it('shows a dozen named packs, then all of them on request', () => {
@@ -283,23 +302,5 @@ describe('QuickBuy', () => {
     const view = renderQuickBuy([item(1, { status: 'out' }), item(2, { status: 'out' })]);
     expect(view.container.querySelector('.owq-confirm')?.textContent).toBe('كل الفئات نافدة حاليًا، ترجع قريب.');
     expect(view.container.querySelector('.owq-option[aria-pressed="true"]')).toBeNull();
-  });
-});
-
-describe('amountLabel', () => {
-  it('groups the number in Western digits and keeps the unit', () => {
-    expect(amountLabel('2125 شدة')).toEqual({ value: '2,125', unit: 'شدة' });
-    expect(amountLabel('101050 شدة')).toEqual({ value: '101,050', unit: 'شدة' });
-    expect(amountLabel('660 شحن شدات ببجي')).toEqual({ value: '660', unit: 'شحن' });
-  });
-
-  it('gives a short form only to a name that starts with its number', () => {
-    expect(amountLabel('عرض الرويل باس 1 - 720 شدة')).toBeNull();
-    expect(amountLabel('يلا لودو 68500 ذهب')).toBeNull();
-    expect(amountLabel('60 UC')).toEqual({ value: '60', unit: 'UC' });
-  });
-
-  it('gives no short form to a gift card', () => {
-    expect(amountLabel('بطاقة أمازون 50 ريال')).toBeNull();
   });
 });

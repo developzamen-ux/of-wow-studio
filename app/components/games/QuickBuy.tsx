@@ -7,7 +7,8 @@ import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, buyWayFor, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { buildQuickBuyGroups, buyWayCategoryIds, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -20,8 +21,9 @@ const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
 const MAX_PAGES = 8;
 
 /**
- * True for a category whose products are all digital (cards, codes, top-ups), while the
- * merchant keeps `quick_buy` on. Every other listing keeps the regular product grid.
+ * True only for a category the merchant put in a buy way (theme setting `buy_ways`),
+ * while `quick_buy` is on and every product of it is sold without shipping. Nothing is
+ * decided from a name: any other listing keeps Salla's own product list.
  */
 export function isQuickBuyListing(
   settings: object | undefined,
@@ -29,6 +31,10 @@ export function isQuickBuyListing(
 ): boolean {
   if ((settings as { quick_buy?: unknown } | undefined)?.quick_buy === false) return false;
   if (data.source.type !== 'categories') return false;
+  const picked = buyWayCategoryIds((settings as { buy_ways?: unknown } | undefined)?.buy_ways);
+  const entity = (data.source as { entity?: unknown }).entity;
+  const mine = [String(data.source.value ?? ''), ...pickedCategoryIds(entity)];
+  if (!mine.some((id) => id && picked.has(id))) return false;
   const items = data.products ?? [];
   return items.length > 0 && items.every((p) => QUICK_TYPES.has(String(p.type)));
 }
@@ -54,45 +60,6 @@ const priceOf = (p: Product) => {
   const onSale = p.sale_price != null && Number(p.sale_price) > 0;
   return Number(onSale ? p.sale_price : p.price) || 0;
 };
-
-/**
- * "2125 شدة" → { value: "2,125", unit: "شدة" }: a pack whose name starts with its
- * number shows that number large (Western digits, grouped), whatever the language or
- * unit. Any other name gets no short form and keeps its own words.
- */
-export function amountLabel(name: string): { value: string; unit: string } | null {
-  const lead = /^\s*(\d[\d,]*(?:\.\d+)?)\s*(.*)$/.exec(name);
-  if (!lead) return null;
-  const n = Number(lead[1].replace(/,/g, ''));
-  if (!Number.isFinite(n)) return null;
-  return { value: n.toLocaleString('en-US'), unit: lead[2].trim().split(/\s+/)[0] ?? '' };
-}
-
-/**
- * A short label for each pack that is not a number ("بطاقة ايتونز سعودي 100ريال"):
- * the words most packs of the category share (the brand, "بطاقة") say nothing, so
- * each keeps only what tells it apart ("سعودي 100 ريال"). A name left empty keeps
- * its full form.
- */
-export function shortNames(names: string[]): string[] {
-  const split = (name: string) =>
-    name
-      .replace(/(\d)(?=[^\d\s.,])/g, '$1 ')
-      .replace(/([^\d\s.,$])(?=\d)/g, '$1 ')
-      .split(/\s+/)
-      .filter((w) => w && !/^[-–—|]$/.test(w));
-  const words = names.map(split);
-  if (names.length < 3) return names;
-  const counts = new Map<string, number>();
-  for (const list of words) for (const w of new Set(list)) counts.set(w, (counts.get(w) ?? 0) + 1);
-  // A currency belongs with its number ("50 ريال"), however many packs carry it.
-  const keep = (w: string) => /\d|^(?:ريال|ر\.س|دولار|\$|يورو|درهم)$/.test(w);
-  const common = (w: string) => (counts.get(w) ?? 0) >= names.length * 0.6 && !keep(w);
-  return words.map((list, i) => {
-    const kept = list.filter((w) => !common(w)).join(' ');
-    return kept || names[i];
-  });
-}
 
 type Translate = (key: string, fallback: string) => string;
 
@@ -206,34 +173,9 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   };
   const updating = details.isPlaceholderData;
 
-  // Packs that are numbers (UC, diamonds…) get the compact picker; gift cards keep
-  // their full names.
-  const compact =
-    items.length > 0 && items.filter((p) => amountLabel(p.name)).length >= items.length * 0.7;
-  const short = shortNames(items.map((p) => p.name));
-  // Number packs swipe in two rows; named packs (gift cards, items) wrap in two
-  // readable columns, the first dozen and then "show all".
-  const swipe = compact && items.length > 6;
+  // Every pack shows its name as the merchant wrote it: nothing is read out of it.
   const [showAll, setShowAll] = useState(false);
-  const visible = compact || showAll ? items : items.slice(0, NAMES_SHOWN);
-  const strip = useRef<HTMLUListElement>(null);
-  const [pages, setPages] = useState(1);
-  const [stripPage, setStripPage] = useState(0);
-  useEffect(() => {
-    const el = strip.current;
-    if (!el || !swipe) return;
-    const measure = () => {
-      setPages(Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth - 0.05)));
-      setStripPage(Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
-    };
-    measure();
-    el.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
-    return () => {
-      el.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
-    };
-  }, [swipe, items.length]);
+  const visible = showAll ? items : items.slice(0, NAMES_SHOWN);
 
   const panel = useRef<HTMLDivElement>(null);
   const picked = useRef(false);
@@ -281,12 +223,11 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   const fulfilment = fulfilmentOf(buy, way.fulfilment);
   const heroLine = allSoldOut
     ? t('games.qb_all_out_soon', 'نفذت الكمية حاليًا، ترجع قريب.')
-    : group?.installment
-      ? t('games.qb_cash_or_installments', 'ادفع كاش أو قسّطها على دفعات.')
-      : way.note;
+    : way.note;
   // The ID tip belongs to a pack the shopper must type an ID for, nothing else.
-  const asksForId = fulfilment === 'direct' && buy.fields.length > 0;
-  const what = short[items.indexOf(selected)] ?? selected.name;
+  // A field alone is no proof of a top-up: the merchant's direct way or ID-help picture says so.
+  const asksForId = buy.fields.length > 0 && (fulfilment === 'direct' || !!idHelp.image);
+  const what = selected.name;
 
   const choose = (id: string) => {
     picked.current = true;
@@ -387,15 +328,10 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             <i className="owq-step__n" aria-hidden="true">1</i>
             {t('games.qb_pick', 'اختر الفئة')}
           </h2>
-          <ul
-            ref={strip}
-            className={`owq-options${swipe ? ' owq-options--swipe' : ''}${compact ? ' owq-options--compact' : ' owq-options--names'}`}
-          >
+          <ul className="owq-options owq-options--names">
             {visible.map((item) => {
               const id = String(item.id);
               const out = isSoldOut(item);
-              const amount = compact ? amountLabel(item.name) : null;
-              const shortName = short[items.indexOf(item)] ?? item.name;
               return (
                 <li key={id}>
                   <button
@@ -408,23 +344,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                     onPointerDown={() => prefetch(id)}
                     onFocus={() => prefetch(id)}
                   >
-                    {amount ? (
-                      <>
-                        <span className="owq-option__value" aria-hidden="true">
-                          {amount.value}
-                        </span>
-                        <span className="sr-only">{item.name}</span>
-                      </>
-                    ) : shortName !== item.name ? (
-                      <>
-                        <span className="owq-option__name" aria-hidden="true">
-                          {shortName}
-                        </span>
-                        <span className="sr-only">{item.name}</span>
-                      </>
-                    ) : (
-                      <span className="owq-option__name">{item.name}</span>
-                    )}
+                    <span className="owq-option__name">{item.name}</span>
                     {out ? (
                       <span className="owq-option__out">{t('games.sold_out', 'نفذت الكمية')}</span>
                     ) : (
@@ -435,17 +355,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               );
             })}
           </ul>
-          {swipe && pages > 1 && (
-            <p className="owq-swipe-hint">
-              <span className="owq-swipe-hint__dots" aria-hidden="true">
-                {Array.from({ length: pages }, (_, n) => (
-                  <i key={n} className={n === stripPage ? 'is-on' : undefined} />
-                ))}
-              </span>
-              {items.length} {t('games.qb_packs', 'باقة')} · {t('games.qb_swipe', 'اسحب للباقي')}
-            </p>
-          )}
-          {!compact && items.length > NAMES_SHOWN && (
+          {items.length > NAMES_SHOWN && (
             <button type="button" className="owq-more" onClick={() => setShowAll((v) => !v)}>
               {showAll ? t('games.qb_show_less', 'عرض أقل') : `${t('games.qb_show_all', 'عرض كل الخيارات')} (${items.length})`}
             </button>
@@ -456,29 +366,25 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           <section className="owq-card" aria-labelledby="owq-pay">
             <h2 id="owq-pay" className="owq-step">
               <i className="owq-step__n" aria-hidden="true">2</i>
-              {t('games.qb_payment', 'طريقة الدفع')} <span>{t('games.qb_payment_q', 'كاش أو تقسيط؟')}</span>
+              {t('games.qb_payment', 'طريقة الدفع')}
             </h2>
             <div className="owq-pay">
               {onInstallment ? (
                 <Link to={cashTab.url} className="owq-pay__item">
-                  <strong>{t('games.qb_cash', 'كاش')}</strong>
-                  <span>{t('games.qb_cash_desc', 'تدفع المبلغ كامل')}</span>
+                  <strong>{cashTab.label}</strong>
                 </Link>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
-                  <strong>{t('games.qb_cash', 'كاش')}</strong>
-                  <span>{t('games.qb_cash_desc', 'تدفع المبلغ كامل')}</span>
+                  <strong>{cashTab.label}</strong>
                 </span>
               )}
               {onInstallment ? (
                 <span className="owq-pay__item is-active" aria-current="true">
-                  <strong>{t('games.qb_installment', 'تقسيط')}</strong>
-                  <span>{t('games.qb_installment_desc', 'قسّطها على دفعات')}</span>
+                  <strong>{group.installment.label}</strong>
                 </span>
               ) : (
                 <Link to={group.installment.url} className="owq-pay__item">
-                  <strong>{t('games.qb_installment', 'تقسيط')}</strong>
-                  <span>{t('games.qb_installment_desc', 'قسّطها على دفعات')}</span>
+                  <strong>{group.installment.label}</strong>
                 </Link>
               )}
             </div>
@@ -521,6 +427,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               </>
             )}
           </p>
+          {!isSoldOut(selected) && <SallaInstallment price={String(priceOf(selected))} />}
           {asksForId && (
             <details className="owq-idhelp">
               <summary>{t('games.qb_where_id', 'وين ألقى الآيدي؟')}</summary>

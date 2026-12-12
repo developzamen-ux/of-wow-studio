@@ -2,16 +2,18 @@
  * What a digital product *is*, read only from Salla's own data, so the theme behaves
  * the same in any store whatever the merchant calls things. The name is never read.
  *
- * Two separate axes:
- * - fulfilment: a code the shopper redeems, or a direct top-up on their account. Salla
- *   says `type: 'codes'` for a code; a text field the shopper must fill (a product
- *   option, or a field of the order form, both arrive as an option of type `text`)
- *   means a direct top-up. Anything else is left to the merchant's setting.
- * - payment (cash or installments) is not a product trait: it is the category the
- *   merchant set as the installment way, and Salla decides who can pay in installments.
+ * Separate questions, each from its own data:
+ * - fulfilment: Salla's `type: 'codes'` is a code (which says nothing about *when* it
+ *   arrives). A direct top-up has no Salla field: only the merchant's setting says it.
+ *   A field to fill is not proof of a direct top-up.
+ * - fields: what the shopper types or picks in (player ID, server, a date), from the
+ *   product's input options; order-form fields arrive the same way. Shown and required
+ *   as Salla sends them, saved on the cart item by Salla.
+ * - payment: never a product trait. Salla decides installments at checkout; the theme
+ *   promises nothing about them.
  */
 
-export type SellMode = 'topup' | 'code' | 'wallet' | 'digital' | 'bundle' | 'service' | 'other';
+export type SellMode = 'code' | 'wallet' | 'digital' | 'bundle' | 'service' | 'product' | 'other';
 export type Fulfilment = 'code' | 'direct';
 
 /** A field the shopper types into before buying (the player ID and the like). */
@@ -26,7 +28,7 @@ export interface InputField {
 
 export interface ProductProfile {
   mode: SellMode;
-  /** Only when Salla's data says it; otherwise the merchant's setting decides. */
+  /** Only Salla's `codes` type sets it; a direct top-up is the merchant's setting. */
   fulfilment?: Fulfilment;
   /** Fields the shopper types into, in the product's order. */
   fields: InputField[];
@@ -48,12 +50,13 @@ export interface ProfileSource {
   options?: ProfileOption[] | null;
 }
 
-const TEXT_OPTIONS = new Set(['text', 'textarea', 'number']);
+/** Option types the shopper fills in rather than picks from a list. */
+const INPUT_OPTIONS = new Set(['text', 'textarea', 'number', 'date', 'time', 'datetime', 'image', 'file']);
 
-/** The options the shopper types into (Salla sends order-form fields the same way). */
+/** The options the shopper fills in (Salla sends order-form fields the same way). */
 export function inputFields(options: ProfileSource['options']): InputField[] {
   return (options ?? [])
-    .filter((o) => o && TEXT_OPTIONS.has(String(o.type)))
+    .filter((o) => o && INPUT_OPTIONS.has(String(o.type)))
     .map((o) => ({
       id: String(o.id ?? ''),
       label: String(o.name ?? '').trim(),
@@ -68,8 +71,8 @@ export function productProfile(p: ProfileSource): ProductProfile {
   if (p.type === 'group_products' || p.has_bundle_products) return { mode: 'bundle', fields };
   if (p.type === 'codes') return { mode: 'code', fulfilment: 'code', fields };
   if (p.type === 'digital') return { mode: 'digital', fields };
-  if (fields.length) return { mode: 'topup', fulfilment: 'direct', fields };
   if (p.type === 'service') return { mode: 'service', fields };
+  if (p.type === 'product') return { mode: 'product', fields };
   return { mode: 'other', fields };
 }
 
@@ -92,28 +95,42 @@ export interface PackOptionValue {
   is_out?: boolean | null;
 }
 
+export interface PackSku {
+  price?: { amount?: number | string | null } | number | string | null;
+  sale_price?: { amount?: number | string | null } | number | string | null;
+  has_special_price?: boolean | null;
+  stock_quantity?: number | null;
+  unlimited_quantity?: boolean | null;
+  related_option_values?: (number | string)[] | null;
+}
+
 export interface PackSource {
   price?: number | string | null;
   sale_price?: number | string | null;
   is_on_sale?: boolean | null;
   options?: (ProfileOption & { details?: PackOptionValue[] | null; values?: PackOptionValue[] | null })[] | null;
+  skus?: PackSku[] | null;
 }
 
 export interface Pack {
   optionId: string;
   valueId: string;
   name: string;
-  /** The product's price plus the value's extra price, from Salla. */
+  /** From Salla: the value's own SKU price, else the product's price plus the value's extra. */
   price: number;
   out: boolean;
 }
 
-const CHOICE_OPTIONS = new Set(['single-option', 'radio', 'select', 'thumbnail']);
+const CHOICE_OPTIONS = new Set(['single-option', 'radio', 'select', 'thumbnail', 'color']);
+
+const amount = (v: PackSku['price']) =>
+  Number(v && typeof v === 'object' ? v.amount : v) || 0;
 
 /**
- * The packs of a product sold as one item with a choice of amounts: its single
- * required choice option with two values or more. A product without one has no packs
- * and is shown as it is; nothing is made up from its name.
+ * The packs of a product sold as one item with a choice of amounts or kinds: its single
+ * required choice option with two values or more, each priced and stocked as Salla
+ * says (its SKU when the product has them). A product with any other shape has no packs
+ * and keeps its own product page; nothing is made up from its name.
  */
 export function optionPacks(p: PackSource): Pack[] {
   const choices = (p.options ?? []).filter(
@@ -124,11 +141,17 @@ export function optionPacks(p: PackSource): Pack[] {
   const values = option.details ?? option.values ?? [];
   if (values.length < 2) return [];
   const base = Number(p.is_on_sale && Number(p.sale_price) > 0 ? p.sale_price : p.price) || 0;
-  return values.map((v) => ({
-    optionId: String(option.id ?? ''),
-    valueId: String(v.id ?? ''),
-    name: String(v.name ?? '').trim(),
-    price: base + (Number(v.additional_price) || 0),
-    out: v.is_out === true,
-  }));
+  const skus = p.skus ?? [];
+  return values.map((v) => {
+    const sku = skus.find((k) => (k.related_option_values ?? []).map(String).includes(String(v.id)));
+    const skuPrice = sku ? (sku.has_special_price && amount(sku.sale_price) > 0 ? amount(sku.sale_price) : amount(sku.price)) : 0;
+    const skuOut = sku ? !sku.unlimited_quantity && sku.stock_quantity != null && sku.stock_quantity <= 0 : false;
+    return {
+      optionId: String(option.id ?? ''),
+      valueId: String(v.id ?? ''),
+      name: String(v.name ?? '').trim(),
+      price: skuPrice > 0 ? skuPrice : base + (Number(v.additional_price) || 0),
+      out: v.is_out === true || skuOut,
+    };
+  });
 }
