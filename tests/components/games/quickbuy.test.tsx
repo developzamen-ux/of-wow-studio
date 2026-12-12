@@ -179,9 +179,21 @@ describe('QuickBuy', () => {
     const view = renderQuickBuy([item(1)]);
     const confirm = view.container.querySelector('.owq-confirm')!;
     expect(confirm.textContent).toContain('1 SAR');
-    expect(confirm.textContent).toContain('توصلك فورًا');
+    // A code until the details say the pack asks for an ID.
+    expect(confirm.textContent).toContain('الكود يوصلك فورًا');
     await view.findByTestId('buy-form');
     expect(confirm.textContent).toContain('نشحن 10 شدة على الآيدي اللي تكتبه');
+  });
+
+  it("asks for the ID when the pack is a service with Salla's custom form", async () => {
+    detailMock.mockImplementationOnce((id: string) =>
+      Promise.resolve({ id: Number(id), name: `details ${id}`, type: 'service', has_custom_form: true } as never)
+    );
+    const view = renderQuickBuy([item(1, { type: 'service' })]);
+    await view.findByTestId('buy-form');
+    const confirm = view.container.querySelector('.owq-confirm')!;
+    expect(confirm.textContent).toContain('نشحن 10 شدة على الآيدي اللي تكتبه بعد الإضافة للسلة');
+    expect(view.container.querySelector('.owq-idhelp')).toBeTruthy();
   });
 
   it('strikes the old price only for a real discount', () => {

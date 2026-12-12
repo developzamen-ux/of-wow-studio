@@ -11,6 +11,7 @@ import { buildQuickBuyGroups, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { useStorePath } from '../../hooks/useStorePath';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { idHelpFor } from '../../lib/idHelp';
+import { categoryProfile, deliveryLine, pickQuestionFor, productProfile } from '../../lib/productProfile';
 
 /** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
 const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
@@ -116,21 +117,6 @@ export function shortNames(names: string[]): string[] {
 
 /** A grid of named packs shows this many before "show all". */
 const NAMES_SHOWN = 12;
-
-/** The heading's question, in the unit the amounts are sold in. */
-function pickQuestion(items: Product[]): string {
-  const counts = new Map<string, number>();
-  for (const p of items) {
-    const unit = UNITS[amountLabel(p.name)?.unit ?? ''];
-    if (unit) counts.set(unit, (counts.get(unit) ?? 0) + 1);
-  }
-  const [top] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  if (!top || top[1] < items.length / 2) {
-    const cards = items.filter((p) => /بطاق|كرت|card/i.test(p.name)).length;
-    return cards >= items.length / 2 ? 'أي بطاقة تبي؟' : 'وش تبي؟';
-  }
-  return top[0] === 'ذهب' ? 'كم ذهب تبي؟' : `كم ${top[0]} تبي؟`;
-}
 
 /** A placeholder from Salla's default theme: no real picture to show. */
 const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.test(url);
@@ -278,9 +264,19 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
 
   // The player ID is a text option of the pack itself, which the form draws; the
   // confirmation line names it only when the pack asks for one.
-  const asksForId = !!details.data?.options?.some((o) => o.type === 'text' || o.type === 'textarea');
+  // What the chosen pack is (top-up by ID, code, wallet...), from Salla's data first:
+  // its details once loaded (custom form, options), the list entry until then.
+  const buy = productProfile(details.data ?? selected);
+  const asksForId = buy.mode === 'topup';
   const label = amountLabel(selected.name);
-  const what = label ? `${label.value} ${UNITS[label.unit] ?? label.unit}`.trim() : selected.name;
+  const amount = productProfile(selected).amount;
+  const what = label
+    ? `${label.value} ${UNITS[label.unit] ?? label.unit}`.trim()
+    : amount?.unit === '$'
+      ? `$${amount.value}`
+      : amount
+        ? `${amount.value} ${amount.unit}`
+        : selected.name;
 
   const choose = (id: string) => {
     picked.current = true;
@@ -383,7 +379,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
         <section className="owq-card" aria-labelledby="owq-pick">
           <h2 id="owq-pick" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">1</i>
-            اختر الفئة <span>{pickQuestion(items)}</span>
+            اختر الفئة <span>{pickQuestionFor(categoryProfile(items))}</span>
           </h2>
           <ul
             ref={strip}
@@ -520,7 +516,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                   المجموع <strong><bdi>{format(priceOf(selected))}</bdi></strong>
                 </span>
                 <span className="owq-confirm__line">
-                  {asksForId ? `نشحن ${what} على الآيدي اللي تكتبه.` : `${what}، توصلك فورًا بعد الدفع.`}
+                  {deliveryLine(buy, what)}
                 </span>
               </>
             )}
