@@ -456,11 +456,18 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 }
 
 @media (max-width: 767px) {
-  /* The page draws its own top bar; no store header, page title or dock here. */
-  .owr-app:has(.owq) {
+  /* A category owns its chrome; an embedded Quick Buy keeps the page's back title. */
+  .owr-app:has(.owq:not(.owq--embedded)) {
     .site-header__bar-outer,
     .site-header__ad,
     .mobile-page-title,
+    .mobile-bottom-bar,
+    .mobile-bottom-bar-scrim {
+      display: none !important;
+    }
+  }
+
+  .owr-app:has(.owq--embedded) {
     .mobile-bottom-bar,
     .mobile-bottom-bar-scrim {
       display: none !important;
@@ -1088,6 +1095,10 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   --owq-wash: color-mix(in oklab, var(--color-primary) 5%, white);
 
   padding-block: 16px 140px;
+
+  &:has(.owq-buynow--sticky) {
+    padding-block-end: calc(140px + var(--twilight-bottom-inset, var(--ow-bottom-alert, 0px)));
+  }
 }
 
 .qbp__head {
@@ -1308,7 +1319,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   position: fixed;
   z-index: 40;
   inset-inline: 12px;
-  inset-block-end: calc(var(--twilight-bottom-inset, 0px) + 10px);
+  inset-block-end: calc(var(--twilight-bottom-inset, var(--ow-bottom-alert, 0px)) + 10px);
   margin: 0;
   padding: 12px;
   border-radius: 20px;

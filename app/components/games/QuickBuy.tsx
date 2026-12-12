@@ -248,14 +248,17 @@ export function QuickBuy({
       events.forEach((event) => form.removeEventListener(event, sync));
     };
   }, [productDetails, variants]);
-  const picked = useRef(false);
+  const shouldRevealPanel = useRef(false);
   useEffect(() => {
-    // On phones the form sits under the amounts: bring it up after a pick, not on load.
-    if (!picked.current) return;
-    if (window.matchMedia?.('(max-width: 1023px)').matches) {
-      panel.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    // On phones, bring input fields into view only when this pick asks for them.
+    // A no-options pack already has the visible sticky summary and payment bar.
+    if (!shouldRevealPanel.current || !productDetails) return;
+    shouldRevealPanel.current = false;
+    if (productDetails.options?.length && window.matchMedia?.('(max-width: 1023px)').matches) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      panel.current?.scrollIntoView?.({ behavior, block: 'start' });
     }
-  }, [selectedId]);
+  }, [productDetails]);
 
   if (!selected) return null;
 
@@ -308,7 +311,7 @@ export function QuickBuy({
     : variants.length ? (variant && !variant.out ? variant.price : undefined) : priceOf(selected);
 
   const choose = (id: string) => {
-    picked.current = true;
+    shouldRevealPanel.current = id !== String(selected.id);
     setSelectedId(id);
     // On the quick-buy page the picked pack folds into one line, as a step done.
     if (embedded) setFolded(true);
