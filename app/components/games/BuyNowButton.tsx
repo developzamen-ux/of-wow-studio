@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { missingRequired, readFilledForm, type RequiredSource } from '../../lib/buyNow';
 
-type SallaCart = {
-  addItem: (item: { id: number | string; quantity: number; options?: Record<string, unknown> }) => Promise<unknown>;
-  submit: () => Promise<unknown> | unknown;
+// The SDK's form.submit returns the operation's result, unlike onSubmit, which
+// starts it and returns immediately. The engine types expose only onSubmit.
+type SubmittingForm = NonNullable<Window['salla']>['form'] & {
+  submit?: (action: 'cart.addItem', data: FormData) => Promise<unknown>;
 };
-
-const cartOf = () => (window as unknown as { salla?: { cart?: SallaCart } }).salla?.cart;
 
 /**
  * "Buy now" under Salla's form in the quick-buy panel. Disabled until every option Salla
@@ -39,6 +38,7 @@ export function BuyNowButton({
   }, [formHost]);
   const [missing, setMissing] = useState<string[]>(() => missingRequired(product, { quantity: 1, options: {} }));
   const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -63,23 +63,36 @@ export function BuyNowButton({
   }, [formHost, product, read]);
 
   const buy = async (checkout = true) => {
+    const salla = window.salla;
+    const form = formHost.current?.querySelector('form');
     const filled = read();
-    const cart = cartOf();
-    if (!filled || !cart || unavailable) return;
+    if (!form || !filled || unavailable || pending.current) return;
+    const nativeForm = salla?.form as SubmittingForm | undefined;
+    if (!nativeForm?.submit || (checkout && !salla?.cart?.submit)) {
+      setFailed(true);
+      return;
+    }
     const left = missingRequired(product, filled);
     if (left.length) {
       setMissing(left);
       (formHost.current?.querySelector(`[name^="options[${left[0]}]"]`) as HTMLElement | null)?.focus();
       return;
     }
+    if (!form.reportValidity()) return;
+    pending.current = true;
     setBusy(true);
     setFailed(false);
     try {
-      await cart.addItem({ id: product.id, quantity: filled.quantity, options: filled.options });
-      if (checkout) await cart.submit();
+      // Send the whole native form, including notes, repeated choice keys and uploads.
+      const data = new FormData(form);
+      if (data.get('id') !== String(product.id)) throw new Error('The selected product is not ready');
+      if (!data.has('quantity')) data.set('quantity', String(filled.quantity));
+      await nativeForm.submit('cart.addItem', data);
+      if (checkout) await salla?.cart.submit();
     } catch {
       setFailed(true);
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   };
