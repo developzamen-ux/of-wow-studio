@@ -31,3 +31,15 @@ has options opens its own product page. A category with no ready packs shows a
 Tested at 360/390/430: no cropping, last pack reachable, dock inside the screen.
 Add to cart and the cart page were tested on the preview store, then the test item
 was removed.
+
+## Every category as quick buy (`live-final/tile-routes.js`, `live-final/quick-all.js`, `live-final/tile-routes.css`)
+
+Added to the end of the dashboard custom JS/CSS on 2026-12-12.
+
+- `tile-routes.js`: home tiles open the store's real category, found by name, instead of the
+  old "معاينة فقط" snapshot. A tile with no category in the store keeps its old behaviour.
+- `quick-all.js`: every category page (except the 4 PUBG pages, which have their own) shows
+  the Abady-style quick buy built from that category's products: question, amount buttons with
+  prices, sold-out last, total and confirm line, "اشترِ الآن" (add + cart page) and "أضف للسلة".
+  Class prefix `owcq` (the old quick-buy sheet already uses `owq`).
+- `tile-routes.css`: stops product-card "+" buttons from making phone pages slide sideways.

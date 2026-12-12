@@ -228,7 +228,10 @@
   }
 
   body.product-single .sticky-product-bar {
-    bottom: var(--twilight-bottom-inset, calc(76px + var(--safe-bottom))) #{!important};
+    bottom: var(
+      --twilight-bottom-inset,
+      calc(76px + var(--safe-bottom) + var(--ow-bottom-alert, 0px))
+    ) #{!important};
   }
 }
 
@@ -249,6 +252,13 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
    ========================================================================= */
 .mobile-bottom-bar {
   padding: 0;
+}
+
+/* Over Salla's own bottom alert ("المتاجر الجاهزة"…), not under it:
+   `useBottomAlertInset` writes its height, 0px without one. */
+.mobile-bottom-bar,
+.mobile-bottom-bar-scrim {
+  bottom: var(--ow-bottom-alert, 0px);
 }
 
 .mobile-bottom-bar-scrim {

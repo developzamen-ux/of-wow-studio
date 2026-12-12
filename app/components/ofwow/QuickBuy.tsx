@@ -66,18 +66,52 @@ export function amountLabel(
     const value = fmt(lead[1]);
     return value ? { value, unit: lead[2].trim().split(/\s+/)[0] ?? '' } : null;
   }
-  // An offer that names its pack later: "عرض الرويل باس 1 - 720 شدة" → 720, tagged
-  // with what the offer is ("الرويل باس 1").
-  const offer = /^(.*?)[\s-–]*(\d[\d,]*)\s*(شدة|شدات|شده|ماسة|ماسه)\s*$/.exec(name);
+  // A pack named later in the name: "عرض الرويل باس 1 - 720 شدة" → 720, tagged with
+  // what the offer is ("الرويل باس 1"); "نشحن لك 660 شدة تقسيط" or "يلا لودو 68500
+  // ذهب" → the number, whatever comes before or after it.
+  const offer = new RegExp(`^(.*?)[\\s\\-–]*(\\d[\\d,]*)\\s*(${UNIT_WORDS})(?:[\\s\\-–].*)?$`).exec(name);
   if (offer) {
     const value = fmt(offer[2]);
-    const tag = offer[1].replace(/^\s*عرض\s*/, '').replace(/[\s-–]+$/, '').trim();
+    const tag = offer[1]
+      .replace(/^\s*(?:عرض|نشحن لك|شحن)\s*/, '')
+      .replace(/[\s\-–]+$/, '')
+      .trim();
     return value ? { value, unit: offer[3], tag: tag || undefined } : null;
   }
   return null;
 }
 
 const UNITS: Record<string, string> = { شدة: 'شدة', شدات: 'شدة', شده: 'شدة', ماسة: 'ماسة', ماسه: 'ماسة', ذهب: 'ذهب', جوهرة: 'جوهرة', بوند: 'بوند' };
+const UNIT_WORDS = Object.keys(UNITS).join('|');
+
+/**
+ * A short label for each pack that is not a number ("بطاقة ايتونز سعودي 100ريال"):
+ * the words most packs of the category share (the brand, "بطاقة") say nothing, so
+ * each keeps only what tells it apart ("سعودي 100 ريال"). A name left empty keeps
+ * its full form.
+ */
+export function shortNames(names: string[]): string[] {
+  const split = (name: string) =>
+    name
+      .replace(/(\d)(?=[^\d\s.,])/g, '$1 ')
+      .replace(/([^\d\s.,$])(?=\d)/g, '$1 ')
+      .split(/\s+/)
+      .filter((w) => w && !/^[-–—|]$/.test(w));
+  const words = names.map(split);
+  if (names.length < 3) return names;
+  const counts = new Map<string, number>();
+  for (const list of words) for (const w of new Set(list)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  // A currency belongs with its number ("50 ريال"), however many packs carry it.
+  const keep = (w: string) => /\d|^(?:ريال|ر\.س|دولار|\$|يورو|درهم)$/.test(w);
+  const common = (w: string) => (counts.get(w) ?? 0) >= names.length * 0.6 && !keep(w);
+  return words.map((list, i) => {
+    const kept = list.filter((w) => !common(w)).join(' ');
+    return kept || names[i];
+  });
+}
+
+/** A grid of named packs shows this many before "show all". */
+const NAMES_SHOWN = 12;
 
 /** The heading's question, in the unit the amounts are sold in. */
 function pickQuestion(items: Product[]): string {
@@ -87,7 +121,10 @@ function pickQuestion(items: Product[]): string {
     if (unit) counts.set(unit, (counts.get(unit) ?? 0) + 1);
   }
   const [top] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  if (!top || top[1] < items.length / 2) return 'وش تبي؟';
+  if (!top || top[1] < items.length / 2) {
+    const cards = items.filter((p) => /بطاق|كرت|card/i.test(p.name)).length;
+    return cards >= items.length / 2 ? 'أي بطاقة تبي؟' : 'وش تبي؟';
+  }
   return top[0] === 'ذهب' ? 'كم ذهب تبي؟' : `كم ${top[0]} تبي؟`;
 }
 
@@ -129,15 +166,17 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
     enabled: !!pagination?.next && !!source.value,
     staleTime: 60_000,
   });
-  // Cheapest first, as a top-up store lists its packs.
+  // Cheapest first, as a top-up store lists its packs; sold-out ones after the rest.
   const items = (rest.data?.items?.length ? rest.data.items : products)
     .filter((p) => p.status !== 'hidden')
     .slice()
-    .sort((a, b) => priceOf(a) - priceOf(b));
+    .sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b)) || priceOf(a) - priceOf(b));
 
+  // Until the shopper picks, the cheapest pack on sale: of the whole list once the
+  // later pages arrive, not of the first page the loader brought.
   const firstAvailable = items.find((p) => !isSoldOut(p)) ?? items[0];
-  const [selectedId, setSelectedId] = useState<string>(String(firstAvailable?.id ?? ''));
-  const selected = items.find((p) => String(p.id) === selectedId) ?? firstAvailable;
+  const [selectedId, setSelectedId] = useState<string>('');
+  const selected = (selectedId && items.find((p) => String(p.id) === selectedId)) || firstAvailable;
 
   // The list item has no options; the details carry them (the player ID field and so on).
   // Switching amounts keeps the current form on screen (dimmed, inert) until the
@@ -158,7 +197,22 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // their full names.
   const compact =
     items.length > 0 && items.filter((p) => amountLabel(p.name)).length >= items.length * 0.7;
-  const swipe = items.length > 6;
+  // A tag on most packs is the game's name ("يلا لودو"), not an offer: drop it.
+  const tagCounts = new Map<string, number>();
+  for (const p of items) {
+    const tag = amountLabel(p.name)?.tag;
+    if (tag) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+  const offerTag = (name: string) => {
+    const tag = amountLabel(name)?.tag;
+    return tag && (tagCounts.get(tag) ?? 0) < Math.max(2, items.length / 2) ? tag : undefined;
+  };
+  const short = shortNames(items.map((p) => p.name));
+  // Number packs swipe in two rows; named packs (gift cards, items) wrap in two
+  // readable columns, the first dozen and then "show all".
+  const swipe = compact && items.length > 6;
+  const [showAll, setShowAll] = useState(false);
+  const visible = compact || showAll ? items : items.slice(0, NAMES_SHOWN);
   const strip = useRef<HTMLUListElement>(null);
   const [pages, setPages] = useState(1);
   const [stripPage, setStripPage] = useState(0);
@@ -208,6 +262,12 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // one long list of unrelated amounts.
   const subs = (category?.sub_categories ?? category?.items ?? []).filter((c) => c?.url);
   const blurb = category?.description?.replace(/<[^>]+>/g, '').trim();
+
+  // The player ID is a text option of the pack itself, which the form draws; the
+  // confirmation line names it only when the pack asks for one.
+  const asksForId = !!details.data?.options?.some((o) => o.type === 'text' || o.type === 'textarea');
+  const label = amountLabel(selected.name);
+  const what = label ? `${label.value} ${UNITS[label.unit] ?? label.unit}`.trim() : selected.name;
 
   const choose = (id: string) => {
     picked.current = true;
@@ -307,32 +367,42 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           </h2>
           <ul
             ref={strip}
-            className={`owq-options${swipe ? ' owq-options--swipe' : ''}${compact ? ' owq-options--compact' : ''}`}
+            className={`owq-options${swipe ? ' owq-options--swipe' : ''}${compact ? ' owq-options--compact' : ' owq-options--names'}`}
           >
-            {items.map((item) => {
+            {visible.map((item) => {
               const id = String(item.id);
               const out = isSoldOut(item);
+              const amount = compact ? amountLabel(item.name) : null;
+              const tag = amount ? offerTag(item.name) : undefined;
+              const shortName = short[items.indexOf(item)] ?? item.name;
               return (
                 <li key={id}>
                   <button
                     type="button"
                     className="owq-option"
-                    aria-pressed={id === String(selected.id)}
+                    aria-pressed={!out && id === String(selected.id)}
                     disabled={out}
                     onClick={() => choose(id)}
                     onPointerEnter={() => prefetch(id)}
                     onPointerDown={() => prefetch(id)}
                     onFocus={() => prefetch(id)}
                   >
-                    {compact && amountLabel(item.name) ? (
+                    {amount ? (
                       <>
-                        {amountLabel(item.name)!.tag && (
+                        {tag && (
                           <span className="owq-option__tag" aria-hidden="true">
-                            {amountLabel(item.name)!.tag}
+                            {tag}
                           </span>
                         )}
                         <span className="owq-option__value" aria-hidden="true">
-                          {amountLabel(item.name)!.value}
+                          {amount.value}
+                        </span>
+                        <span className="sr-only">{item.name}</span>
+                      </>
+                    ) : shortName !== item.name ? (
+                      <>
+                        <span className="owq-option__name" aria-hidden="true">
+                          {shortName}
                         </span>
                         <span className="sr-only">{item.name}</span>
                       </>
@@ -358,6 +428,11 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               </span>
               {items.length} باقة · اسحب للباقي
             </p>
+          )}
+          {!compact && items.length > NAMES_SHOWN && (
+            <button type="button" className="owq-more" onClick={() => setShowAll((v) => !v)}>
+              {showAll ? 'عرض أقل' : `عرض كل الخيارات (${items.length})`}
+            </button>
           )}
         </section>
 
@@ -408,6 +483,24 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               )}
             </div>
           </div>
+          <p className="owq-confirm" aria-live="polite">
+            {isSoldOut(selected) ? (
+              <span className="owq-confirm__line owq-confirm__line--out">
+                {allSoldOut
+                  ? 'كل الفئات نافدة حاليًا، ترجع قريب.'
+                  : 'هذي الفئة نافدة حاليًا، اختر فئة ثانية.'}
+              </span>
+            ) : (
+              <>
+                <span className="owq-confirm__total">
+                  المجموع <strong><bdi>{format(priceOf(selected))}</bdi></strong>
+                </span>
+                <span className="owq-confirm__line">
+                  {asksForId ? `نشحن ${what} على الآيدي اللي تكتبه.` : `${what}، توصلك فورًا بعد الدفع.`}
+                </span>
+              </>
+            )}
+          </p>
           {details.data ? (
             <div className={`owq-form${updating ? ' is-updating' : ''}`} aria-busy={updating} inert={updating || undefined}>
               <AddToCartForm key={String(details.data.id)} product={details.data} />

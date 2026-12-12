@@ -1,0 +1,7 @@
+/* OF WOW: the "+" add-to-cart button on product cards hides its label
+   «أضف إلى السلة», but the label still spilled ~7px past the card and made
+   phone pages slide sideways. Append to the END of the dashboard custom CSS. */
+.s-product-card-entry salla-button button,
+.s-product-card-entry salla-add-product-button button {
+  overflow: hidden;
+}

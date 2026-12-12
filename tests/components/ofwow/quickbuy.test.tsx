@@ -110,9 +110,9 @@ describe('QuickBuy', () => {
     expect(await view.findByTestId('buy-form')).toHaveProperty('textContent', 'details 1');
   });
 
-  it('skips a sold-out amount and disables it', async () => {
+  it('skips a sold-out amount, disables it and lists it after the rest', async () => {
     const view = renderQuickBuy([item(1, { status: 'out' }), item(2)]);
-    const [out, next] = amounts(view);
+    const [next, out] = amounts(view);
     expect(out).toHaveProperty('disabled', true);
     expect(out.textContent).toContain('نفذت الكمية');
     expect(next.getAttribute('aria-pressed')).toBe('true');
@@ -144,6 +144,32 @@ describe('QuickBuy', () => {
     await view.findByText('30 شدة');
     expect(shown(view)).toEqual(['10 1 SAR', '20 2 SAR', '30 3 SAR']);
     expect(listMock.mock.calls.map(([p]) => p.cursor)).toEqual([undefined, 'page-2']);
+  });
+
+  it('starts on the cheapest pack of the whole list once the later pages arrive', async () => {
+    listMock.mockImplementation(() =>
+      Promise.resolve({ items: [item(5), item(2)], next: null })
+    );
+    const view = renderQuickBuy([item(5)], 'page-2');
+    await view.findByText('details 2');
+    const picked = amounts(view).find((b) => b.getAttribute('aria-pressed') === 'true');
+    expect(picked?.textContent).toContain('20 شدة');
+  });
+
+  it('confirms the total and names the pack, and the player ID when the pack asks for one', async () => {
+    detailMock.mockImplementationOnce((id: string) =>
+      Promise.resolve({
+        id: Number(id),
+        name: `details ${id}`,
+        options: [{ id: 1, name: 'آيدي اللاعب', type: 'text', required: true }],
+      } as never)
+    );
+    const view = renderQuickBuy([item(1)]);
+    const confirm = view.container.querySelector('.owq-confirm')!;
+    expect(confirm.textContent).toContain('1 SAR');
+    expect(confirm.textContent).toContain('توصلك فورًا');
+    await view.findByTestId('buy-form');
+    expect(confirm.textContent).toContain('نشحن 10 شدة على الآيدي اللي تكتبه');
   });
 
   it('strikes the old price only for a real discount', () => {
@@ -198,7 +224,42 @@ describe('QuickBuy', () => {
       item(2, { name: 'بطاقة نون 100 ريال' }),
     ]);
     expect(shown(view)).toEqual(['بطاقة أمازون 50 ريال 1 SAR', 'بطاقة نون 100 ريال 2 SAR']);
-    expect(view.container.querySelector('#owq-pick')?.textContent).toBe('الفئة. وش تبي؟');
+    expect(view.container.querySelector('#owq-pick')?.textContent).toBe('الفئة. أي بطاقة تبي؟');
+  });
+
+  it('shortens gift card names to what tells them apart', () => {
+    const view = renderQuickBuy([
+      item(1, { name: 'بطاقة أمازون سعودي 50 ريال' }),
+      item(2, { name: 'بطاقة أمازون سعودي 100ريال' }),
+      item(3, { name: 'بطاقة أمازون سعودي 200 ريال' }),
+    ]);
+    expect(shown(view)).toEqual(['50 ريال 1 SAR', '100 ريال 2 SAR', '200 ريال 3 SAR']);
+  });
+
+  it('shows a dozen named packs, then all of them on request', () => {
+    const view = renderQuickBuy(
+      Array.from({ length: 15 }, (_, i) => item(i + 1, { name: `بدلة رقم ${i + 1}` }))
+    );
+    expect(amounts(view)).toHaveLength(12);
+    fireEvent.click(view.getByText('عرض كل الخيارات (15)'));
+    expect(amounts(view)).toHaveLength(15);
+  });
+
+  it('drops a tag every pack carries (the game) and keeps a real offer', () => {
+    const view = renderQuickBuy([
+      item(1, { name: 'يلا لودو 830 ماسة' }),
+      item(2, { name: 'يلا لودو 2320 ماسة' }),
+      item(3, { name: 'يلا لودو 5150 ماسة' }),
+      item(4, { name: 'عرض الرويل باس 1 - 720 ماسة' }),
+    ]);
+    const tags = Array.from(view.container.querySelectorAll('.owq-option__tag')).map((t) => t.textContent);
+    expect(tags).toEqual(['الرويل باس 1']);
+  });
+
+  it('says so instead of a total when every pack is sold out', () => {
+    const view = renderQuickBuy([item(1, { status: 'out' }), item(2, { status: 'out' })]);
+    expect(view.container.querySelector('.owq-confirm')?.textContent).toBe('كل الفئات نافدة حاليًا، ترجع قريب.');
+    expect(view.container.querySelector('.owq-option[aria-pressed="true"]')).toBeNull();
   });
 });
 
@@ -220,6 +281,11 @@ describe('amountLabel', () => {
       unit: 'شدة',
       tag: 'الرويل باس2',
     });
+  });
+
+  it('finds the pack anywhere in the name, with or without a trailing word', () => {
+    expect(amountLabel('نشحن لك 660 شدة تقسيط')).toEqual({ value: '660', unit: 'شدة' });
+    expect(amountLabel('يلا لودو 68500 ذهب')).toEqual({ value: '68,500', unit: 'ذهب', tag: 'يلا لودو' });
   });
 
   it('gives no short form to a gift card', () => {

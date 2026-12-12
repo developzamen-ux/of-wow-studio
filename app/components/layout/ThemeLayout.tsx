@@ -19,6 +19,7 @@ import { fillComponentTranslations, type ComponentLang } from '../../lib/compone
 import { canSwitchScope } from '../../lib/storeSwitchers';
 import { useColorScheme, useIsDark } from '../../hooks/useColorScheme';
 import { useHydrated } from '../../hooks/useHydrated';
+import { useBottomAlertInset } from '../../hooks/useBottomAlertInset';
 
 /**
  * Theme layout — passed to `<TwilightProvider layout={ThemeLayout}>` in
@@ -182,6 +183,9 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
         ? { 'data-color-scheme': scheme, ...(isDark ? { class: 'dark' } : {}) }
         : {},
   });
+
+  // Keeps the dock and buy bars above Salla's own bottom alert.
+  useBottomAlertInset();
 
   const imgRatio = productImageRatio(theme?.settings?.product_card_img_ratio);
   const squarePhotos = squarePhotosCover(theme?.settings?.squar_photo_bg_image_size)

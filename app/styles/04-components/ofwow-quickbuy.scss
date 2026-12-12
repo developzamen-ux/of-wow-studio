@@ -251,6 +251,10 @@
     background: #1b1426;
   }
 
+  .owq-confirm {
+    background: #221a30;
+  }
+
   .owq-option[aria-pressed='true'] {
     color: #24133f;
   }
@@ -283,12 +287,14 @@
    !important: the store's own custom CSS pins it with
    `body.salla-<id> .sticky-product-bar { bottom: … !important }`. */
 html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
-  bottom: var(--twilight-bottom-inset, 0px) !important;
+  /* The dock's inset is measured from the screen's bottom edge, so it already
+     counts Salla's bottom alert under the dock; with no dock, clear the alert. */
+  bottom: var(--twilight-bottom-inset, var(--ow-bottom-alert, 0px)) !important;
 }
 
 @media (max-width: 767px) {
   .owq-layout:has(.sticky-product-bar) {
-    padding-bottom: 120px;
+    padding-bottom: calc(132px + var(--ow-bottom-alert, 0px));
   }
 }
 
@@ -512,9 +518,10 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     }
   }
 
-  /* No dock on this page: the buy bar sits at the very bottom. */
+  /* No dock on this page: the buy bar sits at the very bottom, or on Salla's
+     bottom alert when the store shows one. */
   html body .owr-app:has(.owq) .sticky-product-bar.sticky-product-bar.sticky-product-bar {
-    bottom: 0 !important;
+    bottom: var(--ow-bottom-alert, 0px) !important;
   }
 
   .owq .sticky-product-bar {
@@ -870,12 +877,78 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   padding-top: 9px;
 }
 
-/* Number packs, as Abady: the square holds only the number; the price shows on
-   the chosen square alone (and in the buy bar). */
-.owq-options--compact .owq-option:not([aria-pressed='true']) .owq-option__price {
-  display: none;
+/* Number packs: the number large, its price small under it on every square, so
+   amounts compare at a glance without tapping each one. */
+.owq-options--compact .owq-option {
+  min-block-size: 54px;
 }
 
-.owq-options--compact .owq-option {
-  min-block-size: 50px;
+/* Whole columns only on phones: a cut column at the edge ("125", "460") read
+   as a layout bug; the dots under the strip already say it scrolls. */
+@media (max-width: 767px) {
+  .owq-options--compact.owq-options--swipe {
+    grid-auto-columns: calc((100% - 24px) / 4);
+    scroll-snap-type: x mandatory;
+  }
+}
+
+/* The order in one line before the buy bar: the total, and what happens next. */
+.owq-confirm {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--owq-line);
+  border-radius: 14px;
+  background: #faf8fd;
+
+  &__total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    color: var(--owq-muted);
+    font-size: 13px;
+
+    strong {
+      color: var(--owq-ink);
+      font-size: 18px;
+      font-weight: 800;
+    }
+  }
+
+  &__line {
+    color: var(--owq-muted);
+    font-size: 12.5px;
+
+    &--out {
+      color: #b42318;
+      font-weight: 700;
+    }
+  }
+}
+
+/* Named packs (gift cards, items): two readable columns on phones, the name in
+   full on two lines rather than cut after a word. */
+@media (max-width: 767px) {
+  .owq-options--names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .owq-option__name {
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+  }
+}
+
+.owq-more {
+  display: block;
+  inline-size: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1.5px solid var(--owq-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--owq-ink);
+  font-size: 13.5px;
+  font-weight: 800;
 }
