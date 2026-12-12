@@ -5,7 +5,7 @@ import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/cat
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { BottomSheet } from '../common';
 import { categoryTiles } from '../../lib/categoryTiles';
-import { gameKey } from '../../lib/quickBuyGroups';
+import { searchKey } from '../../lib/quickBuyGroups';
 import { useStorePath } from '../../hooks/useStorePath';
 import { useCloseOnDesktop } from '../../hooks/useCloseOnDesktop';
 
@@ -36,11 +36,11 @@ export function QuickBrowseSheet({ open, onClose }: QuickBrowseSheetProps) {
   const [query, setQuery] = useState('');
   useCloseOnDesktop(open, onClose);
 
-  const q = gameKey(query) || query.trim().toLowerCase();
+  const q = searchKey(query) || query.trim().toLowerCase();
   const shown = tiles.filter(
     (tile) =>
       (group === ALL || tile.group === group) &&
-      (!q || gameKey(tile.name).includes(q) || tile.name.toLowerCase().includes(q))
+      (!q || searchKey(tile.name).includes(q) || tile.name.toLowerCase().includes(q))
   );
 
   return (

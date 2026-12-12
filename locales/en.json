@@ -150,5 +150,11 @@
   "games.notifications": "Notifications",
   "games.whatsapp": "Chat with us on WhatsApp",
   "games.loading": "Loading",
-  "games.id_help": "Open the game and tap your picture: your ID is under your name. Copy it and paste it here."
+  "games.id_help": "Open the game and tap your picture: your ID is under your name. Copy it and paste it here.",
+  "games.qb_topup_form": "You enter your details after adding to cart, and we top it up for you.",
+  "games.qb_topup_to": "We top it up to",
+  "games.qb_topup_options": "We top it up to the details you enter below.",
+  "games.qb_code": "Your code arrives right after payment.",
+  "games.qb_wallet": "The balance is added to your wallet.",
+  "games.qb_digital": "Download it right after payment."
 }

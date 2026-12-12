@@ -1,10 +1,12 @@
+import { localText } from './localText';
+
 /**
- * Categories that sell the same game in different ways, so a quick-buy page can show
+ * Categories that sell the same thing in different ways, so a quick-buy page can show
  * tabs between them ("نشحنها لك" / "أكواد") and a cash / installment switch.
  *
- * Nothing is configured: categories are grouped by the game their name is about, once
- * the words that only say *how* it is sold are dropped. "شدات ببجي نشحنها لك",
- * "أكواد ببجي" and "تقسيط شدات ببجي" are all "ببجي"; "سيارات ببجي" stays its own game.
+ * The merchant sets them in the theme setting `buy_ways`: each row is one category of
+ * their store, a group name shared by the rows of the same game, an optional tab label,
+ * and whether the row is the group's installment category. Nothing is read from names.
  */
 export interface QuickBuyTab {
   id: string;
@@ -13,7 +15,7 @@ export interface QuickBuyTab {
 }
 
 export interface QuickBuyGroup {
-  /** Ways to buy, shown as tabs. One tab or none: no tab bar. */
+  /** Ways to buy, shown as tabs, in the merchant's order. One tab or none: no tab bar. */
   tabs: QuickBuyTab[];
   /** The category that sells the same thing in installments. */
   installment?: QuickBuyTab;
@@ -24,12 +26,12 @@ export interface GroupableCategory {
   id_?: unknown;
   name?: string | null;
   url?: string | null;
+  image?: string | null;
   sub_categories?: GroupableCategory[] | null;
 }
 
-export type Role = 'installment' | 'codes' | 'direct' | 'plain';
-
-const norm = (s: string) =>
+/** Folds the spellings shoppers mix up (أ/ا, ة/ه, ى/ي) so a search finds either. */
+export const searchKey = (s: string) =>
   s
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
@@ -39,73 +41,82 @@ const norm = (s: string) =>
     .trim()
     .toLowerCase();
 
-const INSTALLMENT = /(?:^| )(?:تقسيط|اقساط|قسط|قسطها)(?: |$)/;
-const CODES = /(?:^| )(?:اكواد|كود|كودات|بطاقات|بطاقه|pins?|codes?)(?: |$)/;
-const DIRECT = /(?:^| )(?:نشحنها|نشحن|شحن)(?: |$)/;
-/** Words that say how a pack is sold or what unit it counts, not which game. */
-const NOISE = new Set(
-  'تقسيط اقساط قسط قسطها نشحنها نشحن لك شحن اشحنها بنفسك اكواد كود كودات بطاقات بطاقه pin pins code codes شدات شده شدة مع'.split(
-    ' '
-  )
-);
-
-export const gameKey = (name: string) =>
-  norm(name)
-    .split(' ')
-    .filter((w) => w && !NOISE.has(w))
-    .join(' ');
-
-/** How a category sells: installments, codes, top-up by ID, or just a section. */
-export const saleRole = (name: string): Role => {
-  const n = norm(name);
-  if (INSTALLMENT.test(n)) return 'installment';
-  if (DIRECT.test(n)) return 'direct';
-  if (CODES.test(n)) return 'codes';
-  return 'plain';
-};
-
-const ORDER: Record<Role, number> = { direct: 0, codes: 1, plain: 2, installment: 3 };
-
 /** The numeric id Salla puts in a category link (…/c123); the API's `id` may be hashed. */
 export const categoryNumber = (c: GroupableCategory) =>
   c.id_ != null ? String(c.id_) : (/\/c(\d+)\/?(?:[?#]|$)/.exec(String(c.url ?? ''))?.[1] ?? '');
 
-/** Every group of two or more categories about the same game. */
-export function buildQuickBuyGroups(
-  categories: GroupableCategory[],
-  toPath: (url: string) => string = (u) => u
-): QuickBuyGroup[] {
-  const byGame = new Map<string, { role: Role; tab: QuickBuyTab }[]>();
+/**
+ * The ids a category picker saved: a single id, a list, `{ value }`, `{ id }`, or a
+ * whole category object (the dashboard and the local editor differ).
+ */
+export function pickedCategoryIds(raw: unknown): string[] {
+  const list = Array.isArray(raw) ? raw : raw == null || raw === '' ? [] : [raw];
+  const ids: string[] = [];
+  for (const v of list) {
+    if (typeof v === 'string' || typeof v === 'number') {
+      if (String(v).trim()) ids.push(String(v).trim());
+    } else if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      for (const key of ['id_', 'value', 'id'] as const) {
+        if (o[key] != null && o[key] !== '') ids.push(String(o[key]));
+      }
+      const fromUrl = /\/c(\d+)\/?(?:[?#]|$)/.exec(String(o.url ?? ''))?.[1];
+      if (fromUrl) ids.push(fromUrl);
+    }
+  }
+  return ids;
+}
+
+/** Every category of the store (sub-categories too), findable by its numeric or API id. */
+export function categoryIndex(categories: GroupableCategory[] | null | undefined) {
+  const byId = new Map<string, GroupableCategory>();
   const walk = (list: GroupableCategory[] | null | undefined) => {
     for (const c of list ?? []) {
-      const name = String(c.name ?? '').trim();
-      const id = categoryNumber(c);
-      const key = gameKey(name);
-      if (name && id && c.url && key) {
-        const role = saleRole(name);
-        const label = role === 'direct' ? 'نشحنها لك' : role === 'codes' ? 'أكواد' : role === 'installment' ? 'تقسيط' : name;
-        const entries = byGame.get(key) ?? [];
-        // The same section listed twice (top level and under a parent): keep the first.
-        if (!entries.some((e) => e.role === role && e.tab.label === label)) {
-          entries.push({ role, tab: { id, label, url: toPath(c.url) } });
-        }
-        byGame.set(key, entries);
-      }
+      const n = categoryNumber(c);
+      if (n && !byId.has(n)) byId.set(n, c);
+      if (c.id != null && !byId.has(String(c.id))) byId.set(String(c.id), c);
       walk(c.sub_categories);
     }
   };
   walk(categories);
+  return byId;
+}
 
-  const groups: QuickBuyGroup[] = [];
-  for (const entries of byGame.values()) {
-    if (entries.length < 2) continue;
-    entries.sort((a, b) => ORDER[a.role] - ORDER[b.role]);
-    const installment = entries.find((e) => e.role === 'installment')?.tab;
-    const tabs = entries.filter((e) => e.role !== 'installment').map((e) => e.tab);
-    if (!tabs.length) continue;
-    groups.push({ tabs, installment });
+/** A collection row's field, saved as `group` or with its collection prefix (`buy_ways.group`). */
+const field = (row: Record<string, unknown>, name: string) => row[name] ?? row[`buy_ways.${name}`];
+
+/** The groups the merchant set in `buy_ways`, resolved against the store's categories. */
+export function buildQuickBuyGroups(
+  categories: GroupableCategory[],
+  ways: unknown,
+  toPath: (url: string) => string = (u) => u,
+  locale?: string
+): QuickBuyGroup[] {
+  if (!Array.isArray(ways) || !ways.length) return [];
+  const index = categoryIndex(categories);
+  const byGroup = new Map<string, QuickBuyGroup>();
+  for (const row of ways) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Record<string, unknown>;
+    const key = String(field(r, 'group') ?? '').trim();
+    const category = pickedCategoryIds(field(r, 'category'))
+      .map((id) => index.get(id))
+      .find(Boolean);
+    if (!key || !category?.url) continue;
+    const id = categoryNumber(category);
+    if (!id) continue;
+    const tab: QuickBuyTab = {
+      id,
+      label: localText(field(r, 'label'), locale) || String(category.name ?? '').trim(),
+      url: toPath(category.url),
+    };
+    const group = byGroup.get(key) ?? { tabs: [] };
+    const isInstallment = field(r, 'installment') === true;
+    if (isInstallment) group.installment ??= tab;
+    else if (!group.tabs.some((t) => t.id === id)) group.tabs.push(tab);
+    byGroup.set(key, group);
   }
-  return groups;
+  return [...byGroup.values()].filter((g) => g.tabs.length > 0 && (g.tabs.length > 1 || g.installment));
 }
 
 /** The group a category belongs to (as a tab or as its installment page), if any. */

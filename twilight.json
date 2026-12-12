@@ -704,6 +704,74 @@
             "required": false
         },
         {
+            "id": "buy_ways",
+            "type": "collection",
+            "format": "collection",
+            "label": "طرق الشراء (تبويبات الشراء السريع)",
+            "description": "اجمع أقسام اللعبة الواحدة تحت نفس اسم المجموعة، فتظهر تبويبات بينها في صفحة الشراء السريع (مثل: نشحنها لك / أكواد)، وزر كاش أو تقسيط لو حددت قسم التقسيط.",
+            "icon": "sicon-layout-grid-rearrange",
+            "item_label": "طريقة شراء",
+            "required": false,
+            "minLength": 0,
+            "maxLength": 100,
+            "value": [],
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ],
+            "fields": [
+                {
+                    "id": "buy_ways.group",
+                    "type": "string",
+                    "format": "text",
+                    "label": "اسم المجموعة",
+                    "placeholder": "ببجي",
+                    "description": "نفس الاسم لكل أقسام اللعبة الواحدة. ما يظهر للعميل.",
+                    "required": true,
+                    "value": null,
+                    "icon": "sicon-folder"
+                },
+                {
+                    "id": "buy_ways.category",
+                    "type": "items",
+                    "format": "dropdown-list",
+                    "label": "القسم",
+                    "source": "categories",
+                    "options": [],
+                    "searchable": true,
+                    "multichoice": false,
+                    "required": true,
+                    "selected": [],
+                    "icon": "sicon-keyboard_arrow_down"
+                },
+                {
+                    "id": "buy_ways.label",
+                    "type": "string",
+                    "format": "text",
+                    "label": "اسم التبويب (اختياري)",
+                    "placeholder": "نشحنها لك",
+                    "description": "اتركه فاضي ليظهر اسم القسم.",
+                    "multilanguage": true,
+                    "required": false,
+                    "value": null,
+                    "icon": "sicon-format-text-alt"
+                },
+                {
+                    "id": "buy_ways.installment",
+                    "type": "boolean",
+                    "format": "switch",
+                    "label": "هذا قسم التقسيط للمجموعة",
+                    "description": "يظهر كخيار «تقسيط» بدل تبويب.",
+                    "required": false,
+                    "value": false,
+                    "icon": "sicon-wallet"
+                }
+            ]
+        },
+        {
             "type": "static",
             "format": "title",
             "variant": "h6",
@@ -723,16 +791,6 @@
         },
         {
             "type": "string",
-            "format": "text",
-            "icon": "sicon-game",
-            "id": "id_help_1_game",
-            "label": "اللعبة 1",
-            "description": "اسم اللعبة كما يظهر في اسم القسم، مثل: ببجي. أكثر من اسم؟ افصل بفاصلة.",
-            "value": "",
-            "required": false
-        },
-        {
-            "type": "string",
             "format": "image",
             "icon": "sicon-image",
             "id": "id_help_1_image",
@@ -742,14 +800,18 @@
             "required": false
         },
         {
-            "type": "string",
-            "format": "text",
-            "icon": "sicon-game",
-            "id": "id_help_2_game",
-            "label": "اللعبة 2",
-            "description": "اسم اللعبة كما يظهر في اسم القسم، مثل: ببجي. أكثر من اسم؟ افصل بفاصلة.",
-            "value": "",
-            "required": false
+            "id": "id_help_1_categories",
+            "type": "items",
+            "format": "dropdown-list",
+            "label": "أقسام الصورة 1",
+            "description": "الأقسام اللي تظهر فيها هذي الصورة.",
+            "source": "categories",
+            "options": [],
+            "searchable": true,
+            "multichoice": true,
+            "required": false,
+            "selected": [],
+            "icon": "sicon-keyboard_arrow_down"
         },
         {
             "type": "string",
@@ -762,14 +824,18 @@
             "required": false
         },
         {
-            "type": "string",
-            "format": "text",
-            "icon": "sicon-game",
-            "id": "id_help_3_game",
-            "label": "اللعبة 3",
-            "description": "اسم اللعبة كما يظهر في اسم القسم، مثل: ببجي. أكثر من اسم؟ افصل بفاصلة.",
-            "value": "",
-            "required": false
+            "id": "id_help_2_categories",
+            "type": "items",
+            "format": "dropdown-list",
+            "label": "أقسام الصورة 2",
+            "description": "الأقسام اللي تظهر فيها هذي الصورة.",
+            "source": "categories",
+            "options": [],
+            "searchable": true,
+            "multichoice": true,
+            "required": false,
+            "selected": [],
+            "icon": "sicon-keyboard_arrow_down"
         },
         {
             "type": "string",
@@ -782,14 +848,18 @@
             "required": false
         },
         {
-            "type": "string",
-            "format": "text",
-            "icon": "sicon-game",
-            "id": "id_help_4_game",
-            "label": "اللعبة 4",
-            "description": "اسم اللعبة كما يظهر في اسم القسم، مثل: ببجي. أكثر من اسم؟ افصل بفاصلة.",
-            "value": "",
-            "required": false
+            "id": "id_help_3_categories",
+            "type": "items",
+            "format": "dropdown-list",
+            "label": "أقسام الصورة 3",
+            "description": "الأقسام اللي تظهر فيها هذي الصورة.",
+            "source": "categories",
+            "options": [],
+            "searchable": true,
+            "multichoice": true,
+            "required": false,
+            "selected": [],
+            "icon": "sicon-keyboard_arrow_down"
         },
         {
             "type": "string",
@@ -800,6 +870,20 @@
             "description": "لقطة شاشة من اللعبة توضح مكان الآيدي.",
             "value": "",
             "required": false
+        },
+        {
+            "id": "id_help_4_categories",
+            "type": "items",
+            "format": "dropdown-list",
+            "label": "أقسام الصورة 4",
+            "description": "الأقسام اللي تظهر فيها هذي الصورة.",
+            "source": "categories",
+            "options": [],
+            "searchable": true,
+            "multichoice": true,
+            "required": false,
+            "selected": [],
+            "icon": "sicon-keyboard_arrow_down"
         },
         {
             "type": "string",

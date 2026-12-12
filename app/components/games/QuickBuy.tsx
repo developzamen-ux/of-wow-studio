@@ -12,7 +12,7 @@ import { useStorePath } from '../../hooks/useStorePath';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
-import { categoryProfile, deliveryLine, pickQuestionFor, productProfile } from '../../lib/productProfile';
+import { productProfile, type ProductProfile } from '../../lib/productProfile';
 
 /** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
 const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
@@ -56,39 +56,17 @@ const priceOf = (p: Product) => {
 };
 
 /**
- * "2125 شدة" → { value: "2,125", unit: "شدة" }: a top-up pack is its number, so
- * the picker shows that large (Western digits, grouped) and keeps the unit for the
- * heading. A name that does not start with a number gets no short form.
+ * "2125 شدة" → { value: "2,125", unit: "شدة" }: a pack whose name starts with its
+ * number shows that number large (Western digits, grouped), whatever the language or
+ * unit. Any other name gets no short form and keeps its own words.
  */
-export function amountLabel(
-  name: string
-): { value: string; unit: string; tag?: string } | null {
-  const fmt = (raw: string) => {
-    const n = Number(raw.replace(/,/g, ''));
-    return Number.isFinite(n) ? n.toLocaleString('en-US') : null;
-  };
+export function amountLabel(name: string): { value: string; unit: string } | null {
   const lead = /^\s*(\d[\d,]*(?:\.\d+)?)\s*(.*)$/.exec(name);
-  if (lead) {
-    const value = fmt(lead[1]);
-    return value ? { value, unit: lead[2].trim().split(/\s+/)[0] ?? '' } : null;
-  }
-  // A pack named later in the name: "عرض الرويل باس 1 - 720 شدة" → 720, tagged with
-  // what the offer is ("الرويل باس 1"); "نشحن لك 660 شدة تقسيط" or "يلا لودو 68500
-  // ذهب" → the number, whatever comes before or after it.
-  const offer = new RegExp(`^(.*?)[\\s\\-–]*(\\d[\\d,]*)\\s*(${UNIT_WORDS})(?:[\\s\\-–].*)?$`).exec(name);
-  if (offer) {
-    const value = fmt(offer[2]);
-    const tag = offer[1]
-      .replace(/^\s*(?:عرض|نشحن لك|شحن)\s*/, '')
-      .replace(/[\s\-–]+$/, '')
-      .trim();
-    return value ? { value, unit: offer[3], tag: tag || undefined } : null;
-  }
-  return null;
+  if (!lead) return null;
+  const n = Number(lead[1].replace(/,/g, ''));
+  if (!Number.isFinite(n)) return null;
+  return { value: n.toLocaleString('en-US'), unit: lead[2].trim().split(/\s+/)[0] ?? '' };
 }
-
-const UNITS: Record<string, string> = { شدة: 'شدة', شدات: 'شدة', شده: 'شدة', ماسة: 'ماسة', ماسه: 'ماسة', ذهب: 'ذهب', جوهرة: 'جوهرة', بوند: 'بوند' };
-const UNIT_WORDS = Object.keys(UNITS).join('|');
 
 /**
  * A short label for each pack that is not a number ("بطاقة ايتونز سعودي 100ريال"):
@@ -116,6 +94,22 @@ export function shortNames(names: string[]): string[] {
   });
 }
 
+type Translate = (key: string, fallback: string) => string;
+
+/** What the buy step promises, from what Salla says the pack is. */
+function deliveryText(profile: ProductProfile, t: Translate): string {
+  if (profile.mode === 'topup') {
+    if (profile.inputVia === 'form') return t('games.qb_topup_form', 'تكتب بياناتك بعد الإضافة للسلة، ونشحنها لك.');
+    return profile.inputLabel
+      ? `${t('games.qb_topup_to', 'نشحنها على')} «${profile.inputLabel}».`
+      : t('games.qb_topup_options', 'نشحنها على البيانات اللي تكتبها تحت.');
+  }
+  if (profile.mode === 'code') return t('games.qb_code', 'الكود يوصلك فورًا بعد الدفع.');
+  if (profile.mode === 'wallet') return t('games.qb_wallet', 'يضاف الرصيد لمحفظتك.');
+  if (profile.mode === 'digital') return t('games.qb_digital', 'تحمّله فورًا بعد الدفع.');
+  return t('games.qb_instant', 'يوصلك فورًا بعد الدفع.');
+}
+
 /** A grid of named packs shows this many before "show all". */
 const NAMES_SHOWN = 12;
 
@@ -130,6 +124,8 @@ const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.tes
  */
 export function QuickBuy({ page, source, products, pagination }: ProductListLoaderData) {
   const { format } = useMoney();
+  const { theme } = useTwilight();
+  const { t, locale } = useTranslation();
   const category = source.entity as Category | undefined;
   const title = category?.name || page.title;
 
@@ -173,12 +169,18 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // Switching amounts keeps the current form on screen (dimmed, inert) until the
   // next one's details arrive: no placeholder flash. Touching an amount prefetches
   // them, so most picks have nothing left to wait for.
-  // The store's categories, grouped by game, give the tabs (cash ways / installments).
+  // The merchant's buy ways (theme setting `buy_ways`) give the tabs and the installment switch.
   const storePath = useStorePath();
   const categories = useQuery(categoryApi.queries.list());
   const groups = useMemo(
-    () => buildQuickBuyGroups(categories.data ?? [], storePath),
-    [categories.data, storePath]
+    () =>
+      buildQuickBuyGroups(
+        categories.data ?? [],
+        (theme?.settings as { buy_ways?: unknown } | undefined)?.buy_ways,
+        storePath,
+        locale
+      ),
+    [categories.data, theme?.settings, storePath, locale]
   );
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
@@ -195,16 +197,6 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // their full names.
   const compact =
     items.length > 0 && items.filter((p) => amountLabel(p.name)).length >= items.length * 0.7;
-  // A tag on most packs is the game's name ("يلا لودو"), not an offer: drop it.
-  const tagCounts = new Map<string, number>();
-  for (const p of items) {
-    const tag = amountLabel(p.name)?.tag;
-    if (tag) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
-  const offerTag = (name: string) => {
-    const tag = amountLabel(name)?.tag;
-    return tag && (tagCounts.get(tag) ?? 0) < Math.max(2, items.length / 2) ? tag : undefined;
-  };
   const short = shortNames(items.map((p) => p.name));
   // Number packs swipe in two rows; named packs (gift cards, items) wrap in two
   // readable columns, the first dozen and then "show all".
@@ -240,9 +232,6 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
     }
   }, [selectedId]);
 
-  const { theme } = useTwilight();
-  const { t, locale } = useTranslation();
-  const idHelp = idHelpFor(theme?.settings, category?.name, locale);
   if (!selected) return null;
 
   const onSale = items.filter((p) => !isSoldOut(p));
@@ -257,6 +246,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
     /\/c(\d+)\/?(?:[?#]|$)/.exec(String(category?.url ?? ''))?.[1] ??
     '';
   const group = quickBuyGroup(groups, currentId);
+  const idHelp = idHelpFor(theme?.settings, [currentId, category?.id != null ? String(category.id) : undefined], locale);
   const onInstallment = !!group?.installment && group.installment.id === currentId;
   const cashTab = group?.tabs[0];
   // A parent category (every game's cards under one roof) offers its sections, not
@@ -270,15 +260,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // its details once loaded (custom form, options), the list entry until then.
   const buy = productProfile(details.data ?? selected);
   const asksForId = buy.mode === 'topup';
-  const label = amountLabel(selected.name);
-  const amount = productProfile(selected).amount;
-  const what = label
-    ? `${label.value} ${UNITS[label.unit] ?? label.unit}`.trim()
-    : amount?.unit === '$'
-      ? `$${amount.value}`
-      : amount
-        ? `${amount.value} ${amount.unit}`
-        : selected.name;
+  const what = short[items.indexOf(selected)] ?? selected.name;
 
   const choose = (id: string) => {
     picked.current = true;
@@ -381,7 +363,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
         <section className="owq-card" aria-labelledby="owq-pick">
           <h2 id="owq-pick" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">1</i>
-            {t('games.qb_pick', 'اختر الفئة')} <span>{pickQuestionFor(categoryProfile(items))}</span>
+            {t('games.qb_pick', 'اختر الفئة')}
           </h2>
           <ul
             ref={strip}
@@ -391,7 +373,6 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               const id = String(item.id);
               const out = isSoldOut(item);
               const amount = compact ? amountLabel(item.name) : null;
-              const tag = amount ? offerTag(item.name) : undefined;
               const shortName = short[items.indexOf(item)] ?? item.name;
               return (
                 <li key={id}>
@@ -407,11 +388,6 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                   >
                     {amount ? (
                       <>
-                        {tag && (
-                          <span className="owq-option__tag" aria-hidden="true">
-                            {tag}
-                          </span>
-                        )}
                         <span className="owq-option__value" aria-hidden="true">
                           {amount.value}
                         </span>
@@ -518,7 +494,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                   {t('games.qb_total', 'المجموع')} <strong><bdi>{format(priceOf(selected))}</bdi></strong>
                 </span>
                 <span className="owq-confirm__line">
-                  {deliveryLine(buy, what)}
+                  {deliveryText(buy, t)}
                 </span>
               </>
             )}
