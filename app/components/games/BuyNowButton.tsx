@@ -46,11 +46,16 @@ export function BuyNowButton({
       if (filled) setMissing(missingRequired(product, filled));
     };
     check();
-    host.addEventListener('input', check);
-    host.addEventListener('change', check);
+    const events = ['changed', 'change', 'input'];
+    events.forEach((name) => host.addEventListener(name, check));
+    // Salla mounts the options asynchronously and can preselect a default
+    // without input/change. Watch only its form, not the button's own output.
+    const form = host.querySelector('form');
+    const observer = new MutationObserver(check);
+    if (form) observer.observe(form, { childList: true, subtree: true });
     return () => {
-      host.removeEventListener('input', check);
-      host.removeEventListener('change', check);
+      observer.disconnect();
+      events.forEach((name) => host.removeEventListener(name, check));
     };
   }, [formHost, product, read]);
 

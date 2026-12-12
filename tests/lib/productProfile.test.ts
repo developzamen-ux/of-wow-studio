@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  fieldsComplete,
+  missingFieldIds,
   fulfilmentOf,
   inputFields,
   optionPacks,
@@ -71,12 +71,12 @@ describe('fulfilmentOf', () => {
   });
 });
 
-describe('fieldsComplete', () => {
-  it('waits for every required field', () => {
+describe('missingFieldIds', () => {
+  it('finds the required field without an answer and ignores the optional one', () => {
     const fields = inputFields([idField, { id: 2, name: 'ملاحظة', type: 'textarea', required: false }]);
-    expect(fieldsComplete(fields, {})).toBe(false);
-    expect(fieldsComplete(fields, { '2090731958': '   ' })).toBe(false);
-    expect(fieldsComplete(fields, { '2090731958': '5150' })).toBe(true);
+    expect(missingFieldIds(fields, {})).toEqual(['2090731958']);
+    expect(missingFieldIds(fields, { '2090731958': '   ' })).toEqual(['2090731958']);
+    expect(missingFieldIds(fields, { '2090731958': '5150' })).toEqual([]);
   });
 });
 

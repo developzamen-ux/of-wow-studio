@@ -81,9 +81,18 @@ export function fulfilmentOf(profile: ProductProfile, merchant: unknown): Fulfil
   return merchant === 'code' || merchant === 'direct' ? merchant : profile.fulfilment;
 }
 
-/** Every required field has a value: the buy button may go on. */
-export function fieldsComplete(fields: InputField[], values: Record<string, string | undefined>): boolean {
-  return fields.every((f) => !f.required || !!values[f.id]?.trim());
+type OptionAnswer = string | string[] | undefined;
+
+/** IDs of required options that do not have an answer in the form. */
+export function missingFieldIds(
+  fields: readonly { id: string; required: boolean }[],
+  values: Record<string, OptionAnswer>
+): string[] {
+  return fields.filter(({ id, required }) => {
+    if (!required) return false;
+    const answer = values[id];
+    return Array.isArray(answer) ? !answer.some((value) => value.trim()) : !answer?.trim();
+  }).map(({ id }) => id);
 }
 
 /* ---------- packs from one product's option ---------- */

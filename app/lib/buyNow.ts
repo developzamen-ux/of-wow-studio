@@ -5,6 +5,8 @@
  * Salla's checkout. The theme checks nothing else: price, stock and payment stay Salla's.
  */
 
+import { missingFieldIds } from './productProfile';
+
 export interface RequiredSource {
   options?: { id?: number | string | null; required?: boolean | null }[] | null;
 }
@@ -33,11 +35,10 @@ export function readFilledForm(entries: Iterable<[string, unknown]>, quantity?: 
 
 /** The required options of the product that the form has no value for yet. */
 export function missingRequired(product: RequiredSource, filled: FilledForm): string[] {
-  return (product.options ?? [])
-    .filter((o) => o?.required === true && o.id != null)
-    .map((o) => String(o.id))
-    .filter((id) => {
-      const v = filled.options[id];
-      return v == null || (Array.isArray(v) ? v.length === 0 : v === '');
-    });
+  return missingFieldIds(
+    (product.options ?? []).flatMap((option) =>
+      option?.id == null ? [] : [{ id: String(option.id), required: option.required === true }]
+    ),
+    filled.options
+  );
 }

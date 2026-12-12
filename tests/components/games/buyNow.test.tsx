@@ -15,6 +15,11 @@ function Panel({
     <div ref={host}>
       <form>
         <input name="options[1]" defaultValue="" />
+        <select name="options[7]" aria-label="الفئة" defaultValue="">
+          <option value="">اختر الفئة</option>
+          <option value="72">325 شدة</option>
+          <option value="73" disabled>660 شدة</option>
+        </select>
         <input name="quantity" defaultValue="1" />
       </form>
       <BuyNowButton product={product} formHost={host} sticky={sticky} summary={sticky ? 'ببجي · 10' : undefined} />
@@ -41,6 +46,24 @@ describe('BuyNowButton', () => {
     });
     expect(addItem).toHaveBeenCalledWith({ id: 5, quantity: 1, options: { '1': 'TEST5150' } });
     expect(submit).toHaveBeenCalled();
+  });
+
+  it('requires both the native option choice and the player ID and keeps both IDs in the cart payload', async () => {
+    const addItem = vi.fn(() => Promise.resolve());
+    const submit = vi.fn();
+    (window as unknown as { salla: unknown }).salla = { cart: { addItem, submit } };
+    const view = render(<Panel product={{ id: 5, options: [{ id: 1, required: true }, { id: 7, required: true }] }} sticky />);
+    const cartButton = view.getByRole<HTMLButtonElement>('button', { name: 'أضف للسلة' });
+    const player = view.container.querySelector<HTMLInputElement>('[name="options[1]"]')!;
+    const choice = view.getByRole<HTMLSelectElement>('combobox', { name: 'الفئة' });
+    fireEvent.input(player, { target: { value: '5150' } });
+    expect(cartButton.disabled).toBe(true);
+    choice.value = '72';
+    fireEvent(choice, new Event('changed', { bubbles: true }));
+    expect(cartButton.disabled).toBe(false);
+    await act(async () => { fireEvent.click(cartButton); });
+    expect(addItem).toHaveBeenCalledWith({ id: 5, quantity: 1, options: { '1': '5150', '7': '72' } });
+    expect(submit).not.toHaveBeenCalled();
   });
 
   it('says so when Salla refuses, and does not check out', async () => {
