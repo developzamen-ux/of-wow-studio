@@ -7,7 +7,7 @@ import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, buyWayCategoryIds, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
@@ -21,22 +21,26 @@ const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
 const MAX_PAGES = 8;
 
 /**
- * True only for a category the merchant put in a buy way (theme setting `buy_ways`),
- * while `quick_buy` is on and every product of it is sold without shipping. Nothing is
- * decided from a name: any other listing keeps Salla's own product list.
+ * True for a category whose products Salla sells as codes, services or downloads (every
+ * one of them), while `quick_buy` is on and the merchant did not list it in
+ * `quick_buy_exclude`. A category with regular products keeps Salla's list even when it
+ * is in a buy way. Decided from Salla's product types
+ * and the merchant's settings, never from a name. Any other listing keeps Salla's list.
  */
 export function isQuickBuyListing(
   settings: object | undefined,
   data: Pick<ProductListLoaderData, 'source' | 'products'>
 ): boolean {
-  if ((settings as { quick_buy?: unknown } | undefined)?.quick_buy === false) return false;
+  const s = settings as { quick_buy?: unknown; buy_ways?: unknown; quick_buy_exclude?: unknown } | undefined;
+  if (s?.quick_buy === false) return false;
   if (data.source.type !== 'categories') return false;
-  const picked = buyWayCategoryIds((settings as { buy_ways?: unknown } | undefined)?.buy_ways);
   const entity = (data.source as { entity?: unknown }).entity;
-  const mine = [String(data.source.value ?? ''), ...pickedCategoryIds(entity)];
-  if (!mine.some((id) => id && picked.has(id))) return false;
+  const mine = [String(data.source.value ?? ''), ...pickedCategoryIds(entity)].filter(Boolean);
+  const excluded = new Set(pickedCategoryIds(s?.quick_buy_exclude));
+  if (mine.some((id) => excluded.has(id))) return false;
   const items = data.products ?? [];
-  return items.length > 0 && items.every((p) => QUICK_TYPES.has(String(p.type)));
+  if (items.length === 0 || !items.every((p) => QUICK_TYPES.has(String(p.type)))) return false;
+  return true;
 }
 
 const isSoldOut = (p: Product) => p.status === 'out' || p.status === 'out-and-notify';

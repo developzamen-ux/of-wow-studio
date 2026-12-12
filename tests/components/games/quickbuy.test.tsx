@@ -100,23 +100,33 @@ function renderQuickBuy(products: unknown[], next: string | null = null) {
 }
 
 describe('isQuickBuyListing', () => {
-  const ways = { buy_ways: [{ group: 'x', category: [{ value: 55 }] }] };
-
-  it("is on only for a category the merchant put in a buy way", () => {
-    expect(isQuickBuyListing(ways, data([item(1), item(2, { type: 'digital' })]))).toBe(true);
-    expect(isQuickBuyListing({}, data([item(1)]))).toBe(false);
-    expect(isQuickBuyListing({ buy_ways: [{ group: 'x', category: 99 }] }, data([item(1)]))).toBe(false);
+  it("is on by itself for a category of Salla codes, services or downloads", () => {
+    expect(isQuickBuyListing({}, data([item(1), item(2, { type: 'service' }), item(3, { type: 'digital' })]))).toBe(true);
   });
 
-  it('is off when a product is physical, the list is empty, or the merchant turns it off', () => {
+  it('is off for a category the merchant excludes, by any shape the picker saves', () => {
+    expect(isQuickBuyListing({ quick_buy_exclude: [{ value: 55 }] }, data([item(1)]))).toBe(false);
+    expect(isQuickBuyListing({ quick_buy_exclude: ['55'] }, data([item(1)]))).toBe(false);
+    expect(isQuickBuyListing({ quick_buy_exclude: [99] }, data([item(1)]))).toBe(true);
+  });
+
+  it('is off when a product is regular, even in a buy way, when empty, or when turned off', () => {
+    const ways = { buy_ways: [{ group: 'x', category: 55 }] };
     expect(isQuickBuyListing(ways, data([item(1), item(2, { type: 'product' })]))).toBe(false);
-    expect(isQuickBuyListing(ways, data([]))).toBe(false);
-    expect(isQuickBuyListing({ ...ways, quick_buy: false }, data([item(1)]))).toBe(false);
+    expect(isQuickBuyListing({}, data([]))).toBe(false);
+    expect(isQuickBuyListing({ quick_buy: false }, data([item(1)]))).toBe(false);
+  });
+
+  it('decides from the types, not the names', () => {
+    const named = data([item(1, { name: 'كرسي خشب' }), item(2, { name: 'شدات ببجي' })]);
+    expect(isQuickBuyListing({}, named)).toBe(true);
+    const regular = data([item(1, { name: 'شدات ببجي', type: 'product' })]);
+    expect(isQuickBuyListing({}, regular)).toBe(false);
   });
 
   it('is off outside categories (search, offers…)', () => {
     const search = { ...(data([item(1)]) as object), source: { type: 'search' } };
-    expect(isQuickBuyListing(ways, search as never)).toBe(false);
+    expect(isQuickBuyListing({}, search as never)).toBe(false);
   });
 });
 

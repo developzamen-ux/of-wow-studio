@@ -698,10 +698,31 @@
             "icon": "sicon-flash",
             "id": "quick_buy",
             "label": "الشراء السريع في أقسام البطاقات",
-            "description": "الأقسام اللي تضيفها في «طرق الشراء» تظهر كخطوات: اختر الفئة ثم أكمل الشراء في نفس الصفحة. أي قسم ثاني يبقى بعرض سلة العادي.",
+            "description": "أي قسم كل منتجاته في سلة «أكواد» أو «خدمة» يظهر كخطوات: اختر الفئة ثم أكمل الشراء في نفس الصفحة، وكذلك الأقسام اللي تضيفها في «طرق الشراء». باقي الأقسام تبقى بعرض سلة العادي.",
             "value": true,
             "selected": true,
             "required": false
+        },
+        {
+            "id": "quick_buy_exclude",
+            "type": "items",
+            "format": "dropdown-list",
+            "label": "أقسام بدون شراء سريع",
+            "description": "أقسام تبيها بعرض سلة العادي حتى لو كل منتجاتها أكواد أو خدمات (مثل خدمة مو ألعاب).",
+            "source": "categories",
+            "options": [],
+            "searchable": true,
+            "multichoice": true,
+            "required": false,
+            "selected": [],
+            "icon": "sicon-keyboard_arrow_down",
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
         },
         {
             "id": "buy_ways",

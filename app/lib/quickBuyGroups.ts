@@ -103,21 +103,6 @@ const fulfilmentValue = (raw: unknown): BuyWay['fulfilment'] => {
  * The merchant's settings for one category (its first `buy_ways` row), whether or not
  * the row is part of a group with tabs.
  */
-/**
- * Every category id the merchant put in a buy way. Quick buy is for these categories
- * only: any other listing, however digital its products, keeps Salla's own list.
- */
-export function buyWayCategoryIds(ways: unknown): Set<string> {
-  const ids = new Set<string>();
-  if (!Array.isArray(ways)) return ids;
-  for (const row of ways) {
-    if (row && typeof row === 'object') {
-      for (const id of pickedCategoryIds(field(row as Record<string, unknown>, 'category'))) ids.add(id);
-    }
-  }
-  return ids;
-}
-
 export function buyWayFor(
   categories: GroupableCategory[],
   ways: unknown,
