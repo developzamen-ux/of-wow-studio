@@ -127,6 +127,28 @@ function FooterSbc({ dark }: { dark: boolean }) {
   );
 }
 
+/** The commercial registration number (theme setting `ofwow_cr_number`). Nothing when unset. */
+function FooterCr({ dark }: { dark: boolean }) {
+  const { theme } = useTwilight();
+  const number = (theme.settings as { ofwow_cr_number?: string } | undefined)?.ofwow_cr_number?.trim();
+  if (!number) return null;
+  return (
+    <div className="store-footer__cr flex items-end gap-2">
+      <span className="store-footer__cr-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />
+        </svg>
+      </span>
+      <div>
+        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>السجل التجاري</p>
+        <b className="text-sm" dir="ltr">
+          {number}
+        </b>
+      </div>
+    </div>
+  );
+}
+
 /** Trust badges, the tax registration and the SBC badge, side by side (wrapping on narrow columns). */
 function FooterTrust({ dark, centered }: { dark: boolean; centered: boolean }) {
   return (
@@ -134,6 +156,7 @@ function FooterTrust({ dark, centered }: { dark: boolean; centered: boolean }) {
       data-testid="store-footer-trust"
       className={`store-footer__trust flex flex-wrap items-end gap-x-6 gap-y-3${centered ? ' justify-center' : ''}`}
     >
+      <FooterCr dark={dark} />
       <FooterTax dark={dark} />
       <FooterSbc dark={dark} />
       <SallaTrustBadges {...(dark ? { dark: true } : {})} />
@@ -380,7 +403,10 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
   const isCentered = theme.settings?.footer_layout === 'centered';
-  const isDark = !!theme.settings?.footer_is_dark;
+  // OF WOW's purple footer (theme setting `ofwow_footer_purple`, on unless switched off) is a dark footer.
+  const isPurple =
+    (theme.settings as { ofwow_footer_purple?: boolean } | undefined)?.ofwow_footer_purple !== false;
+  const isDark = isPurple || !!theme.settings?.footer_is_dark;
   const onMobile = footerShownOnMobile(theme.settings);
 
   const Root = inSheet ? 'div' : 'footer';
@@ -389,7 +415,7 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
     <Root
       className={`store-footer store-footer--${isCentered ? 'centered' : 'columns'}${
         inSheet ? ' store-footer--sheet' : ''
-      }${!inSheet && onMobile ? ' store-footer--on-mobile' : ''} relative mt-8 sm:mt-16 ${isDark ? 'bg-[#0E0F0F] text-white' : 'bg-[#F4F7F2] dark:bg-surface text-gray-600'}`}
+      }${!inSheet && onMobile ? ' store-footer--on-mobile' : ''} relative mt-8 sm:mt-16 ${isPurple ? 'store-footer--ofwow text-white' : isDark ? 'bg-[#0E0F0F] text-white' : 'bg-[#F4F7F2] dark:bg-surface text-gray-600'}`}
       suppressHydrationWarning
     >
       {!inSheet && <HookSlot name="footer:start" />}
@@ -397,7 +423,11 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
       <div
         aria-label="footer"
         className={`store-footer__inner border-b py-8 lg:py-16 ${
-          isDark ? 'bg-[#1D1F1F] border-dashed border-white/10' : 'bg-transparent border-gray-200'
+          isPurple
+            ? 'bg-transparent border-white/10'
+            : isDark
+              ? 'bg-[#1D1F1F] border-dashed border-white/10'
+              : 'bg-transparent border-gray-200'
         }`}
       >
         {isCentered ? (

@@ -558,6 +558,110 @@
             "required": false,
             "value": false,
             "selected": false
+        },
+        {
+            "type": "static",
+            "format": "title",
+            "id": "static-label-ofwow-header",
+            "value": "<div class='rounded-lg' style='background-color: #3b1f6b; display: flex; justify-content: center; align-items: center;padding: 15px;margin-bottom: 20px !important; flex-direction: column;gap: 15px;'><h6 style='color: #ffffff;font-size: 15px; font-weight: bold;'>أوف واو: رأس الصفحة</h6></div>",
+            "variant": "h6",
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "type": "string",
+            "format": "text",
+            "icon": "sicon-megaphone",
+            "id": "ofwow_announcement_text",
+            "label": "نص شريط الإعلان",
+            "description": "سطر ذهبي فوق رأس الصفحة. اتركه فارغًا لإخفائه.",
+            "value": "معكم 24/7 على الواتساب، إحنا هنا لخدمتكم دائمًا",
+            "required": false,
+            "placeholder": "",
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "type": "string",
+            "format": "text",
+            "icon": "sicon-link",
+            "id": "ofwow_announcement_url",
+            "label": "رابط شريط الإعلان (اختياري)",
+            "description": "رابط داخل المتجر مثل /offers، أو رابط كامل يبدأ بـ https://",
+            "value": null,
+            "required": false,
+            "placeholder": "",
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "type": "string",
+            "format": "text",
+            "icon": "sicon-search",
+            "id": "ofwow_search_placeholder",
+            "label": "نص خانة البحث",
+            "description": null,
+            "value": "ابحث عن أي لعبة أو بطاقة تبيها هنا!",
+            "required": false,
+            "placeholder": "",
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-toggle-off",
+            "id": "ofwow_header_whatsapp",
+            "label": "زر واتساب في رأس الصفحة",
+            "description": "يظهر عند إضافة رقم واتساب في بيانات التواصل للمتجر.",
+            "value": true,
+            "selected": true,
+            "required": false,
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "type": "static",
+            "format": "title",
+            "id": "static-label-ofwow-footer",
+            "value": "<div class='rounded-lg' style='background-color: #3b1f6b; display: flex; justify-content: center; align-items: center;padding: 15px;margin-bottom: 20px !important; flex-direction: column;gap: 15px;'><h6 style='color: #ffffff;font-size: 15px; font-weight: bold;'>أوف واو: تذييل الصفحة</h6></div>",
+            "variant": "h6",
+            "groups": [
+                "footer"
+            ]
+        },
+        {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-toggle-off",
+            "id": "ofwow_footer_purple",
+            "label": "تذييل بنفسجي فاخر",
+            "description": "يستبدل ألوان التذييل بهوية أوف واو.",
+            "value": true,
+            "selected": true,
+            "required": false,
+            "groups": [
+                "footer"
+            ]
+        },
+        {
+            "type": "string",
+            "format": "text",
+            "icon": "sicon-file",
+            "id": "ofwow_cr_number",
+            "label": "رقم السجل التجاري",
+            "description": "يظهر في التذييل. اتركه فارغًا لإخفائه.",
+            "value": null,
+            "required": false,
+            "placeholder": "",
+            "groups": [
+                "footer"
+            ]
         }
     ],
     "components": [
