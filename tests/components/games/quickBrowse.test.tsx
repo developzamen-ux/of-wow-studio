@@ -45,7 +45,8 @@ describe('QuickBrowseSheet', () => {
     const onClose = vi.fn();
     render(<QuickBrowseSheet open onClose={onClose} />);
     expect(screen.getByText('روبلوكس').closest('a')?.getAttribute('href')).toBe('/s/c11');
-    expect(screen.getByText('أكواد')).toBeTruthy();
+    // No badge is guessed from a section's name.
+    expect(screen.queryByText('أكواد')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'بطاقات تسوق' }));
     expect(screen.queryByText('روبلوكس')).toBeNull();

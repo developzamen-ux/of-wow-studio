@@ -76,7 +76,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   const storePath = useStorePath();
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto });
   const tiles: Tile[] = useMemo(
-    () => (auto ? categoryTiles(categories.data ?? [], storePath) : manual),
+    () => (auto ? categoryTiles(categories.data ?? [], storePath, { withImageOnly: true }) : manual),
     [auto, categories.data, storePath, manual]
   );
   const tabs = useMemo(() => {

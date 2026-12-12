@@ -1,4 +1,4 @@
-import { saleRole, type GroupableCategory } from './quickBuyGroups';
+import type { GroupableCategory } from './quickBuyGroups';
 
 export interface CategoryTile {
   image?: string;
@@ -14,30 +14,32 @@ interface TileSource extends GroupableCategory {
   products_count?: number;
 }
 
-const BADGES = { codes: 'أكواد', installment: 'تقسيط' } as const;
+export interface CategoryTileOptions {
+  /** Leave out a category that has no image of its own (the home grid shows no letter tiles). */
+  withImageOnly?: boolean;
+}
 
 /**
- * The store's categories as grid tiles, so a games grid works with nothing set up:
- * every leaf category is a tile, its parent's name is its chip, and a codes or
- * installment section carries that as a badge. Empty sections are left out.
+ * The store's categories as tiles: every leaf category is a tile and its parent's
+ * name is its chip. Nothing is guessed from a category's name: no badge, no kind;
+ * a badge is the merchant's to write on a tile they pick. Empty sections (when the
+ * API says so) are left out, and with `withImageOnly` so are those without a picture.
  */
-export function categoryTiles(categories: TileSource[], toPath: (url: string) => string = (u) => u): CategoryTile[] {
+export function categoryTiles(
+  categories: TileSource[],
+  toPath: (url: string) => string = (u) => u,
+  options: CategoryTileOptions = {}
+): CategoryTile[] {
   const tiles: CategoryTile[] = [];
   const seen = new Set<string>();
   const add = (c: TileSource, group?: string) => {
     const name = String(c.name ?? '').trim();
     if (!name || !c.url || c.products_count === 0) return;
+    if (options.withImageOnly && !c.image) return;
     const url = toPath(c.url);
     if (seen.has(url)) return;
     seen.add(url);
-    const role = saleRole(name);
-    tiles.push({
-      name,
-      url,
-      group,
-      image: c.image || undefined,
-      badge: role === 'codes' || role === 'installment' ? BADGES[role] : undefined,
-    });
+    tiles.push({ name, url, group, image: c.image || undefined });
   };
   for (const top of categories ?? []) {
     const children = (top.sub_categories ?? []) as TileSource[];

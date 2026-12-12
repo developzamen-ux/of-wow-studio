@@ -1,10 +1,6 @@
 import { memo, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { blockLinkUrl } from '../../../lib/blockLink';
-import { categoryTiles } from '../../../lib/categoryTiles';
-import { useStorePath } from '../../../hooks/useStorePath';
 
 interface Card {
   image?: string;
@@ -26,22 +22,11 @@ export interface InstallmentRailProps {
 
 /**
  * A gold band of installment categories, each a card that links to its category.
- * With no cards set up, it shows the store's own installment sections.
+ * The merchant picks the cards: which sections sell in installments is theirs to
+ * say, so nothing is guessed from category names, and with no cards it shows nothing.
  */
 export const InstallmentRail = memo(function InstallmentRail({ data }: InstallmentRailProps) {
-  const manual = useMemo(() => (data.items ?? []).filter((c) => c.image), [data.items]);
-  const auto = !manual.length;
-  const storePath = useStorePath();
-  const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto });
-  const cards: Card[] = useMemo(
-    () =>
-      auto
-        ? categoryTiles(categories.data ?? [], storePath)
-            .filter((t) => t.badge === 'تقسيط' && t.image)
-            .map((t) => ({ image: t.image, title: t.name, url: t.url }))
-        : manual,
-    [auto, categories.data, storePath, manual]
-  );
+  const cards: Card[] = useMemo(() => (data.items ?? []).filter((c) => c.image), [data.items]);
   if (!cards.length) return null;
   const providers = (data.providers ?? '')
     .split(/[,،]/)

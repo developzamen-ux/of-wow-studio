@@ -119,13 +119,25 @@ describe('GamesGrid', () => {
       cat(2, 'قسطها معنا', { sub_categories: [cat(20, 'تقسيط شدات ببجي')] }),
       cat(3, 'ستيم'),
     ];
-    render(<GamesGrid data={{ items: [] }} />);
+    const view = render(<GamesGrid data={{ items: [] }} />);
     expect(screen.getByText('أكواد ببجي').closest('a')?.getAttribute('href')).toBe('/s/c10');
-    expect(screen.getByText('روبلوكس').closest('li')?.textContent).toContain('ر');
+    // No picture, no tile: the grid never falls back to a letter square.
+    expect(screen.queryByText('روبلوكس')).toBeNull();
+    expect(view.container.querySelector('.owg__icon b')).toBeNull();
     expect(screen.queryByText('فارغ')).toBeNull();
-    expect(screen.getByText('تقسيط')).toBeTruthy();
+    // Nothing is read from a category's name: no guessed «أكواد» or «تقسيط» badge.
+    expect(view.container.querySelector('.owg__badge')).toBeNull();
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['الكل', 'بطاقات الألعاب', 'قسطها معنا']);
     storeCategories = [];
+  });
+
+  it('shows nothing when no category has a picture', () => {
+    storeCategories = [cat(1, 'بطاقات', { sub_categories: [cat(10, 'ببجي', { image: null })] })];
+    try {
+      expect(renderToString(<GamesGrid data={{ items: [] }} />)).toBe('');
+    } finally {
+      storeCategories = [];
+    }
   });
 });
 
@@ -168,12 +180,13 @@ describe('InstallmentRail', () => {
 });
 
 describe('InstallmentRail with no cards set up', () => {
-  it("shows the store's installment sections", () => {
-    storeCategories = [cat(2, 'قسطها معنا', { sub_categories: [cat(20, 'تقسيط شدات ببجي'), cat(21, 'أكواد ببجي')] })];
-    render(<InstallmentRail data={{ title: 'قسم التقسيط', items: [] }} />);
-    expect(screen.getByText('تقسيط شدات ببجي').closest('a')?.getAttribute('href')).toBe('/s/c20');
-    expect(screen.queryByText('أكواد ببجي')).toBeNull();
-    storeCategories = [];
+  it('shows nothing rather than guessing installment sections from their names', () => {
+    storeCategories = [cat(2, 'قسطها معنا', { sub_categories: [cat(20, 'تقسيط شدات ببجي')] })];
+    try {
+      expect(renderToString(<InstallmentRail data={{ title: 'قسم التقسيط', items: [] }} />)).toBe('');
+    } finally {
+      storeCategories = [];
+    }
   });
 });
 
