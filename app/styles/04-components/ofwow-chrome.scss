@@ -63,7 +63,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #7a6f86;
+    color: #675b75;
     font-size: 14px;
   }
 
@@ -174,5 +174,43 @@ body .owr-app .owr-footer {
     &:hover {
       border-color: #f6c544;
     }
+  }
+}
+
+/* Footer contacts: `salla-contacts` arrives without its component CSS in this build,
+   which stacks a 32px icon above every line. Lay each one out as icon + text. */
+.store-footer .s-contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.store-footer .s-contacts-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 40px;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.store-footer .s-contacts-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+
+  svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: currentColor;
   }
 }

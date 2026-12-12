@@ -162,18 +162,28 @@
 .owh__dots {
   display: flex;
   justify-content: center;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 2px;
+  margin-top: 4px;
 
+  /* The dot stays small; the button around it is a 24px tap target. */
   button {
-    inline-size: 8px;
-    block-size: 8px;
+    display: grid;
+    place-items: center;
+    min-inline-size: 24px;
+    block-size: 24px;
     padding: 0;
-    border-radius: 999px;
-    background: #d8cde8;
-    transition: inline-size 0.25s ease, background 0.25s ease;
+    background: none;
 
-    &[aria-current='true'] {
+    &::before {
+      content: '';
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 999px;
+      background: #d8cde8;
+      transition: inline-size 0.25s ease, background 0.25s ease;
+    }
+
+    &[aria-current='true']::before {
       inline-size: 24px;
       background: var(--ow-violet-2);
     }
@@ -196,9 +206,9 @@
   button {
     flex: none;
     min-block-size: 44px;
-    padding: 8px 18px;
+    padding: 8px 20px;
     border: 1px solid var(--ow-line);
-    border-radius: 14px;
+    border-radius: 999px;
     background: var(--ow-wash);
     color: var(--ow-ink);
     font-weight: 700;
@@ -249,22 +259,31 @@
   display: block;
   inline-size: min(100%, 124px);
   aspect-ratio: 1;
-  border-radius: 26%;
+  padding: 3px;
+  border-radius: 28%;
   overflow: visible;
-  box-shadow: 0 8px 22px rgb(36 19 63 / 0.14);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  /* A hairline ring that turns gold on hover: the luxury cue, without extra markup. */
+  background: linear-gradient(150deg, #ffffff, #e9def8 55%, #d9c8f1);
+  box-shadow: 0 8px 22px rgb(36 19 63 / 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 
   img {
     inline-size: 100%;
     block-size: 100%;
-    border-radius: inherit;
+    border-radius: 26%;
     object-fit: cover;
   }
 }
 
-.owg__tile:hover .owg__icon {
+.owg__tile:hover .owg__icon,
+.owg__tile:focus-visible .owg__icon {
   transform: translateY(-4px);
-  box-shadow: 0 14px 28px rgb(36 19 63 / 0.22);
+  background: linear-gradient(150deg, var(--ow-gold-2), var(--ow-gold) 50%, #c98f0c);
+  box-shadow: 0 14px 30px rgb(201 143 12 / 0.28);
+}
+
+.owg__tile:hover .owg__name {
+  color: var(--ow-violet-2);
 }
 
 .owg__badge {
@@ -275,7 +294,7 @@
   border-radius: 999px;
   background: var(--ow-gold);
   color: #2a1848;
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.15);
@@ -409,10 +428,11 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px;
+    padding: 16px;
     border: 1px solid var(--ow-line);
-    border-radius: 18px;
-    background: var(--ow-wash);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #fff, var(--ow-wash));
+    box-shadow: 0 6px 18px rgb(36 19 63 / 0.06), inset 0 2px 0 rgb(246 197 68 / 0.55);
   }
 
   svg {
@@ -421,8 +441,9 @@
     block-size: 44px;
     padding: 10px;
     border-radius: 14px;
-    background: var(--ow-violet);
+    background: linear-gradient(145deg, var(--ow-violet-2), var(--ow-ink));
     color: var(--ow-gold);
+    box-shadow: 0 6px 14px rgb(59 31 107 / 0.25);
   }
 
   strong {
@@ -452,6 +473,14 @@
   .owi__card,
   .owi__providers li {
     background: #1b1426;
+  }
+
+  .owg__icon {
+    background: linear-gradient(150deg, #3a2d52, #241a35);
+  }
+
+  .owt__list li {
+    background: var(--ow-wash);
   }
 }
 

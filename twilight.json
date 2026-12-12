@@ -650,6 +650,20 @@
             ]
         },
         {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-toggle-off",
+            "id": "ofwow_footer_apps",
+            "label": "إظهار أزرار تحميل التطبيق",
+            "description": "فعّلها فقط إذا كان للمتجر تطبيق خاص على App Store أو Google Play.",
+            "value": false,
+            "selected": false,
+            "required": false,
+            "groups": [
+                "footer"
+            ]
+        },
+        {
             "type": "string",
             "format": "text",
             "icon": "sicon-file",
@@ -2507,15 +2521,15 @@
                     "value": [
                         {
                             "slides.image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
-                            "slides.title": "ألعابك وبطاقاتك في مكان واحد",
-                            "slides.description": "شحن فوري لألعابك المفضلة وبطاقات المتاجر الرقمية.",
+                            "slides.title": "شحن شدات ببجي والبطاقات الرقمية بالتقسيط",
+                            "slides.description": "بأسعار تنافسية وتجربة شراء سهلة وسريعة.",
                             "slides.button_text": "تصفّح الأقسام",
                             "slides.url": null
                         },
                         {
                             "slides.image": "https://cdn.salla.sa/eEmzO/CPN7NkBM94R6htWTsc5k6ofk4Uc04gLuM1ixSrs8.png",
                             "slides.title": "قسّطها على راحتك",
-                            "slides.description": "اشحن الحين وادفع على دفعات مع تمارا وتابي.",
+                            "slides.description": "اشحن الحين وادفع على دفعات مع تابي وتمارا ومدفوع.",
                             "slides.button_text": "أقسام التقسيط",
                             "slides.url": null
                         }
@@ -3064,7 +3078,7 @@
                     "format": "text",
                     "multilanguage": false,
                     "required": false,
-                    "value": "تمارا، تابي، مدفوع",
+                    "value": "تابي، تمارا، مدفوع",
                     "placeholder": "",
                     "minLength": 0,
                     "maxLength": 100
@@ -3212,20 +3226,20 @@
                     "item_label": "ميزة",
                     "value": [
                         {
-                            "items.title": "شحن فوري",
-                            "items.text": "تستلم طلبك خلال دقائق"
+                            "items.title": "أسرع شحن",
+                            "items.text": "بطاقتك توصلك على بريدك مباشرة"
                         },
                         {
                             "items.title": "دعم 24/7",
-                            "items.text": "معك على الواتساب دائمًا"
+                            "items.text": "معكم على الواتساب دايمًا"
                         },
                         {
                             "items.title": "دفع آمن",
-                            "items.text": "مدى، فيزا، Apple Pay"
+                            "items.text": "مدى، البطاقات، STC Pay، Apple Pay"
                         },
                         {
-                            "items.title": "قسّطها",
-                            "items.text": "تمارا وتابي ومدفوع"
+                            "items.title": "جميع أنواع التقسيط",
+                            "items.text": "تابي، تمارا، مدفوع"
                         }
                     ],
                     "fields": [

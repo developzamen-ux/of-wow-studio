@@ -42,7 +42,9 @@ module.exports = {
     './node_modules/@salla.sa/twilight-components-react/dist/**/*.js',
   ],
   // `<Image objectFit>` builds these at runtime, out of the scanner's sight.
-  safelist: ['object-contain', 'object-cover'],
+  // Salla's web components toggle `s-hidden` on their modals at runtime; without it the
+  // login, search and offer modals show as an open white panel over the page.
+  safelist: ['object-contain', 'object-cover', 's-hidden'],
   // The merchant's `dark_mode` setting, on <html> (__root.tsx): `dark` always,
   // `system` when the device prefers dark. Matches the tokens in global.scss.
   darkMode: [

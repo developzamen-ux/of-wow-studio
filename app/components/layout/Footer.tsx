@@ -207,13 +207,16 @@ function FooterLinksMenu({
   );
 }
 
-/** App-store / Google-Play buttons. Nothing shows -- not even the wrapping
- *  div -- when the store has neither link set. */
+/** App-store / Google-Play buttons. Hidden unless the merchant turns on
+ *  `ofwow_footer_apps`: Salla fills `store.apps` with its own app links for stores that
+ *  have no app of their own. Nothing shows -- not even the wrapping div -- when the
+ *  store has neither link set. */
 function FooterApps({ className }: { className: string }) {
-  const { store } = useTwilight();
+  const { store, theme } = useTwilight();
   const { t } = useTranslation();
   // The web component fills its light DOM before React hydrates the footer, a hydration error.
   const isClient = useIsClient();
+  if ((theme.settings as { ofwow_footer_apps?: unknown } | undefined)?.ofwow_footer_apps !== true) return null;
   if (!store.apps?.appstore && !store.apps?.googleplay) return null;
 
   return (
