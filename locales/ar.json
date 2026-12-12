@@ -148,5 +148,8 @@
   "games.qb_digital_after": "تحمّله بعد إتمام الدفع.",
   "games.qb_buy_now": "اشترِ الآن",
   "games.qb_fill_required": "عبّ الحقول المطلوبة عشان تكمل.",
-  "games.qb_buy_failed": "ما قدرنا نكمل الطلب، جرّب مرة ثانية."
+  "games.qb_buy_failed": "ما قدرنا نكمل الطلب، جرّب مرة ثانية.",
+  "games.search_categories": "أقسام تناسب بحثك",
+  "games.search_empty": "ما لقينا منتجات بهالبحث",
+  "games.search_empty_hint": "جرّب كلمة ثانية أو تصفّح الأقسام."
 }

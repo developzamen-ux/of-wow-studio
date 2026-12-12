@@ -52,3 +52,25 @@ export function categoryTiles(
   }
   return tiles;
 }
+
+/**
+ * The store's categories whose name holds every word the shopper searched for (spelling
+ * folded the same way as the quick-browse search), the closest first: a name that
+ * starts with the words, then the shorter name. Only the store's own names are read.
+ */
+export function matchingTiles(
+  tiles: CategoryTile[],
+  query: string,
+  fold: (text: string) => string,
+  limit = 6
+): CategoryTile[] {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const q = words.join(' ');
+  return tiles
+    .map((tile) => ({ tile, name: fold(tile.name) }))
+    .filter(({ name }) => words.every((w) => name.includes(w)))
+    .sort((a, b) => Number(b.name.startsWith(q)) - Number(a.name.startsWith(q)) || a.name.length - b.name.length)
+    .slice(0, limit)
+    .map(({ tile }) => tile);
+}

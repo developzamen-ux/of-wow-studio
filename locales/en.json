@@ -148,5 +148,8 @@
   "games.qb_digital_after": "Download it once payment is complete.",
   "games.qb_buy_now": "Buy now",
   "games.qb_fill_required": "Fill in the required fields to continue.",
-  "games.qb_buy_failed": "We couldn't complete the order. Please try again."
+  "games.qb_buy_failed": "We couldn't complete the order. Please try again.",
+  "games.search_categories": "Sections that match your search",
+  "games.search_empty": "No products match your search",
+  "games.search_empty_hint": "Try another word or browse the sections."
 }

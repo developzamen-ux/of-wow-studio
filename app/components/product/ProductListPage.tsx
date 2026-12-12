@@ -1,4 +1,5 @@
 import { QuickBuy, isQuickBuyListing } from '../games/QuickBuy';
+import { SearchCategories } from '../games/SearchCategories';
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
@@ -265,6 +266,7 @@ function CatalogGrid({
   filterStatus,
   onRetry,
   isBrand,
+  searchTerm,
 }: {
   /** A `/brands/{id}` page: also renders the Twig `brands:single.items.*` hooks. */
   isBrand: boolean;
@@ -280,9 +282,12 @@ function CatalogGrid({
   loader: ItemsLoaderFn<Product>;
   listLayoutClass: string;
   wideGridClass: string;
+  /** The words of a search page; undefined on any other listing. */
+  searchTerm?: string;
 }) {
   const { t } = useTranslation();
   const location = useLocation();
+  const isSearch = searchTerm !== undefined;
 
   return (
     <div className={filtersVisible ? 'md:grid md:grid-cols-[288px_1fr] gap-8' : ''}>
@@ -334,8 +339,12 @@ function CatalogGrid({
               skeletonCount={12}
               empty={
                 <NoContent
-                  icon="sicon-shopping-bag"
-                  message={t('pages.categories.no_products', 'No products found in this category')}
+                  icon={isSearch ? 'sicon-search' : 'sicon-shopping-bag'}
+                  message={
+                    isSearch
+                      ? `${t('games.search_empty', 'ما لقينا منتجات بهالبحث')}${searchTerm ? ` «${searchTerm}»` : ''}. ${t('games.search_empty_hint', 'جرّب كلمة ثانية أو تصفّح الأقسام.')}`
+                      : t('pages.categories.no_products', 'No products found in this category')
+                  }
                 />
               }
               t={(key, fallback) => t(key, fallback || key)}
@@ -493,6 +502,8 @@ function NativeProductList({
   );
 
   const listKey = source.value ?? source.type;
+  const isSearch = source.type === 'search';
+  const searchTerm = isSearch ? (new URLSearchParams(location.searchStr).get('q') ?? '').trim() : '';
   // Merchant blocks go on category pages only, as in Twig; offers, search and brands get none.
   const blockScope = useMemo(
     () =>
@@ -533,6 +544,8 @@ function NativeProductList({
         {isBrand ? t('common.titles.products') : page.title}
       </h1>
 
+      {isSearch && <SearchCategories query={searchTerm} />}
+
       {/* Toolbar — one bar: filter show/hide at the start, options at the end */}
       <MobileStickyToolbar>
         <CatalogToolbar
@@ -556,6 +569,7 @@ function NativeProductList({
         filterStatus={filterStatus}
         onRetry={retryFilters}
         isBrand={isBrand}
+        searchTerm={isSearch ? searchTerm : undefined}
         selectedSort={selectedSort}
         view={view}
         products={shownProducts}
