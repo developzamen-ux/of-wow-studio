@@ -221,8 +221,17 @@
     font-size: 12px;
     font-weight: 700;
     line-height: 1.2;
-    white-space: nowrap;
     cursor: pointer;
+
+    /* A long group name ("تسوق وخدمات") wraps to two lines instead of running into its neighbour. */
+    span {
+      display: -webkit-box;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-align: center;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
     -webkit-tap-highlight-color: transparent;
   }
 

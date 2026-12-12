@@ -311,6 +311,11 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               {/* With no intro row, the home page's only `<h1>` is the store name here,
                   as in the engine Header. */}
               <BrandName className="sr-only">{store?.name || 'Store'}</BrandName>
+              {isOfWowPreview && store?.name && (
+                <span className="owr-brand-text" aria-hidden="true">
+                  {store.name}
+                </span>
+              )}
             </Link>
 
             {isDefaultLayout && (

@@ -228,7 +228,7 @@
   }
 
   body.product-single .sticky-product-bar {
-    bottom: calc(76px + var(--safe-bottom)) #{!important};
+    bottom: var(--twilight-bottom-inset, calc(76px + var(--safe-bottom))) #{!important};
   }
 }
 

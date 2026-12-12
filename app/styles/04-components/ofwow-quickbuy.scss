@@ -271,3 +271,19 @@
     animation: none;
   }
 }
+
+/* Every add-to-cart bar (quick-buy panel, product page) is fixed to the bottom of
+   the screen. Sit it on the mobile dock, which publishes its height as
+   --twilight-bottom-inset, instead of under it; with no dock (desktop, the PUBG
+   pack pages) the variable is unset and the bar stays at 0. `html body` and
+   !important: the store's own custom CSS pins it with
+   `body.salla-<id> .sticky-product-bar { bottom: … !important }`. */
+html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
+  bottom: var(--twilight-bottom-inset, 0px) !important;
+}
+
+@media (max-width: 767px) {
+  .owq-layout:has(.sticky-product-bar) {
+    padding-bottom: 120px;
+  }
+}
