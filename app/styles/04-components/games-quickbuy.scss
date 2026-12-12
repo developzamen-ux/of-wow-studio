@@ -1156,6 +1156,19 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 }
 
+.qbp__grid--text {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 .qbp__tile {
   display: flex;
   flex-direction: column;
@@ -1163,6 +1176,22 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   gap: 6px;
   inline-size: 100%;
   text-align: center;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+}
+
+.qbp__tile--text {
+  justify-content: center;
+  block-size: 100%;
+  min-block-size: 48px;
+  padding: 6px 4px;
+  border: 1px solid var(--owq-line);
+  border-radius: 12px;
+  background: var(--owq-wash);
 }
 
 .qbp__icon {
@@ -1197,12 +1226,14 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 }
 
 .qbp__name {
+  display: -webkit-box;
   overflow: hidden;
   inline-size: 100%;
   font-size: 12px;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .qbp__skeleton {

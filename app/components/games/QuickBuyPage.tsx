@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { product as productApi } from '@salla.sa/twilight-theme-engine/api/product';
-import { useLocation, useNavigate, useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useNavigate, useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
@@ -14,7 +15,6 @@ import { useStorePath } from '../../hooks/useStorePath';
 import { QuickBuy, isQuickBuyListing } from './QuickBuy';
 
 const ALL = '__all';
-const numberOf = (url: string) => /\/c(\d+)\/?(?:[?#]|$)/.exec(url)?.[1] ?? '';
 
 /**
  * The quick-buy page (`/quick-buy`): the store's sections as a grid with search and the
@@ -27,7 +27,7 @@ export function QuickBuyPage() {
   const { t, locale } = useTranslation();
   const { theme } = useTwilight();
   const storePath = useStorePath();
-  const location = useLocation();
+  const location = useRouterState({ select: (state) => state.location });
   const navigate = useNavigate();
   const settings = theme?.settings as Record<string, unknown> | undefined;
 
@@ -45,20 +45,41 @@ export function QuickBuyPage() {
   );
   const [group, setGroup] = useState(ALL);
   const [query, setQuery] = useState('');
-  const inGroup = tiles.filter((tile) => group === ALL || tile.group === group);
+  const activeGroup = groups.includes(group) ? group : ALL;
+  const inGroup = tiles.filter((tile) => activeGroup === ALL || tile.group === activeGroup);
   const shown = query.trim() ? matchingTiles(inGroup, query, searchKey, inGroup.length) : inGroup;
+
+  const graphics = shown.filter((tile) => tile.image);
+  const textTiles = shown.filter((tile) => !tile.image);
+  const renderTile = (tile: (typeof shown)[number]) => {
+    const content = (
+      <>
+        {tile.image && <span className="qbp__icon"><Image src={tile.image} alt="" width={112} height={112} /></span>}
+        <span className="qbp__name">{tile.name}</span>
+      </>
+    );
+    const className = `qbp__tile${tile.image ? '' : ' qbp__tile--text'}`;
+    const id = tile.id;
+    return (
+      <li key={tile.url}>
+        {id
+          ? <button type="button" className={className} onClick={() => pick(id)}>{content}</button>
+          : <Link to={tile.url} className={className}>{content}</Link>}
+      </li>
+    );
+  };
 
   const entity = useMemo(
     () => (picked ? (categoryIndex(categories.data).get(picked) as Category | undefined) : undefined),
     [categories.data, picked]
   );
   const list = useQuery({
-    ...productApi.queries.list({ source: 'categories', sourceValue: picked } as never),
+    ...productApi.queries.list({ source: 'categories', sourceValue: picked }),
     enabled: !!picked,
   });
-  const items = ((list.data as { items?: unknown[] } | undefined)?.items ?? []) as never[];
-  const next = (list.data as { next?: string | null } | undefined)?.next ?? null;
-  const source = { type: 'categories', value: picked, entity } as never;
+  const items = list.data?.items ?? [];
+  const next = list.data?.next ?? null;
+  const source: ProductListLoaderData['source'] = { type: 'categories', value: picked, entity };
   const quick = !!picked && list.isSuccess && isQuickBuyListing(settings, { source, products: items });
 
   const title = localText(settings?.quick_buy_page_title, locale) || t('games.qbp_title', 'الشراء السريع');
@@ -91,13 +112,11 @@ export function QuickBuyPage() {
           ) : quick ? (
             <QuickBuy
               key={picked}
-              {...({
-                page: { title: entity?.name ?? title },
-                source,
-                products: items,
-                pagination: { next },
-                query: { sort: '' },
-              } as unknown as ProductListLoaderData)}
+              page={{ title: entity?.name ?? title, slug: 'quick-buy' }}
+              source={source}
+              products={items}
+              pagination={{ next }}
+              query={{ sort: '' }}
               embedded={{ onCategory: pick }}
             />
           ) : (
@@ -126,7 +145,7 @@ export function QuickBuyPage() {
           {groups.length > 1 && (
             <div className="qbp__chips" role="toolbar" aria-label={t('games.sections', 'الأقسام')}>
               {[ALL, ...groups].map((g) => (
-                <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)}>
+                <button key={g} type="button" aria-pressed={activeGroup === g} onClick={() => setGroup(g)}>
                   {g === ALL ? t('games.all', 'الكل') : g}
                 </button>
               ))}
@@ -139,25 +158,14 @@ export function QuickBuyPage() {
               ))}
             </ul>
           ) : shown.length ? (
-            <ul className="qbp__grid">
-              {shown.map((tile) => (
-                <li key={tile.url}>
-                  <button type="button" className="qbp__tile" onClick={() => pick(numberOf(tile.url))}>
-                    <span className="qbp__icon">
-                      {tile.image ? (
-                        <Image src={tile.image} alt="" width={72} height={72} />
-                      ) : (
-                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.6l-.6 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.4-1.3L8.5 15h7l1.1 1.2a3 3 0 0 0 5.3-2l-.6-5.6A4 4 0 0 0 17.3 5Z" />
-                        </svg>
-                      )}
-                      {tile.badge && <em>{tile.badge}</em>}
-                    </span>
-                    <span className="qbp__name">{tile.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              {graphics.length > 0 && <ul className="qbp__grid" aria-label={t('games.sections', 'الأقسام')}>{graphics.map(renderTile)}</ul>}
+              {textTiles.length > 0 && (
+                <ul className="qbp__grid qbp__grid--text" aria-label={t('games.sections', 'الأقسام')}>
+                  {textTiles.map(renderTile)}
+                </ul>
+              )}
+            </>
           ) : (
             <p className="qbp__other">{t('games.quick_browse_empty', 'ما لقينا شي بهالاسم.')}</p>
           )}

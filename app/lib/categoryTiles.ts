@@ -1,8 +1,15 @@
-import type { GroupableCategory } from './quickBuyGroups';
+import { categoryNumber, type GroupableCategory } from './quickBuyGroups';
+
+/** Known default artwork is not a merchant category image. */
+const categoryImage = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim() && !/\/themes\/default\/|\/placeholder\.[^/?]+(?:[?#]|$)/i.test(value)
+    ? value : undefined;
 
 export interface CategoryTile {
   image?: string;
   name: string;
+  /** Numeric category ID, where Salla supplies one. */
+  id?: string;
   /** The parent section's name: the grid's filter chips. */
   group?: string;
   badge?: string;
@@ -35,11 +42,13 @@ export function categoryTiles(
   const add = (c: TileSource, group?: string) => {
     const name = String(c.name ?? '').trim();
     if (!name || !c.url || c.products_count === 0) return;
-    if (options.withImageOnly && !c.image) return;
+    const id = categoryNumber(c) || undefined;
+    const image = categoryImage(c.image);
+    if (options.withImageOnly && !image) return;
     const url = toPath(c.url);
     if (seen.has(url)) return;
     seen.add(url);
-    tiles.push({ name, url, group, image: c.image || undefined });
+    tiles.push({ name, url, group, image, ...(id ? { id } : {}) });
   };
   for (const top of categories ?? []) {
     const children = (top.sub_categories ?? []) as TileSource[];

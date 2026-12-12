@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { matchingTiles } from '../../app/lib/categoryTiles';
+import { categoryTiles, matchingTiles } from '../../app/lib/categoryTiles';
 import { searchKey } from '../../app/lib/quickBuyGroups';
+
+describe('category artwork', () => {
+  it('keeps category IDs and real artwork, without repeating Salla placeholders', () => {
+    const values = categoryTiles([
+      { name: 'Same', url: '/changed/c12', image: '/themes/default/image.png' },
+      { name: 'Same', url: '/c13', image: '/own.webp' },
+      { name: 'Same', url: '/c14', image: '/theme/images/placeholder.png?test=true' },
+      { name: 'Other', id_: 15, url: '/permalink', image: null },
+    ]);
+    expect(values.map(({ id, image }) => [id, image])).toEqual([
+      ['12', undefined], ['13', '/own.webp'], ['14', undefined], ['15', undefined],
+    ]);
+  });
+});
 
 describe('matchingTiles', () => {
   const tiles = [
