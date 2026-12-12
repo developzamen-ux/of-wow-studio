@@ -123,10 +123,10 @@
   min-block-size: 44px;
   padding: 8px 18px;
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--ow-gold-2), var(--ow-gold));
-  color: color-mix(in oklab, var(--color-primary) 73%, black);
+  background: color-mix(in oklab, var(--gx-accent, #fff) 16%, white);
+  color: color-mix(in oklab, var(--color-primary, #000) 35%, black);
   font-weight: 800;
-  box-shadow: 0 6px 18px rgb(246 197 68 / 0.35);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
   transition: transform 0.2s ease;
 }
 

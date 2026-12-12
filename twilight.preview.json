@@ -34,6 +34,12 @@
         "title": "",
         "show_filters": true,
         "crop_art": true,
+        "tabs": [
+          { "group": "ألعاب", "icon": "game" },
+          { "group": "بطاقات", "icon": "card" },
+          { "group": "تسوق", "icon": "bag" },
+          { "group": "تقسيط", "icon": "pie" }
+        ],
         "items": [
           {
             "image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
