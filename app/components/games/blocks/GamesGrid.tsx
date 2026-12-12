@@ -1,6 +1,10 @@
 import { memo, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
+import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { blockLinkUrl } from '../../../lib/blockLink';
+import { categoryTiles } from '../../../lib/categoryTiles';
+import { useStorePath } from '../../../hooks/useStorePath';
 
 interface Tile {
   image?: string;
@@ -49,7 +53,15 @@ export function groupIcon(group: string): string {
  * HTML; a chip only hides tiles, so nothing loads when filtering.
  */
 export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
-  const tiles = useMemo(() => (data.items ?? []).filter((t) => t.image && t.name), [data.items]);
+  const manual = useMemo(() => (data.items ?? []).filter((t) => t.image && t.name), [data.items]);
+  // No tiles set up: the store's own categories fill the grid.
+  const auto = !manual.length;
+  const storePath = useStorePath();
+  const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto });
+  const tiles: Tile[] = useMemo(
+    () => (auto ? categoryTiles(categories.data ?? [], storePath) : manual),
+    [auto, categories.data, storePath, manual]
+  );
   const groups = useMemo(
     () => [...new Set(tiles.map((t) => t.group?.trim()).filter((g): g is string => Boolean(g)))],
     [tiles]
@@ -59,7 +71,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   const firstScreen = (data.position ?? 99) <= 2;
 
   return (
-    <div className={`owg container${data.crop_art !== false ? ' owg--crop' : ''}`} id="ow-browse">
+    <div className={`owg container${data.crop_art === true ? ' owg--crop' : ''}`} id="ow-browse">
       {data.title && <h2 className="ow-heading">{data.title}</h2>}
       {data.show_filters !== false && groups.length > 1 && (
         <div className="owg__chips" role="toolbar" aria-label="تصفية الأقسام">
@@ -82,15 +94,21 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
           const inner = (
             <>
               <span className="owg__icon">
-                <Image
-                  src={t.image}
-                  alt=""
-                  width={128}
-                  height={128}
-                  sizes="(min-width: 768px) 128px, 84px"
-                  srcSetWidths={[160, 256]}
-                  priority={firstScreen && i < 6}
-                />
+                {t.image ? (
+                  <Image
+                    src={t.image}
+                    alt=""
+                    width={128}
+                    height={128}
+                    sizes="(min-width: 768px) 128px, 84px"
+                    srcSetWidths={[160, 256]}
+                    priority={firstScreen && i < 6}
+                  />
+                ) : (
+                  <b className="owg__letter" aria-hidden="true">
+                    {t.name?.trim().charAt(0)}
+                  </b>
+                )}
                 {t.badge && <em className="owg__badge">{t.badge}</em>}
               </span>
               <span className="owg__name">{t.name}</span>

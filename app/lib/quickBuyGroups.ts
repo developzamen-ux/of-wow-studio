@@ -27,7 +27,7 @@ export interface GroupableCategory {
   sub_categories?: GroupableCategory[] | null;
 }
 
-type Role = 'installment' | 'codes' | 'direct' | 'plain';
+export type Role = 'installment' | 'codes' | 'direct' | 'plain';
 
 const norm = (s: string) =>
   s
@@ -55,7 +55,8 @@ export const gameKey = (name: string) =>
     .filter((w) => w && !NOISE.has(w))
     .join(' ');
 
-const roleOf = (name: string): Role => {
+/** How a category sells: installments, codes, top-up by ID, or just a section. */
+export const saleRole = (name: string): Role => {
   const n = norm(name);
   if (INSTALLMENT.test(n)) return 'installment';
   if (DIRECT.test(n)) return 'direct';
@@ -81,7 +82,7 @@ export function buildQuickBuyGroups(
       const id = categoryNumber(c);
       const key = gameKey(name);
       if (name && id && c.url && key) {
-        const role = roleOf(name);
+        const role = saleRole(name);
         const label = role === 'direct' ? 'نشحنها لك' : role === 'codes' ? 'أكواد' : role === 'installment' ? 'تقسيط' : name;
         const entries = byGame.get(key) ?? [];
         // The same section listed twice (top level and under a parent): keep the first.

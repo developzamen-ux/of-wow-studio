@@ -2558,18 +2558,10 @@
                     "item_label": "شريحة",
                     "value": [
                         {
-                            "slides.image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
-                            "slides.title": "شحن شدات ببجي والبطاقات الرقمية بالتقسيط",
-                            "slides.description": "بأسعار تنافسية وتجربة شراء سهلة وسريعة.",
+                            "slides.title": "اشحن ألعابك وبطاقاتك في ثوانٍ",
+                            "slides.description": "أسعار منافسة، تسليم فوري، وتقدر تقسّطها.",
                             "slides.button_text": "تصفّح الأقسام",
-                            "slides.url": "/تقسيط-شدات-ببجي/c485612031"
-                        },
-                        {
-                            "slides.image": "https://cdn.salla.sa/eEmzO/CPN7NkBM94R6htWTsc5k6ofk4Uc04gLuM1ixSrs8.png",
-                            "slides.title": "قسّطها على راحتك",
-                            "slides.description": "اشحن الحين وادفع على دفعات مع تابي وتمارا ومدفوع.",
-                            "slides.button_text": "أقسام التقسيط",
-                            "slides.url": "/قسطها-مع-أوف-واو/c1034572671"
+                            "slides.image": ""
                         }
                     ],
                     "fields": [
@@ -2738,15 +2730,15 @@
                     "id": "crop_art",
                     "label": "عرض رسمة الصورة فقط (قص الإطار الرمادي واسم القسم المطبوع)",
                     "format": "switch",
-                    "value": true,
-                    "selected": true,
+                    "value": false,
+                    "selected": false,
                     "required": false
                 },
                 {
                     "id": "games-note",
                     "type": "static",
                     "format": "description",
-                    "value": "أزرار التصفية تُبنى من حقل «المجموعة» لكل عنصر بنفس الترتيب، مثل: ألعاب، بطاقات، اتصالات، تقسيط."
+                    "value": "اتركها فاضية وتتعبى تلقائيًا من أقسام متجرك: كل قسم فرعي مربع، واسم القسم الرئيسي زر تصفية. أو أضف عناصرك بنفسك؛ أزرار التصفية تُبنى من حقل «المجموعة»."
                 },
                 {
                     "id": "items",
@@ -2757,141 +2749,7 @@
                     "maxLength": 60,
                     "label": "العناصر",
                     "item_label": "عنصر",
-                    "value": [
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
-                            "items.name": "ببجي",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/شدات-ببجي-نشحنها-لك/c1125432062"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/9CiKfhrFYATr06xat5OMdicf07uTMj6zKfM1CFzD.png",
-                            "items.name": "يلا لودو",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/نشحنها-لك-يلا-لودو/c951781369"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/CPN7NkBM94R6htWTsc5k6ofk4Uc04gLuM1ixSrs8.png",
-                            "items.name": "آيتونز",
-                            "items.group": "بطاقات",
-                            "items.badge": "",
-                            "items.url": "/بطاقات-ايتونز/c1576903366"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/P5cJwIRjcJt82z4KtWSHzPLayPTqOWl64a37IzlP.png",
-                            "items.name": "بلايستيشن",
-                            "items.group": "بطاقات",
-                            "items.badge": "",
-                            "items.url": "/ستور-بلايستيشن/c2041045184"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/Y9pcRA6Ad1MKb95kTgtlP128pAFkl40yxXQV4Ish.png",
-                            "items.name": "قوقل بلاي",
-                            "items.group": "بطاقات",
-                            "items.badge": "",
-                            "items.url": "/قوقل-بلاي-سعودي/c802865607"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/077acf96-27ad-4301-8d14-039d47a98973-1000x948-ch4KZEYJrInQojcgTkVPpubNkZtPT1GdUxLntDSS.png",
-                            "items.name": "بطاقات نون",
-                            "items.group": "تسوق",
-                            "items.badge": "",
-                            "items.url": "/بطاقات-نون-السعودية/c627650242"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/GcpGEi4wdUCX3t0UK3BBqIywxtipxvrMNk4sDdkQ.png",
-                            "items.name": "روبلوكس",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/روبلوكس/c1901042685"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/3b423347-ccbf-4d50-af87-c91bc9275862-1000x948-OwIhDpR66lChiyuLMnSgSV92vTtXxh1qPKAWtgIU.png",
-                            "items.name": "أمازون",
-                            "items.group": "تسوق",
-                            "items.badge": "",
-                            "items.url": "/امازون/c2000047555"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/8mGUK380SJOffeuNxlNBQpECGHBVxf1KhPA4oJHl.png",
-                            "items.name": "أكواد ببجي",
-                            "items.group": "بطاقات",
-                            "items.badge": "أكواد",
-                            "items.url": "/بطاقات-ببجي/c809743094"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/UBtF9XqS5z8qvAVVcsLvfDSQGOVf57LWJyW83WnC.png",
-                            "items.name": "شعبية ببجي",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/شعبية-ببجي/c984831467"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/dCognos6DfO47ybo7rqF3kQIhbtSe9sTq3oUJ5jx.png",
-                            "items.name": "ريزر قولد",
-                            "items.group": "بطاقات",
-                            "items.badge": "",
-                            "items.url": "/ريزر-قولد/c1082309"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/603610c7-2c37-4cf5-9cf5-7b7503460908-1000x948-Rm2hd3CCyhFbTTMw6luePiSDk6Qs33aZ0lJfYqNv.png",
-                            "items.name": "نداء الحرب 3",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/نداء-الحرب-3/c1684882939"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/a3d122f7-7676-4cb2-8e13-7e924f8532cf-1000x948-ycc9dvFYUeHbpsoPVTcZ7enzTfR5tJuTBYldChY8.png",
-                            "items.name": "يلا لودو ذهب",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/يلا-لودو-ذهب/c1091792076"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/a7b6c2f5-816f-4256-9b0f-dce56395805a-1000x948-PjIfK4WnJL2jNzw9Vowyky1c8d9tl0fz5JbXdOeR.png",
-                            "items.name": "شدات اشحنها بنفسك",
-                            "items.group": "بطاقات",
-                            "items.badge": "أكواد",
-                            "items.url": "/شدات-اشحنها-بنفسك/c318344141"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/KUovXn9cRMcZM5jKJhlJQtVaiuODhbJk9AFg8mxh.png",
-                            "items.name": "براين روت",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/براين-روت/c1609953520"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/u7DE8c1XqMD0wCS0DJJkVb4V7B9k5so33S01jS4R.png",
-                            "items.name": "سيارات ببجي",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/سيارات-ببجي/c701636593"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/5ut3ANZYZozQ8J8c6IwHpr7RXwRoXqIp6ubYB6Rz.png",
-                            "items.name": "بدلات ببجي",
-                            "items.group": "ألعاب",
-                            "items.badge": "",
-                            "items.url": "/بدلات-ببجي/c660700412"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
-                            "items.name": "تقسيط ببجي",
-                            "items.group": "تقسيط",
-                            "items.badge": "تقسيط",
-                            "items.url": "/تقسيط-شدات-ببجي/c485612031"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/9CiKfhrFYATr06xat5OMdicf07uTMj6zKfM1CFzD.png",
-                            "items.name": "تقسيط يلا لودو",
-                            "items.group": "تقسيط",
-                            "items.badge": "تقسيط",
-                            "items.url": "/تقسيط-يلا-لودو/c1860106488"
-                        }
-                    ],
+                    "value": [],
                     "fields": [
                         {
                             "type": "string",
@@ -3077,18 +2935,7 @@
                     "maxLength": 8,
                     "label": "البطاقات",
                     "item_label": "بطاقة",
-                    "value": [
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/80f6eba2-b003-4c07-956e-6ed671ceacad-1000x948-9Jxqn0oQFGtC85WlgY6tB47ELAIDPtdpnJBqBopB.png",
-                            "items.title": "تقسيط ببجي",
-                            "items.url": "/تقسيط-شدات-ببجي/c485612031"
-                        },
-                        {
-                            "items.image": "https://cdn.salla.sa/eEmzO/jC5Feqlo6krOWq7s11T8z4HqFo2sH3FdBmjb2Ldn.png",
-                            "items.title": "تقسيط يلا لودو",
-                            "items.url": "/تقسيط-يلا-لودو/c1860106488"
-                        }
-                    ],
+                    "value": [],
                     "fields": [
                         {
                             "type": "string",

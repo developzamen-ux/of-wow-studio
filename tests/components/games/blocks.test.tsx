@@ -21,6 +21,26 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   ),
 }));
 
+// The store's categories, read once by the blocks that fill themselves.
+let storeCategories: unknown[] = [];
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: (opts: { enabled?: boolean }) => ({ data: opts.enabled === false ? undefined : storeCategories }),
+}));
+vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
+  category: { queries: { list: () => ({ queryKey: ['categories'] }) } },
+}));
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({ store: { url: 'https://store.test' } }),
+}));
+
+const cat = (id: number, name: string, extra: Record<string, unknown> = {}) => ({
+  id_: id,
+  name,
+  url: `https://store.test/s/c${id}`,
+  image: `${id}.png`,
+  ...extra,
+});
+
 const tiles = [
   { image: 'a.png', name: 'ببجي', group: 'ألعاب', url: '/pubg/c1' },
   { image: 'b.png', name: 'آيتونز', group: 'بطاقات', badge: 'أكواد', url: '/itunes/c2' },
@@ -54,8 +74,26 @@ describe('GamesGrid', () => {
     expect(screen.getByText('لودو').closest('a')).toBeNull();
   });
 
-  it('renders nothing without items', () => {
+  it('renders nothing without items or categories', () => {
+    storeCategories = [];
     expect(renderToString(<GamesGrid data={{ items: [] }} />)).toBe('');
+  });
+
+  it("fills itself from the store's categories when no tiles are set up", () => {
+    storeCategories = [
+      cat(1, 'بطاقات الألعاب', {
+        sub_categories: [cat(10, 'أكواد ببجي'), cat(11, 'روبلوكس', { image: null }), cat(12, 'فارغ', { products_count: 0 })],
+      }),
+      cat(2, 'قسطها معنا', { sub_categories: [cat(20, 'تقسيط شدات ببجي')] }),
+      cat(3, 'ستيم'),
+    ];
+    render(<GamesGrid data={{ items: [] }} />);
+    expect(screen.getByText('أكواد ببجي').closest('a')?.getAttribute('href')).toBe('/s/c10');
+    expect(screen.getByText('روبلوكس').closest('li')?.textContent).toContain('ر');
+    expect(screen.queryByText('فارغ')).toBeNull();
+    expect(screen.getByText('تقسيط')).toBeTruthy();
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['الكل', 'بطاقات الألعاب', 'قسطها معنا']);
+    storeCategories = [];
   });
 });
 
@@ -94,6 +132,16 @@ describe('InstallmentRail', () => {
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toContain('تابي');
     expect(screen.getByText('تمارا')).toBeTruthy();
     expect(screen.getByText('مدفوع')).toBeTruthy();
+  });
+});
+
+describe('InstallmentRail with no cards set up', () => {
+  it("shows the store's installment sections", () => {
+    storeCategories = [cat(2, 'قسطها معنا', { sub_categories: [cat(20, 'تقسيط شدات ببجي'), cat(21, 'أكواد ببجي')] })];
+    render(<InstallmentRail data={{ title: 'قسم التقسيط', items: [] }} />);
+    expect(screen.getByText('تقسيط شدات ببجي').closest('a')?.getAttribute('href')).toBe('/s/c20');
+    expect(screen.queryByText('أكواد ببجي')).toBeNull();
+    storeCategories = [];
   });
 });
 
