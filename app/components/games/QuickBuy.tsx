@@ -7,12 +7,12 @@ import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { buildQuickBuyGroups, buyWayFor, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { useStorePath } from '../../hooks/useStorePath';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
-import { productProfile, type ProductProfile } from '../../lib/productProfile';
+import { fulfilmentOf, productProfile, type Fulfilment, type ProductProfile } from '../../lib/productProfile';
 
 /** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
 const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
@@ -96,18 +96,31 @@ export function shortNames(names: string[]): string[] {
 
 type Translate = (key: string, fallback: string) => string;
 
-/** What the buy step promises, from what Salla says the pack is. */
-function deliveryText(profile: ProductProfile, t: Translate): string {
-  if (profile.mode === 'topup') {
-    if (profile.inputVia === 'form') return t('games.qb_topup_form', 'تكتب بياناتك بعد الإضافة للسلة، ونشحنها لك.');
-    return profile.inputLabel
-      ? `${t('games.qb_topup_to', 'نشحنها على')} «${profile.inputLabel}».`
-      : t('games.qb_topup_options', 'نشحنها على البيانات اللي تكتبها تحت.');
-  }
-  if (profile.mode === 'code') return t('games.qb_code', 'الكود يوصلك فورًا بعد الدفع.');
-  if (profile.mode === 'wallet') return t('games.qb_wallet', 'يضاف الرصيد لمحفظتك.');
-  if (profile.mode === 'digital') return t('games.qb_digital', 'تحمّله فورًا بعد الدفع.');
-  return t('games.qb_instant', 'يوصلك فورًا بعد الدفع.');
+/**
+ * What the buy step says happens after paying: how it is fulfilled, from Salla's data
+ * or the merchant's choice, never a time the store did not promise. The merchant's own
+ * promise (`buy_ways` note) is added as written.
+ */
+function deliveryText(
+  profile: ProductProfile,
+  fulfilment: Fulfilment | undefined,
+  note: string | undefined,
+  t: Translate
+): string {
+  const field = profile.fields.find((f) => f.required) ?? profile.fields[0];
+  const how =
+    fulfilment === 'direct'
+      ? field?.label
+        ? `${t('games.qb_topup_to', 'نشحنها على')} «${field.label}».`
+        : t('games.qb_topup_direct', 'نشحنها على حسابك في اللعبة.')
+      : fulfilment === 'code'
+        ? t('games.qb_code_after', 'تستلم الكود بعد إتمام الدفع.')
+        : profile.mode === 'wallet'
+          ? t('games.qb_wallet', 'يضاف الرصيد لمحفظتك.')
+          : profile.mode === 'digital'
+            ? t('games.qb_digital_after', 'تحمّله بعد إتمام الدفع.')
+            : '';
+  return [how, note].filter(Boolean).join(' ');
 }
 
 /** A grid of named packs shows this many before "show all". */
@@ -246,6 +259,12 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
     /\/c(\d+)\/?(?:[?#]|$)/.exec(String(category?.url ?? ''))?.[1] ??
     '';
   const group = quickBuyGroup(groups, currentId);
+  const way = buyWayFor(
+    categories.data ?? [],
+    (theme?.settings as { buy_ways?: unknown } | undefined)?.buy_ways,
+    [currentId, category?.id != null ? String(category.id) : undefined],
+    locale
+  );
   const idHelp = idHelpFor(theme?.settings, [currentId, category?.id != null ? String(category.id) : undefined], locale);
   const onInstallment = !!group?.installment && group.installment.id === currentId;
   const cashTab = group?.tabs[0];
@@ -259,7 +278,14 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   // What the chosen pack is (top-up by ID, code, wallet...), from Salla's data first:
   // its details once loaded (custom form, options), the list entry until then.
   const buy = productProfile(details.data ?? selected);
-  const asksForId = buy.mode === 'topup';
+  const fulfilment = fulfilmentOf(buy, way.fulfilment);
+  const heroLine = allSoldOut
+    ? t('games.qb_all_out_soon', 'نفذت الكمية حاليًا، ترجع قريب.')
+    : group?.installment
+      ? t('games.qb_cash_or_installments', 'ادفع كاش أو قسّطها على دفعات.')
+      : way.note;
+  // The ID tip belongs to a pack the shopper must type an ID for, nothing else.
+  const asksForId = fulfilment === 'direct' && buy.fields.length > 0;
   const what = short[items.indexOf(selected)] ?? selected.name;
 
   const choose = (id: string) => {
@@ -311,12 +337,8 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           <p className="owq-hero__desc">
             {blurb || (
               <>
-                {t('games.qb_from', 'من')} <bdi>{format(from)}</bdi>،{' '}
-                {allSoldOut
-                  ? t('games.qb_all_out_soon', 'نفذت الكمية حاليًا، ترجع قريب.')
-                  : group?.installment
-                    ? t('games.qb_cash_or_installments', 'ادفع كاش أو قسّطها على دفعات.')
-                    : t('games.qb_instant', 'يوصلك فورًا بعد الدفع.')}
+                {t('games.qb_from', 'من')} <bdi>{format(from)}</bdi>
+                {heroLine && <>، {heroLine}</>}
               </>
             )}
           </p>
@@ -468,7 +490,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             <i className="owq-step__n" aria-hidden="true">
               {group?.installment && cashTab ? 3 : 2}
             </i>
-            {t('games.qb_checkout', 'أكمل الشراء')} <span>{t('games.qb_ready', 'جاهز للشحن الفوري')}</span>
+            {t('games.qb_checkout', 'أكمل الشراء')}
           </h2>
           <div className="owq-summary">
             {!isPlaceholder(selected.image?.url) && (
@@ -494,7 +516,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                   {t('games.qb_total', 'المجموع')} <strong><bdi>{format(priceOf(selected))}</bdi></strong>
                 </span>
                 <span className="owq-confirm__line">
-                  {deliveryText(buy, t)}
+                  {deliveryText(buy, fulfilment, way.note, t)}
                 </span>
               </>
             )}

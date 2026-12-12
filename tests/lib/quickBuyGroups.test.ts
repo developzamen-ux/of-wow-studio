@@ -1,58 +1,92 @@
 import { describe, expect, it } from 'vitest';
-import { buildQuickBuyGroups, gameKey, quickBuyGroup } from '../../app/lib/quickBuyGroups';
+import {
+  buildQuickBuyGroups,
+  buyWayFor,
+  pickedCategoryIds,
+  quickBuyGroup,
+  searchKey,
+} from '../../app/lib/quickBuyGroups';
 
-const cat = (id: number, name: string, subs: ReturnType<typeof cat>[] = []) => ({
-  id_: id,
-  name,
-  url: `https://store.test/x/c${id}`,
-  sub_categories: subs,
-});
-
-// A store's tree as Salla sends it: sections at the top level and under parents.
+// The store's real tree is flat by game: the same game sold three ways.
 const tree = [
-  cat(1, 'بطاقات الألعاب', [
-    cat(10, 'شدات ببجي نشحنها لك'),
-    cat(11, 'أكواد ببجي'),
-    cat(12, 'سيارات ببجي'),
-    cat(13, 'يلا لودو ذهب'),
-  ]),
-  cat(2, 'قسطها معنا', [cat(20, 'تقسيط شدات ببجي'), cat(21, 'تقسيط سيارات ببجي'), cat(22, 'تقسيط يلا لودو ذهب')]),
-  cat(3, 'خدمات ببجي'),
-  cat(4, 'بطاقات ايتونز'),
+  { id: 'h1', id_: 1381114388, name: 'شدات ببجي نشحنها لك', url: 'https://s.test/x/c1381114388' },
+  { id: 'h2', id_: 1044187667, name: 'أكواد ببجي', url: 'https://s.test/x/c1044187667' },
+  { id: 'h3', id_: 1573714062, name: 'تقسيط شدات ببجي', url: 'https://s.test/x/c1573714062' },
+  {
+    id: 'h4',
+    id_: 1758869226,
+    name: 'بطاقات الألعاب',
+    url: 'https://s.test/x/c1758869226',
+    sub_categories: [{ id: 'h5', id_: 951781369, name: 'نشحنها لك يلا لودو', url: 'https://s.test/x/c951781369' }],
+  },
+];
+const path = (u: string) => new URL(u).pathname;
+
+const ways = [
+  { group: 'ببجي', category: [{ value: 1381114388 }], label: { ar: 'نشحنها لك', en: 'We top up' }, fulfilment: 'direct' },
+  { group: 'ببجي', category: '1044187667', label: 'أكواد', fulfilment: [{ value: 'code' }], note: 'يوصلك خلال دقائق' },
+  { group: 'ببجي', category: { id_: 1573714062 }, installment: true },
+  { group: 'لودو', category: 951781369 },
 ];
 
-describe('gameKey', () => {
-  it('keeps the game and drops how it is sold', () => {
-    expect(gameKey('شدات ببجي نشحنها لك')).toBe('ببجي');
-    expect(gameKey('أكواد ببجي')).toBe('ببجي');
-    expect(gameKey('تقسيط شدات ببجي')).toBe('ببجي');
-    expect(gameKey('سيارات ببجي')).toBe('سيارات ببجي');
+describe('buildQuickBuyGroups', () => {
+  it("builds the merchant's groups in their order, with their labels", () => {
+    const [pubg] = buildQuickBuyGroups(tree, ways, path, 'ar');
+    expect(pubg.tabs).toEqual([
+      { id: '1381114388', label: 'نشحنها لك', url: '/x/c1381114388' },
+      { id: '1044187667', label: 'أكواد', url: '/x/c1044187667' },
+    ]);
+    expect(pubg.installment).toEqual({ id: '1573714062', label: 'تقسيط شدات ببجي', url: '/x/c1573714062' });
+    expect(buildQuickBuyGroups(tree, ways, path, 'en')[0].tabs[0].label).toBe('We top up');
+  });
+
+  it('shows no tabs for a lone category, and none at all without settings', () => {
+    expect(buildQuickBuyGroups(tree, ways, path)).toHaveLength(1);
+    expect(buildQuickBuyGroups(tree, undefined, path)).toEqual([]);
+    expect(buildQuickBuyGroups(tree, [], path)).toEqual([]);
+  });
+
+  it('skips rows whose category is gone from the store', () => {
+    const gone = [{ group: 'x', category: '1' }, { group: 'x', category: '2' }];
+    expect(buildQuickBuyGroups(tree, gone, path)).toEqual([]);
+  });
+
+  it('reads rows saved with their collection prefix', () => {
+    const prefixed = ways.slice(0, 2).map((w) =>
+      Object.fromEntries(Object.entries(w).map(([k, v]) => [`buy_ways.${k}`, v]))
+    );
+    expect(buildQuickBuyGroups(tree, prefixed, path)[0].tabs).toHaveLength(2);
   });
 });
 
-describe('buildQuickBuyGroups', () => {
-  const groups = buildQuickBuyGroups(tree, (u) => new URL(u).pathname);
+describe('quickBuyGroup', () => {
+  it('finds the group of a tab or of its installment page', () => {
+    const groups = buildQuickBuyGroups(tree, ways, path);
+    expect(quickBuyGroup(groups, '1044187667')).toBe(groups[0]);
+    expect(quickBuyGroup(groups, '1573714062')).toBe(groups[0]);
+    expect(quickBuyGroup(groups, '951781369')).toBeUndefined();
+  });
+});
 
-  it('puts the ways to buy one game in one group, cash tabs first', () => {
-    const pubg = quickBuyGroup(groups, '10');
-    expect(pubg?.tabs.map((t) => t.label)).toEqual(['نشحنها لك', 'أكواد']);
-    expect(pubg?.installment).toMatchObject({ id: '20', label: 'تقسيط', url: '/x/c20' });
-    expect(quickBuyGroup(groups, '11')).toBe(pubg);
-    expect(quickBuyGroup(groups, '20')).toBe(pubg);
+describe('buyWayFor', () => {
+  it("gives the merchant's fulfilment and promise for a category, and nothing it did not set", () => {
+    expect(buyWayFor(tree, ways, ['1044187667'])).toEqual({ fulfilment: 'code', note: 'يوصلك خلال دقائق' });
+    expect(buyWayFor(tree, ways, [undefined, 'h1'])).toEqual({ fulfilment: 'direct', note: undefined });
+    expect(buyWayFor(tree, ways, ['951781369'])).toEqual({ fulfilment: undefined, note: undefined });
+    expect(buyWayFor(tree, ways, ['42'])).toEqual({});
+  });
+});
+
+describe('pickedCategoryIds and searchKey', () => {
+  it('reads every shape a category picker saves', () => {
+    expect(pickedCategoryIds(5)).toEqual(['5']);
+    expect(pickedCategoryIds([{ value: 5 }, '6'])).toEqual(['5', '6']);
+    expect(pickedCategoryIds({ url: 'https://s.test/a/c77' })).toEqual(['77']);
+    expect(pickedCategoryIds(null)).toEqual([]);
   });
 
-  it('pairs a section with its installment page under its own name', () => {
-    const cars = quickBuyGroup(groups, '12');
-    expect(cars?.tabs).toEqual([{ id: '12', label: 'سيارات ببجي', url: '/x/c12' }]);
-    expect(cars?.installment?.id).toBe('21');
-    expect(quickBuyGroup(groups, '22')?.tabs[0]?.id).toBe('13');
-  });
-
-  it('leaves a section with nothing to pair alone', () => {
-    expect(quickBuyGroup(groups, '3')).toBeUndefined();
-    expect(quickBuyGroup(groups, '4')).toBeUndefined();
-    expect(quickBuyGroup(groups, '999')).toBeUndefined();
-    expect(quickBuyGroup(groups, '')).toBeUndefined();
-    expect(quickBuyGroup(groups, undefined)).toBeUndefined();
+  it('folds the spellings shoppers mix up, without dropping any word', () => {
+    expect(searchKey('أكواد ببجي')).toBe(searchKey('اكواد ببجي'));
+    expect(searchKey('شدات ببجي نشحنها لك')).toBe('شدات ببجي نشحنها لك');
   });
 });

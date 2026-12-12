@@ -121,7 +121,6 @@
   "games.qb_from": "من",
   "games.qb_all_out_soon": "نفذت الكمية حاليًا، ترجع قريب.",
   "games.qb_cash_or_installments": "ادفع كاش أو قسّطها على دفعات.",
-  "games.qb_instant": "يوصلك فورًا بعد الدفع.",
   "games.sections": "الأقسام",
   "games.qb_ways": "طريقة الشحن",
   "games.qb_pick": "اختر الفئة",
@@ -137,7 +136,6 @@
   "games.qb_installment": "تقسيط",
   "games.qb_installment_desc": "قسّطها على دفعات",
   "games.qb_checkout": "أكمل الشراء",
-  "games.qb_ready": "جاهز للشحن الفوري",
   "games.qb_all_packs_out": "كل الفئات نافدة حاليًا، ترجع قريب.",
   "games.qb_pack_out": "هذي الفئة نافدة حاليًا، اختر فئة ثانية.",
   "games.qb_total": "المجموع",
@@ -151,10 +149,9 @@
   "games.whatsapp": "تواصل معنا على واتساب",
   "games.loading": "جاري التحميل",
   "games.id_help": "افتح اللعبة واضغط على صورتك، تلقى رقم الآيدي تحت اسمك. انسخه والصقه هنا.",
-  "games.qb_topup_form": "تكتب بياناتك بعد الإضافة للسلة، ونشحنها لك.",
   "games.qb_topup_to": "نشحنها على",
-  "games.qb_topup_options": "نشحنها على البيانات اللي تكتبها تحت.",
-  "games.qb_code": "الكود يوصلك فورًا بعد الدفع.",
   "games.qb_wallet": "يضاف الرصيد لمحفظتك.",
-  "games.qb_digital": "تحمّله فورًا بعد الدفع."
+  "games.qb_topup_direct": "نشحنها على حسابك في اللعبة.",
+  "games.qb_code_after": "تستلم الكود بعد إتمام الدفع.",
+  "games.qb_digital_after": "تحمّله بعد إتمام الدفع."
 }

@@ -708,7 +708,7 @@
             "type": "collection",
             "format": "collection",
             "label": "طرق الشراء (تبويبات الشراء السريع)",
-            "description": "اجمع أقسام اللعبة الواحدة تحت نفس اسم المجموعة، فتظهر تبويبات بينها في صفحة الشراء السريع (مثل: نشحنها لك / أكواد)، وزر كاش أو تقسيط لو حددت قسم التقسيط.",
+            "description": "لكل قسم من أقسام البطاقات والشحن: اجمع أقسام اللعبة الواحدة تحت نفس اسم المجموعة لتظهر تبويبات بينها (مثل: نشحنها لك / أكواد)، وحدد قسم التقسيط، وطريقة التنفيذ، ووعد التسليم إن وُجد. الأسعار والمخزون وحقل الآيدي تُقرأ من سلة.",
             "icon": "sicon-layout-grid-rearrange",
             "item_label": "طريقة شراء",
             "required": false,
@@ -758,6 +758,48 @@
                     "required": false,
                     "value": null,
                     "icon": "sicon-format-text-alt"
+                },
+                {
+                    "id": "buy_ways.fulfilment",
+                    "type": "items",
+                    "format": "dropdown-list",
+                    "label": "طريقة التنفيذ",
+                    "description": "تلقائي: كود إذا كان نوع المنتج «أكواد» في سلة، وشحن مباشر إذا فيه حقل يكتبه العميل (مثل آيدي اللاعب).",
+                    "icon": "sicon-flash",
+                    "required": false,
+                    "multichoice": false,
+                    "selected": [
+                        {
+                            "label": "تلقائي من بيانات المنتج",
+                            "value": "auto"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "label": "تلقائي من بيانات المنتج",
+                            "value": "auto"
+                        },
+                        {
+                            "label": "كود يشحنه العميل بنفسه",
+                            "value": "code"
+                        },
+                        {
+                            "label": "شحن مباشر على حساب اللاعب",
+                            "value": "direct"
+                        }
+                    ]
+                },
+                {
+                    "id": "buy_ways.note",
+                    "type": "string",
+                    "format": "text",
+                    "label": "وعد التسليم (اختياري)",
+                    "placeholder": "يوصلك خلال دقائق",
+                    "description": "يظهر للعميل كما تكتبه. اتركه فاضي إذا ما تبي تعد بوقت.",
+                    "multilanguage": true,
+                    "required": false,
+                    "value": null,
+                    "icon": "sicon-time"
                 },
                 {
                     "id": "buy_ways.installment",

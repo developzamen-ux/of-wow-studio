@@ -14,6 +14,14 @@ export interface QuickBuyTab {
   url: string;
 }
 
+/** What the merchant says about one category of `buy_ways`, beyond its tab. */
+export interface BuyWay {
+  /** "code" or "direct"; "auto" or unset leaves it to Salla's data. */
+  fulfilment?: 'code' | 'direct';
+  /** The merchant's own delivery promise, in the shopper's language. Never made up. */
+  note?: string;
+}
+
 export interface QuickBuyGroup {
   /** Ways to buy, shown as tabs, in the merchant's order. One tab or none: no tab bar. */
   tabs: QuickBuyTab[];
@@ -84,6 +92,40 @@ export function categoryIndex(categories: GroupableCategory[] | null | undefined
 
 /** A collection row's field, saved as `group` or with its collection prefix (`buy_ways.group`). */
 const field = (row: Record<string, unknown>, name: string) => row[name] ?? row[`buy_ways.${name}`];
+
+const fulfilmentValue = (raw: unknown): BuyWay['fulfilment'] => {
+  const v = Array.isArray(raw) ? raw[0] : raw;
+  const value = typeof v === 'string' ? v : (v as { value?: unknown } | null)?.value;
+  return value === 'code' || value === 'direct' ? value : undefined;
+};
+
+/**
+ * The merchant's settings for one category (its first `buy_ways` row), whether or not
+ * the row is part of a group with tabs.
+ */
+export function buyWayFor(
+  categories: GroupableCategory[],
+  ways: unknown,
+  categoryIds: (string | undefined)[],
+  locale?: string
+): BuyWay {
+  if (!Array.isArray(ways)) return {};
+  const index = categoryIndex(categories);
+  const mine = new Set(categoryIds.filter((id): id is string => !!id));
+  for (const row of ways) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Record<string, unknown>;
+    const picked = pickedCategoryIds(field(r, 'category'));
+    const category = picked.map((id) => index.get(id)).find(Boolean);
+    const ids = [...picked, ...(category ? [categoryNumber(category), String(category.id ?? '')] : [])];
+    if (!ids.some((id) => mine.has(id))) continue;
+    return {
+      fulfilment: fulfilmentValue(field(r, 'fulfilment')),
+      note: localText(field(r, 'note'), locale) || undefined,
+    };
+  }
+  return {};
+}
 
 /** The groups the merchant set in `buy_ways`, resolved against the store's categories. */
 export function buildQuickBuyGroups(
