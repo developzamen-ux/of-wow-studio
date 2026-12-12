@@ -34,7 +34,7 @@ describe('GamesGrid', () => {
     expect(html).toContain('ببجي');
     expect(html).toContain('لودو');
     expect(html).not.toContain('no image');
-    const chips = html.match(/<button[^>]*>([^<]+)<\/button>/g)?.map((b) => b.replace(/<[^>]+>/g, ''));
+    const chips = html.match(/<button[^>]*>.*?<\/button>/g)?.map((b) => b.replace(/<[^>]+>/g, ''));
     expect(chips).toEqual(['الكل', 'ألعاب', 'بطاقات']);
   });
 

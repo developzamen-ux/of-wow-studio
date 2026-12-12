@@ -2706,6 +2706,16 @@
                     "required": false
                 },
                 {
+                    "type": "boolean",
+                    "icon": "sicon-toggle-off",
+                    "id": "crop_art",
+                    "label": "عرض رسمة الصورة فقط (قص الإطار الرمادي واسم القسم المطبوع)",
+                    "format": "switch",
+                    "value": true,
+                    "selected": true,
+                    "required": false
+                },
+                {
                     "id": "games-note",
                     "type": "static",
                     "format": "description",

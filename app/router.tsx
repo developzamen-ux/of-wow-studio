@@ -95,12 +95,17 @@ registerHomeComponents({
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
 // the literal `styleN` values; this covers the semantic `view_style`s too.
 // `custom-testimonials` gets `s-block--full-bg` so the gray band runs edge-to-edge.
+function ofwowBlock(className: string, height: string) {
+  return { className, height, renderOnMount: true, placeholder: null };
+}
+
 registerHomeComponentConfig({
-  // Reserved heights for lazy placements (blocks 4+), so scrolling in does not shift the page.
-  'ofwow-hero': { className: 's-block s-block--ofwow-hero', height: 'clamp(220px, 28vw, 330px)' },
-  'ofwow-games': { className: 's-block s-block--ofwow-games', height: '560px' },
-  'ofwow-installment': { className: 's-block s-block--ofwow-installment', height: '340px' },
-  'ofwow-trust': { className: 's-block s-block--ofwow-trust', height: '170px' },
+  // OF WOW blocks hold only the merchant's own settings (no API call), so they are in the
+  // server HTML wherever they sit: no loading skeleton, no empty gap while scrolling.
+  'ofwow-hero': ofwowBlock('s-block s-block--ofwow-hero', 'clamp(220px, 28vw, 330px)'),
+  'ofwow-games': ofwowBlock('s-block s-block--ofwow-games', '560px'),
+  'ofwow-installment': ofwowBlock('s-block s-block--ofwow-installment', '340px'),
+  'ofwow-trust': ofwowBlock('s-block s-block--ofwow-trust', '170px'),
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,

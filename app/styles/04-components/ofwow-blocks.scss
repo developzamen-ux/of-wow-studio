@@ -196,47 +196,128 @@
 }
 
 .owg__chips {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 18px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(52px, 1fr);
+  gap: 4px;
+  margin: 4px 0 14px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-block: 2px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   button {
-    flex: none;
-    min-block-size: 44px;
-    padding: 8px 20px;
-    border: 1px solid var(--ow-line);
-    border-radius: 999px;
-    background: var(--ow-wash);
-    color: var(--ow-ink);
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    min-block-size: 66px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ow-muted);
+    font-size: 12px;
     font-weight: 700;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-    &:hover {
-      border-color: #d4c4ec;
+  i {
+    display: grid;
+    place-items: center;
+    inline-size: 42px;
+    block-size: 42px;
+    border-radius: 14px;
+    background: var(--ow-wash);
+    color: var(--ow-violet);
+    transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+
+  svg {
+    inline-size: 21px;
+    block-size: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  button[aria-pressed='true'] {
+    color: var(--ow-ink);
+    font-weight: 800;
+
+    i {
+      background: #ffe681;
+      color: var(--ow-ink);
+      box-shadow: inset 0 0 0 1px #c9a000, 0 6px 14px -6px rgb(201 160 0 / 0.6);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:not([aria-pressed='true']):hover i {
+      background: #e8ddf6;
+    }
+  }
+
+  button:active i {
+    transform: scale(0.94);
+  }
+
+  @media (min-width: 768px) {
+    grid-auto-columns: minmax(96px, 1fr);
+    gap: 12px;
+    margin-block: 8px 24px;
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-block-size: 58px;
+      border-radius: 16px;
+      background: var(--ow-wash);
+      font-size: 14px;
     }
 
-    &[aria-pressed='true'] {
-      border-color: #e3ad1f;
-      background: linear-gradient(180deg, var(--ow-gold-2), var(--ow-gold));
-      box-shadow: 0 4px 14px rgb(246 197 68 / 0.35);
+    i {
+      inline-size: 36px;
+      block-size: 36px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    button[aria-pressed='true'] {
+      background: #ffe681;
+      box-shadow: inset 0 0 0 1px #c9a000;
+
+      i {
+        background: #fffaf0;
+        box-shadow: none;
+      }
     }
   }
 }
 
 .owg__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 22px 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-    gap: 28px 20px;
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 26px 18px;
   }
 
   li[hidden] {
@@ -248,62 +329,92 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--ow-ink);
   text-align: center;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
+/* App-icon tile, like Abady: the artwork fills a rounded square, soft shadow, no ring. */
 .owg__icon {
   position: relative;
   display: block;
   inline-size: min(100%, 124px);
   aspect-ratio: 1;
-  padding: 3px;
-  border-radius: 28%;
-  overflow: visible;
-  /* A hairline ring that turns gold on hover: the luxury cue, without extra markup. */
-  background: linear-gradient(150deg, #ffffff, #e9def8 55%, #d9c8f1);
-  box-shadow: 0 8px 22px rgb(36 19 63 / 0.12);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  overflow: hidden;
+  border-radius: 22%;
+  background: #efeaf7;
+  box-shadow: 0 6px 16px -8px rgb(32 23 71 / 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   img {
+    display: block;
     inline-size: 100%;
     block-size: 100%;
-    border-radius: 26%;
     object-fit: cover;
   }
 }
 
-.owg__tile:hover .owg__icon,
-.owg__tile:focus-visible .owg__icon {
-  transform: translateY(-4px);
-  background: linear-gradient(150deg, var(--ow-gold-2), var(--ow-gold) 50%, #c98f0c);
-  box-shadow: 0 14px 30px rgb(201 143 12 / 0.28);
+/* The store's category images are a 1000×1000 template: artwork from x 40–965 and
+   y 35–808, inside a grey frame with the name printed below. Show the artwork only. */
+.owg--crop .owg__icon img {
+  position: absolute;
+  inset-block-start: -4.8%;
+  left: -15.3%;
+  inline-size: 130%;
+  block-size: 130%;
+  max-inline-size: none;
+  object-fit: fill;
 }
 
-.owg__tile:hover .owg__name {
-  color: var(--ow-violet-2);
+@media (hover: hover) and (pointer: fine) {
+  .owg__tile:hover .owg__icon {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 22px -8px rgb(65 41 122 / 0.45);
+  }
+
+  .owg__tile:hover .owg__name {
+    color: var(--ow-violet-2);
+  }
+}
+
+.owg__tile:focus-visible {
+  outline: none;
+
+  .owg__icon {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ow-violet-2);
+  }
+}
+
+.owg__tile:active .owg__icon {
+  transform: scale(0.96);
 }
 
 .owg__badge {
   position: absolute;
-  inset-block-start: -7px;
-  inset-inline-end: -4px;
-  padding: 2px 9px;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+  z-index: 1;
+  padding: 1px 7px;
   border-radius: 999px;
-  background: var(--ow-gold);
+  background: #ffe681;
   color: #2a1848;
-  font-size: 12px;
+  font-size: 10px;
   font-style: normal;
   font-weight: 800;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15);
+  line-height: 1.6;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
 }
 
 .owg__name {
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.35;
+
+  @media (min-width: 768px) {
+    font-size: 14px;
+  }
 }
 
 /* Installment band -------------------------------------------------------- */

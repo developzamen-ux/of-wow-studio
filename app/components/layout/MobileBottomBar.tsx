@@ -3,11 +3,10 @@ import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { useNavigate } from '@salla.sa/twilight-theme-engine/providers';
 import { useBottomInset } from '@salla.sa/twilight-theme-engine/hooks/useBottomInset';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { useNavHasContent } from '../../hooks/useNavHasContent';
 import {
-  DashboardSquare01Icon,
   HomeIcon,
   SearchIcon,
   ShoppingBagIcon,
@@ -199,6 +198,15 @@ const useUserMenuOpen = (enabled: boolean) => useDomFlag(isMenuOpen, enabled);
  * `routeId`-based) because the twilight route id lags SPA navigation into engine
  * routes — the account pages would otherwise never light their tab.
  */
+/** Scrolls the home games grid (the `ofwow-games` block) into view; false when it is not on the page. */
+function scrollToBrowse(): boolean {
+  const grid = document.getElementById('ow-browse');
+  if (!grid) return false;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  grid.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  return true;
+}
+
 function normalizePath(pathname: string): string {
   const withoutLocale = pathname.replace(/^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/|$)/, '') || '/';
   return withoutLocale.length > 1 ? withoutLocale.replace(/\/$/, '') : withoutLocale;
@@ -320,7 +328,6 @@ function BarLink({
  */
 export function MobileBottomBar({
   navOpen,
-  onOpenNav,
   onCloseNav,
   accountOpen = false,
   onAccountOpenChange,
@@ -328,9 +335,9 @@ export function MobileBottomBar({
   onCloseSecondSheet,
 }: MobileBottomBarProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const cartCount = useCartCount();
   const isMobile = useMobileViewport();
-  const navHasContent = useNavHasContent();
   const searchOpen = useSearchOpen(isMobile);
   const headerMenuOpen = useUserMenuOpen(isMobile);
   // The second-level sheets live under the More tab too -- light it the same way.
@@ -343,9 +350,17 @@ export function MobileBottomBar({
 
   const openTab = (tab: Tab) =>
     closeOverlays(tab, onCloseNav, () => onAccountOpenChange?.(false), onCloseSecondSheet);
-  const handleCategories = () => {
-    openTab('categories');
-    onOpenNav();
+  // OF WOW: jump to the home games grid; from another page, go home first.
+  const handleQuick = () => {
+    openTab('home');
+    if (scrollToBrowse()) return;
+    navigate('/');
+    let tries = 0;
+    const wait = () => {
+      if (scrollToBrowse() || ++tries > 60) return;
+      requestAnimationFrame(wait);
+    };
+    requestAnimationFrame(wait);
   };
   const handleSearch = () => {
     openTab('search');
@@ -373,6 +388,7 @@ export function MobileBottomBar({
     cart: t('blocks.header.cart', 'Cart'),
     // The sheet opens with the customer's own links (orders, wishlist, …).
     account: t('common.titles.my_account', 'My Account'),
+    quick: t('ofwow.quick_browse', 'تصفّح سريع'),
   };
 
   return (
@@ -396,21 +412,6 @@ export function MobileBottomBar({
             onClick={() => openTab('home')}
           />
 
-          {navHasContent && (
-            <button
-              type="button"
-              className={`mobile-bottom-bar__item${active === 'categories' ? ' is-active' : ''}`}
-              aria-expanded={active === 'categories'}
-              data-testid="mobile-bottom-bar-categories"
-              onClick={handleCategories}
-            >
-              <span className="mobile-bottom-bar__icon">
-                <DashboardSquare01Icon aria-hidden="true" />
-              </span>
-              <span className="mobile-bottom-bar__label">{labels.categories}</span>
-            </button>
-          )}
-
           <button
             type="button"
             className={`mobile-bottom-bar__item${active === 'search' ? ' is-active' : ''}`}
@@ -422,6 +423,21 @@ export function MobileBottomBar({
               <SearchIcon aria-hidden="true" />
             </span>
             <span className="mobile-bottom-bar__label">{labels.search}</span>
+          </button>
+
+          {/* OF WOW: the raised gold centre button jumps to the home games grid (#ow-browse). */}
+          <button
+            type="button"
+            className="mobile-bottom-bar__item mobile-bottom-bar__item--quick"
+            data-testid="mobile-bottom-bar-quick"
+            onClick={handleQuick}
+          >
+            <span className="mobile-bottom-bar__icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m13 2-8 12h6l-1 8 9-12h-6z" />
+              </svg>
+            </span>
+            <span className="mobile-bottom-bar__label">{labels.quick}</span>
           </button>
 
           <Link

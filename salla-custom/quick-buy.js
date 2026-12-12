@@ -23,7 +23,8 @@
 .owq-card{background:#fff;border:1px solid #ecebf2;border-radius:22px;padding:14px}
 .owq-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
 .owq-tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;font-family:inherit;cursor:pointer;color:#1d1d1f;min-width:0}
-.owq-tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#f0edf7}
+.owq-frame{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:18px;background:#efeaf7;box-shadow:0 6px 16px -8px rgba(32,23,71,.35)}
+.owq-frame img{position:absolute;max-width:none;width:130%;height:130%;top:-4.8%;left:-15.3%;object-fit:fill}
 .owq-tile span{font-size:12px;font-weight:700;line-height:1.35;text-align:center}
 .owq-empty{font-size:13px;color:#6e6a85;text-align:center;padding:18px 6px}
 .owq-link{border:0;background:none;padding:0;color:#553386;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -31,7 +32,7 @@
 .owq-packs-names .owq-pack{height:auto;min-height:52px;padding:8px 6px;font-size:13px;line-height:1.35}
 .owq-packs-names .owq-pack bdi{white-space:normal;text-align:center}
 .owq-game{display:flex;align-items:center;gap:12px;background:#f3cb48;border-radius:22px 22px 0 0;padding:14px}
-.owq-game img{width:64px;height:64px;border-radius:16px;object-fit:cover;background:#fff}
+.owq-game .owq-frame{flex:0 0 64px;width:64px;border-radius:16px;box-shadow:none}
 .owq-game b{flex:1;font-size:19px;font-weight:800;color:#201747;line-height:1.3}
 .owq-change{height:40px;padding:0 16px;border-radius:20px;border:0;background:#201747;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
 .owq-packs-card{border-radius:0 0 22px 22px;border-top:0}
@@ -58,6 +59,8 @@
 .owq-msg.err{color:#b3261e}
 @media (min-width:768px){.owq-body,.owq-dock{max-width:640px;margin-inline:auto;width:100%}.owq-dock{inset-inline:0;left:0;right:0}.owq-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}`;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  // صور الأقسام فيها إطار رمادي وشريط اسم، فنعرض الرسمة فقط داخل إطار مقصوص زي الرئيسية.
+  const pic = src => { const f = el('span', 'owq-frame'); const i = el('img'); i.src = src; i.alt = ''; i.loading = 'lazy'; f.append(i); return f; };
   const home = () => document.getElementById('ow-calm-home')?.shadowRoot;
   const amount = name => { const m = String(name).match(/\d[\d,.]*/); return m ? m[0] : name; };
   const price = p => Number(p.is_on_sale && Number(p.sale_price) > 0 ? p.sale_price : p.price);
@@ -140,8 +143,7 @@
       grid.replaceChildren(...list.map(t => {
         const b = el('button', 'owq-tile');
         b.type = 'button';
-        const i = el('img'); i.src = t.img; i.alt = ''; i.loading = 'lazy';
-        b.append(i, el('span', '', t.name));
+        b.append(pic(t.img), el('span', '', t.name));
         b.onclick = () => openGame(t);
         return b;
       }));
@@ -158,9 +160,8 @@
     game = t; chosen = null; packs = [];
     body.replaceChildren();
     const head = el('div', 'owq-game');
-    const i = el('img'); i.src = t.img; i.alt = '';
     const ch = el('button', 'owq-change', 'تغيير'); ch.type = 'button'; ch.onclick = renderList;
-    head.append(i, el('b', '', t.name), ch);
+    head.append(pic(t.img), el('b', '', t.name), ch);
     const card = el('div', 'owq-card owq-packs-card');
     const q = el('h3', 'owq-q'); q.append('الفئة.', el('span', '', ' كم تبي؟'));
     const box = el('div', 'owq-packs');

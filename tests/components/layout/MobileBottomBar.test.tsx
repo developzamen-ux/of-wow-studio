@@ -91,7 +91,7 @@ describe('MobileBottomBar', () => {
 
     expect(screen.getByText('Home')).toBeTruthy();
     expect(screen.getByText('Search')).toBeTruthy();
-    expect(screen.getByText('Menu')).toBeTruthy();
+    expect(screen.getByText('تصفّح سريع')).toBeTruthy();
     expect(screen.getByText('Cart')).toBeTruthy();
     expect(screen.getByText('My Account')).toBeTruthy();
   });
@@ -353,7 +353,7 @@ describe('MobileBottomBar', () => {
     const { container } = render(<MobileBottomBar navOpen={false} onOpenNav={noop} />);
 
     expect(container.querySelector('.mobile-bottom-bar')).not.toBeNull();
-    for (const id of ['home', 'categories', 'search', 'cart', 'account']) {
+    for (const id of ['home', 'quick', 'search', 'cart', 'account']) {
       expect(screen.getByTestId(`mobile-bottom-bar-${id}`).className).not.toContain('is-active');
     }
   });
@@ -391,7 +391,7 @@ describe('MobileBottomBar', () => {
 
     expect(screen.getByTestId('mobile-bottom-bar-home').className).not.toContain('is-active');
     expect(screen.getByTestId('mobile-bottom-bar-home').getAttribute('aria-current')).toBeNull();
-    for (const id of ['categories', 'search', 'cart', 'account']) {
+    for (const id of ['quick', 'search', 'cart', 'account']) {
       expect(screen.getByTestId(`mobile-bottom-bar-${id}`).className).not.toContain('is-active');
     }
   });
@@ -416,21 +416,25 @@ describe('MobileBottomBar', () => {
     expect(screen.getByTestId('mobile-bottom-bar-home').className).not.toContain('is-active');
   });
 
-  it('opens the shared nav drawer when the Categories tab is tapped', () => {
-    const onOpenNav = vi.fn();
-    render(<MobileBottomBar navOpen={false} onOpenNav={onOpenNav} />);
+  // OF WOW: the raised centre button takes the Menu tab's place and jumps to the games grid.
+  it('scrolls to the games grid when the quick-browse button is tapped on the home page', () => {
+    const grid = document.createElement('div');
+    grid.id = 'ow-browse';
+    const scroll = vi.fn();
+    grid.scrollIntoView = scroll;
+    document.body.appendChild(grid);
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} />);
 
-    fireEvent.click(screen.getByTestId('mobile-bottom-bar-categories'));
+    fireEvent.click(screen.getByTestId('mobile-bottom-bar-quick'));
 
-    expect(onOpenNav).toHaveBeenCalledTimes(1);
+    expect(scroll).toHaveBeenCalledTimes(1);
+    grid.remove();
   });
 
-  it('moves the pill onto Categories while the drawer is open, dropping the route tab', () => {
+  it('lights no route tab while the nav drawer is open', () => {
     render(<MobileBottomBar navOpen onOpenNav={noop} />);
 
-    const categories = screen.getByTestId('mobile-bottom-bar-categories');
-    expect(categories.className).toContain('is-active');
-    expect(categories.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.queryByTestId('mobile-bottom-bar-categories')).toBeNull();
     expect(screen.getByTestId('mobile-bottom-bar-home').className).not.toContain('is-active');
   });
 

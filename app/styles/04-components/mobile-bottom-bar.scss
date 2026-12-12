@@ -241,3 +241,107 @@
 salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
   bottom: var(--twilight-bottom-inset, 0px);
 }
+
+/* =========================================================================
+   OF WOW dock (as on the preview store and Abady): a full-width white dock with
+   rounded top corners, an icon over a label in every tab, and a raised gold
+   "تصفّح سريع" button in the centre. Overrides the floating pill above.
+   ========================================================================= */
+.mobile-bottom-bar {
+  padding: 0;
+}
+
+.mobile-bottom-bar-scrim {
+  display: none;
+}
+
+.mobile-bottom-bar__inner {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  max-width: none;
+  height: calc(70px + var(--safe-bottom));
+  padding: 0 4px calc(6px + var(--safe-bottom));
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 24px rgb(31 21 52 / 10%);
+}
+
+.mobile-bottom-bar__item,
+.mobile-bottom-bar__item.is-active {
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #5d5470;
+}
+
+.mobile-bottom-bar__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transition: background-color 0.16s ease;
+}
+
+.mobile-bottom-bar svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
+}
+
+.mobile-bottom-bar__inner .mobile-bottom-bar__label,
+.mobile-bottom-bar__inner .mobile-bottom-bar__item.is-active .mobile-bottom-bar__label {
+  max-width: none;
+  margin: 0;
+  opacity: 1;
+  transform: none;
+  font-size: 11px;
+  font-weight: 700;
+  transition: none;
+}
+
+.mobile-bottom-bar__item.is-active {
+  color: #261744;
+
+  .mobile-bottom-bar__icon {
+    background: #ede6f8;
+    color: #41297a;
+  }
+
+  .mobile-bottom-bar__label {
+    font-weight: 800;
+  }
+}
+
+.mobile-bottom-bar__item--quick {
+  color: #41297a;
+
+  .mobile-bottom-bar__icon {
+    width: 58px;
+    height: 58px;
+    margin-top: -26px;
+    background: #ffe681;
+    color: #41297a;
+    box-shadow: 0 0 0 6px #fff, 0 10px 20px -6px rgb(201 160 0 / 0.75), inset 0 0 0 1px #c9a000;
+  }
+
+  svg {
+    width: 27px;
+    height: 27px;
+    fill: currentColor;
+    stroke-width: 1.4;
+  }
+}
+
+.mobile-bottom-bar__item--quick:active .mobile-bottom-bar__icon {
+  background: #f2c800;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mobile-bottom-bar__item:not(.is-active):not(.mobile-bottom-bar__item--quick):hover .mobile-bottom-bar__icon {
+    background: #f2eef8;
+  }
+}

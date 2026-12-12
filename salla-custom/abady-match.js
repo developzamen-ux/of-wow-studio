@@ -29,14 +29,18 @@
   new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();
 
-/* الرئيسية: شكل مربعات الأقسام زي عبادي (الصورة تملأ المربع بدون ظل).
-   الرئيسية داخل shadow root، فلازم نحط الستايل جوّاه. التصفية بالتبويبات شغالة أصلا ولم تتغير. */
+/* الرئيسية: مربعات الأقسام زي عبادي (أيقونة تطبيق نظيفة).
+   صور الأقسام فيها إطار رمادي وشريط اسم تحت (قالب 1000×1000: الرسمة من 40 إلى 965 أفقيًا
+   ومن 35 إلى 808 عموديًا)، فنكبّر الصورة 130% ونقصّ على الرسمة فقط، والاسم يبقى تحت المربع.
+   الرئيسية داخل shadow root، فلازم نحط الستايل جوّاه. التصفية بالتبويبات لم تتغير. */
 (() => {
   const css = `@media (max-width: 767px) {
-  #grid { row-gap: 16px; }
-  #grid .tile { background: transparent; box-shadow: none; border-radius: 18px; }
-  #grid .tile img { object-fit: cover; }
-  #grid button > span:last-child { font-size: 12px; font-weight: 700; }
+  #grid { row-gap: 14px; }
+  #grid .tile { position: relative; overflow: hidden; border-radius: 20px; background: #efeaf7;
+    box-shadow: 0 6px 16px -8px rgba(32, 23, 71, .35); }
+  #grid .tile img { position: absolute; max-width: none; width: 130%; height: 130%;
+    top: -4.8%; left: -15.3%; object-fit: fill; border-radius: 0; }
+  #grid button > span:last-child { font-size: 12.5px; font-weight: 700; line-height: 1.35; margin-top: 2px; }
 }`;
   const apply = () => {
     const sr = document.getElementById('ow-calm-home')?.shadowRoot;
