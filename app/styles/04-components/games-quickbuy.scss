@@ -952,3 +952,90 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   font-size: 13.5px;
   font-weight: 800;
 }
+
+/* The chosen pack in the hero, updating with every pick (Abady's "10 شدة"). */
+.owq-hero__pick {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font-weight: 800;
+}
+
+.owq-hero__pick-what {
+  font-size: 18px;
+}
+
+.owq-hero__pick-price {
+  color: var(--gx-accent);
+  font-size: 15px;
+}
+
+/* Numbered steps: 1 pick, (2 pay), then finish the purchase. */
+.owq-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+
+  > span {
+    flex-basis: 100%;
+    font-size: 14px;
+  }
+}
+
+.owq-step__n {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--gx-accent);
+  color: color-mix(in oklab, var(--color-primary) 75%, black);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* "Where do I find my ID?" next to the form that asks for it. */
+.owq-idhelp {
+  margin: 0 0 12px;
+  border: 1px dashed color-mix(in oklab, var(--color-primary) 30%, white);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--color-primary) 4%, white);
+
+  summary {
+    padding: 10px 14px;
+    color: color-mix(in oklab, var(--color-primary) 80%, black);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0;
+    padding: 0 14px 10px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  img {
+    display: block;
+    inline-size: calc(100% - 28px);
+    block-size: auto;
+    margin: 0 14px 14px;
+    border-radius: 10px;
+  }
+}
+
+.dark .owq-idhelp {
+  background: rgb(255 255 255 / 0.04);
+
+  summary {
+    color: #fff;
+  }
+}

@@ -227,7 +227,7 @@ describe('QuickBuy', () => {
 
   it('asks in the packs\' own unit', () => {
     const view = renderQuickBuy([item(1), item(2)]);
-    expect(view.container.querySelector('#owq-pick')?.textContent).toBe('الفئة. كم شدة تبي؟');
+    expect(view.container.querySelector('#owq-pick')?.textContent).toBe('1اختر الفئة كم شدة تبي؟');
   });
 
   it('keeps full names for gift cards that are not number packs', () => {
@@ -236,7 +236,7 @@ describe('QuickBuy', () => {
       item(2, { name: 'بطاقة نون 100 ريال' }),
     ]);
     expect(shown(view)).toEqual(['بطاقة أمازون 50 ريال 1 SAR', 'بطاقة نون 100 ريال 2 SAR']);
-    expect(view.container.querySelector('#owq-pick')?.textContent).toBe('الفئة. أي بطاقة تبي؟');
+    expect(view.container.querySelector('#owq-pick')?.textContent).toBe('1اختر الفئة أي بطاقة تبي؟');
   });
 
   it('shortens gift card names to what tells them apart', () => {

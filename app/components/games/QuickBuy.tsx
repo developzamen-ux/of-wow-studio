@@ -9,6 +9,8 @@ import { AddToCartForm } from '../product/AddToCartForm';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { useStorePath } from '../../hooks/useStorePath';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { idHelpFor } from '../../lib/idHelp';
 
 /** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
 const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
@@ -251,6 +253,8 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
     }
   }, [selectedId]);
 
+  const { theme } = useTwilight();
+  const idHelp = idHelpFor(theme?.settings, category?.name);
   if (!selected) return null;
 
   const onSale = items.filter((p) => !isSoldOut(p));
@@ -336,6 +340,12 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               </>
             )}
           </p>
+          {!subs.length && !allSoldOut && !isSoldOut(selected) && (
+            <p className="owq-hero__pick" aria-live="polite">
+              <span className="owq-hero__pick-what">{what}</span>
+              <bdi className="owq-hero__pick-price">{format(priceOf(selected))}</bdi>
+            </p>
+          )}
         </div>
       </header>
 
@@ -372,7 +382,8 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
 
         <section className="owq-card" aria-labelledby="owq-pick">
           <h2 id="owq-pick" className="owq-step">
-            الفئة. <span>{pickQuestion(items)}</span>
+            <i className="owq-step__n" aria-hidden="true">1</i>
+            اختر الفئة <span>{pickQuestion(items)}</span>
           </h2>
           <ul
             ref={strip}
@@ -448,7 +459,8 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
         {group?.installment && cashTab && (
           <section className="owq-card" aria-labelledby="owq-pay">
             <h2 id="owq-pay" className="owq-step">
-              الدفع. <span>كاش أو تقسيط؟</span>
+              <i className="owq-step__n" aria-hidden="true">2</i>
+              طريقة الدفع <span>كاش أو تقسيط؟</span>
             </h2>
             <div className="owq-pay">
               {onInstallment ? (
@@ -479,7 +491,10 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
 
         <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
           <h2 id="owq-buy" className="owq-step">
-            الطلب. <span>جاهز للشحن الفوري</span>
+            <i className="owq-step__n" aria-hidden="true">
+              {group?.installment && cashTab ? 3 : 2}
+            </i>
+            أكمل الشراء <span>جاهز للشحن الفوري</span>
           </h2>
           <div className="owq-summary">
             {!isPlaceholder(selected.image?.url) && (
@@ -510,6 +525,13 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
               </>
             )}
           </p>
+          {asksForId && (
+            <details className="owq-idhelp">
+              <summary>وين ألقى الآيدي؟</summary>
+              <p>{idHelp.text}</p>
+              {idHelp.image && <Image src={idHelp.image} alt="مكان الآيدي داخل اللعبة" width={480} height={270} />}
+            </details>
+          )}
           {details.data ? (
             <div className={`owq-form${updating ? ' is-updating' : ''}`} aria-busy={updating} inert={updating || undefined}>
               <AddToCartForm key={String(details.data.id)} product={details.data} />
