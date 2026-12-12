@@ -1,4 +1,5 @@
 import { gameKey } from './quickBuyGroups';
+import { localText } from './localText';
 
 /** How many games the merchant can give their own "where is my ID" picture. */
 export const ID_HELP_SLOTS = 4;
@@ -17,9 +18,13 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
  * text, and the picture of the first game slot whose name appears in the category's
  * (`id_help_1_game` "ببجي" matches "شدات ببجي نشحنها لك").
  */
-export function idHelpFor(settings: object | undefined, categoryName: string | undefined): IdHelp {
+export function idHelpFor(
+  settings: object | undefined,
+  categoryName: string | undefined,
+  locale?: string
+): IdHelp {
   const s = (settings ?? {}) as Record<string, unknown>;
-  const text = str(s.id_help_text) || ID_HELP_TEXT;
+  const text = localText(s.id_help_text, locale) || ID_HELP_TEXT;
   const category = ` ${gameKey(categoryName ?? '')} `;
   for (let n = 1; n <= ID_HELP_SLOTS; n++) {
     const image = str(s[`id_help_${n}_image`]);

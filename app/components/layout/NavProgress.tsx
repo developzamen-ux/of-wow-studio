@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 
 /** How long a navigation may take before the bar shows: a quick one shows nothing. */
 const SHOW_AFTER_MS = 120;
@@ -10,6 +11,7 @@ const SHOW_AFTER_MS = 120;
  * heard: no blank page, no placeholders.
  */
 export function NavProgress() {
+  const { t } = useTranslation();
   const loading = useRouterState({ select: (s) => s.isLoading });
   const [visible, setVisible] = useState(false);
 
@@ -27,7 +29,7 @@ export function NavProgress() {
       className={`ow-nav-progress${visible ? ' is-active' : ''}`}
       role="progressbar"
       aria-hidden={!visible}
-      aria-label="جاري التحميل"
+      aria-label={t('games.loading', 'جاري التحميل')}
     />
   );
 }

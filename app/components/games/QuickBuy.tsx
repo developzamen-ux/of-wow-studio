@@ -10,7 +10,8 @@ import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/cat
 import { buildQuickBuyGroups, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { useStorePath } from '../../hooks/useStorePath';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
-import { idHelpFor } from '../../lib/idHelp';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
 import { categoryProfile, deliveryLine, pickQuestionFor, productProfile } from '../../lib/productProfile';
 
 /** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
@@ -240,7 +241,8 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   }, [selectedId]);
 
   const { theme } = useTwilight();
-  const idHelp = idHelpFor(theme?.settings, category?.name);
+  const { t, locale } = useTranslation();
+  const idHelp = idHelpFor(theme?.settings, category?.name, locale);
   if (!selected) return null;
 
   const onSale = items.filter((p) => !isSoldOut(p));
@@ -291,7 +293,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
         <button
           type="button"
           className="owq-topbar__btn"
-          aria-label="رجوع"
+          aria-label={t('games.back', 'رجوع')}
           onClick={() => {
             if (window.history.length > 1) window.history.back();
             else window.location.assign('/');
@@ -299,13 +301,13 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
-        <Link to="/cart" className="owq-topbar__btn owq-topbar__btn--end" aria-label="السلة">
+        <Link to="/cart" className="owq-topbar__btn owq-topbar__btn--end" aria-label={t('games.cart', 'السلة')}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></svg>
         </Link>
         <button
           type="button"
           className="owq-topbar__btn"
-          aria-label="بحث"
+          aria-label={t('games.search', 'بحث')}
           onClick={() => window.salla?.event?.dispatch('search::open')}
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
@@ -327,12 +329,12 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           <p className="owq-hero__desc">
             {blurb || (
               <>
-                من <bdi>{format(from)}</bdi>،{' '}
+                {t('games.qb_from', 'من')} <bdi>{format(from)}</bdi>،{' '}
                 {allSoldOut
-                  ? 'نفذت الكمية حاليًا، ترجع قريب.'
+                  ? t('games.qb_all_out_soon', 'نفذت الكمية حاليًا، ترجع قريب.')
                   : group?.installment
-                    ? 'ادفع كاش أو قسّطها على دفعات.'
-                    : 'يوصلك فورًا بعد الدفع.'}
+                    ? t('games.qb_cash_or_installments', 'ادفع كاش أو قسّطها على دفعات.')
+                    : t('games.qb_instant', 'يوصلك فورًا بعد الدفع.')}
               </>
             )}
           </p>
@@ -346,7 +348,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
       </header>
 
       {subs.length > 0 ? (
-        <nav className="owq-subs" aria-label="الأقسام">
+        <nav className="owq-subs" aria-label={t('games.sections', 'الأقسام')}>
           <ul>
             {subs.map((sub) => (
               <li key={String(sub.id)}>
@@ -361,7 +363,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
       ) : (
       <div className="owq-layout">
         {(group && group.tabs.length > 1 && !onInstallment) && (
-          <nav className="owq-tabs" aria-label="طريقة الشحن">
+          <nav className="owq-tabs" aria-label={t('games.qb_ways', 'طريقة الشحن')}>
             {group.tabs.map((tab) =>
               tab.id === currentId ? (
                 <span key={tab.id} className="owq-tabs__item is-active" aria-current="page">
@@ -379,7 +381,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
         <section className="owq-card" aria-labelledby="owq-pick">
           <h2 id="owq-pick" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">1</i>
-            اختر الفئة <span>{pickQuestionFor(categoryProfile(items))}</span>
+            {t('games.qb_pick', 'اختر الفئة')} <span>{pickQuestionFor(categoryProfile(items))}</span>
           </h2>
           <ul
             ref={strip}
@@ -426,7 +428,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                       <span className="owq-option__name">{item.name}</span>
                     )}
                     {out ? (
-                      <span className="owq-option__out">نفذت الكمية</span>
+                      <span className="owq-option__out">{t('games.sold_out', 'نفذت الكمية')}</span>
                     ) : (
                       <OptionPrice item={item} />
                     )}
@@ -442,12 +444,12 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
                   <i key={n} className={n === stripPage ? 'is-on' : undefined} />
                 ))}
               </span>
-              {items.length} باقة · اسحب للباقي
+              {items.length} {t('games.qb_packs', 'باقة')} · {t('games.qb_swipe', 'اسحب للباقي')}
             </p>
           )}
           {!compact && items.length > NAMES_SHOWN && (
             <button type="button" className="owq-more" onClick={() => setShowAll((v) => !v)}>
-              {showAll ? 'عرض أقل' : `عرض كل الخيارات (${items.length})`}
+              {showAll ? t('games.qb_show_less', 'عرض أقل') : `${t('games.qb_show_all', 'عرض كل الخيارات')} (${items.length})`}
             </button>
           )}
         </section>
@@ -456,29 +458,29 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           <section className="owq-card" aria-labelledby="owq-pay">
             <h2 id="owq-pay" className="owq-step">
               <i className="owq-step__n" aria-hidden="true">2</i>
-              طريقة الدفع <span>كاش أو تقسيط؟</span>
+              {t('games.qb_payment', 'طريقة الدفع')} <span>{t('games.qb_payment_q', 'كاش أو تقسيط؟')}</span>
             </h2>
             <div className="owq-pay">
               {onInstallment ? (
                 <Link to={cashTab.url} className="owq-pay__item">
-                  <strong>كاش</strong>
-                  <span>تدفع المبلغ كامل</span>
+                  <strong>{t('games.qb_cash', 'كاش')}</strong>
+                  <span>{t('games.qb_cash_desc', 'تدفع المبلغ كامل')}</span>
                 </Link>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
-                  <strong>كاش</strong>
-                  <span>تدفع المبلغ كامل</span>
+                  <strong>{t('games.qb_cash', 'كاش')}</strong>
+                  <span>{t('games.qb_cash_desc', 'تدفع المبلغ كامل')}</span>
                 </span>
               )}
               {onInstallment ? (
                 <span className="owq-pay__item is-active" aria-current="true">
-                  <strong>تقسيط</strong>
-                  <span>قسّطها على دفعات</span>
+                  <strong>{t('games.qb_installment', 'تقسيط')}</strong>
+                  <span>{t('games.qb_installment_desc', 'قسّطها على دفعات')}</span>
                 </span>
               ) : (
                 <Link to={group.installment.url} className="owq-pay__item">
-                  <strong>تقسيط</strong>
-                  <span>قسّطها على دفعات</span>
+                  <strong>{t('games.qb_installment', 'تقسيط')}</strong>
+                  <span>{t('games.qb_installment_desc', 'قسّطها على دفعات')}</span>
                 </Link>
               )}
             </div>
@@ -490,7 +492,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             <i className="owq-step__n" aria-hidden="true">
               {group?.installment && cashTab ? 3 : 2}
             </i>
-            أكمل الشراء <span>جاهز للشحن الفوري</span>
+            {t('games.qb_checkout', 'أكمل الشراء')} <span>{t('games.qb_ready', 'جاهز للشحن الفوري')}</span>
           </h2>
           <div className="owq-summary">
             {!isPlaceholder(selected.image?.url) && (
@@ -507,13 +509,13 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             {isSoldOut(selected) ? (
               <span className="owq-confirm__line owq-confirm__line--out">
                 {allSoldOut
-                  ? 'كل الفئات نافدة حاليًا، ترجع قريب.'
-                  : 'هذي الفئة نافدة حاليًا، اختر فئة ثانية.'}
+                  ? t('games.qb_all_packs_out', 'كل الفئات نافدة حاليًا، ترجع قريب.')
+                  : t('games.qb_pack_out', 'هذي الفئة نافدة حاليًا، اختر فئة ثانية.')}
               </span>
             ) : (
               <>
                 <span className="owq-confirm__total">
-                  المجموع <strong><bdi>{format(priceOf(selected))}</bdi></strong>
+                  {t('games.qb_total', 'المجموع')} <strong><bdi>{format(priceOf(selected))}</bdi></strong>
                 </span>
                 <span className="owq-confirm__line">
                   {deliveryLine(buy, what)}
@@ -523,9 +525,9 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
           </p>
           {asksForId && (
             <details className="owq-idhelp">
-              <summary>وين ألقى الآيدي؟</summary>
-              <p>{idHelp.text}</p>
-              {idHelp.image && <Image src={idHelp.image} alt="مكان الآيدي داخل اللعبة" width={480} height={270} />}
+              <summary>{t('games.qb_where_id', 'وين ألقى الآيدي؟')}</summary>
+              <p>{idHelp.text === ID_HELP_TEXT ? t('games.id_help', ID_HELP_TEXT) : idHelp.text}</p>
+              {idHelp.image && <Image src={idHelp.image} alt={t('games.qb_where_id_alt', 'مكان الآيدي داخل اللعبة')} width={480} height={270} />}
             </details>
           )}
           {details.data ? (
@@ -534,7 +536,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             </div>
           ) : details.isError ? (
             <a className="owq-fallback" href={selected.url}>
-              افتح صفحة المنتج
+              {t('games.qb_open_product', 'افتح صفحة المنتج')}
             </a>
           ) : (
             <div className="owq-loading" aria-busy="true" aria-live="polite">

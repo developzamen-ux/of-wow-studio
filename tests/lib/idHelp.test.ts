@@ -21,3 +21,11 @@ describe('idHelpFor', () => {
     expect(idHelpFor(undefined, 'ببجي')).toEqual({ text: ID_HELP_TEXT });
   });
 });
+
+describe('idHelpFor languages', () => {
+  it("shows the merchant's text in the shopper's language", () => {
+    const settings = { id_help_text: { ar: 'الآيدي تحت اسمك', en: 'Your ID is under your name' } };
+    expect(idHelpFor(settings, 'ببجي', 'en').text).toBe('Your ID is under your name');
+    expect(idHelpFor(settings, 'ببجي', 'ar').text).toBe('الآيدي تحت اسمك');
+  });
+});

@@ -6,6 +6,7 @@ import { blockLinkUrl } from '../../../lib/blockLink';
 import { categoryTiles } from '../../../lib/categoryTiles';
 import { pickerValue } from '../../../lib/pickerValue';
 import { sallaIcon } from '../../../lib/sallaIcon';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useStorePath } from '../../../hooks/useStorePath';
 
 interface Tile {
@@ -52,13 +53,6 @@ const ICONS: Record<string, string> = {
   apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6m-3-3v6',
   pie: 'M12 3a9 9 0 1 0 9 9h-9zm3-0.5V9h6.5A9 9 0 0 0 15 2.5Z',
 };
-export function groupIcon(group: string): string {
-  if (/قسط|تقسيط/.test(group)) return ICONS.pie;
-  if (/بطاق|كود|أكواد/.test(group)) return ICONS.card;
-  if (/اتصال|جوال|شحن رصيد/.test(group)) return ICONS.phone;
-  if (/تسوق|تسوّق|متجر|خدمات/.test(group)) return ICONS.bag;
-  return ICONS.game;
-}
 
 /**
  * App-icon grid of games and cards with filter chips. Every tile is in the server
@@ -69,6 +63,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   const source = pickerValue(data.grid_source);
   const auto = source === 'automatic' || (source !== 'curated' && !manual.length);
   const storePath = useStorePath();
+  const { t } = useTranslation();
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto });
   const tiles: Tile[] = useMemo(
     () => (auto ? categoryTiles(categories.data ?? [], storePath, { withImageOnly: true }) : manual),
@@ -82,10 +77,10 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
       if (!key || !groups.delete(key)) continue;
       const label = tab.label?.trim() || key;
       const icon = pickerValue(tab.icon);
-      const path = icon && Object.hasOwn(ICONS, icon) ? ICONS[icon] : groupIcon(label);
+      const path = icon && Object.hasOwn(ICONS, icon) ? ICONS[icon] : ICONS.game;
       result.push({ key, label, path, font: sallaIcon(tab.icon) });
     }
-    for (const key of groups) result.push({ key, label: key, path: groupIcon(key) });
+    for (const key of groups) result.push({ key, label: key, path: ICONS.game });
     return result;
   }, [data.tabs, tiles]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -98,8 +93,8 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
     <div className={`owg container${data.crop_art === true ? ' owg--crop' : ''}`} id="ow-browse">
       {data.title && <h2 className="ow-heading">{data.title}</h2>}
       {showFilters && (
-        <div className="owg__chips" role="toolbar" aria-label="تصفية الأقسام">
-          {[{ key: null, label: data.all_label?.trim() || 'الكل', path: ICONS.all }, ...tabs].map(({ key, label, path, font }: { key: string | null; label: string; path: string; font?: string }) => (
+        <div className="owg__chips" role="toolbar" aria-label={t('games.filter_label', 'تصفية الأقسام')}>
+          {[{ key: null, label: data.all_label?.trim() || t('games.all', 'الكل'), path: ICONS.all }, ...tabs].map(({ key, label, path, font }: { key: string | null; label: string; path: string; font?: string }) => (
             <button key={key === null ? 'all' : `group:${key}`} type="button" aria-pressed={group === key} onClick={() => setSelected(key)}>
               <i aria-hidden="true">
                 {font ? (

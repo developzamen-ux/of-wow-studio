@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { localText } from '../../lib/localText';
 
 const DISMISSED = 'announcement-dismissed';
 
 interface AnnouncementSettings {
-  announcement_text?: string;
+  announcement_text?: unknown;
   announcement_url?: string;
 }
 
@@ -16,8 +18,9 @@ interface AnnouncementSettings {
  */
 export function AnnouncementBar() {
   const { theme } = useTwilight();
+  const { t, locale } = useTranslation();
   const settings = theme?.settings as AnnouncementSettings | undefined;
-  const text = settings?.announcement_text?.trim();
+  const text = localText(settings?.announcement_text, locale);
   const url = settings?.announcement_url?.trim();
   const [closed, setClosed] = useState(false);
 
@@ -58,7 +61,7 @@ export function AnnouncementBar() {
         ) : (
           <p>{text}</p>
         )}
-        <button type="button" className="ow-announce__close" aria-label="إغلاق الإعلان" onClick={close}>
+        <button type="button" className="ow-announce__close" aria-label={t('games.close_announcement', 'إغلاق الإعلان')} onClick={close}>
           ×
         </button>
       </div>

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { menu } from '@salla.sa/twilight-theme-engine/api/menu';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import type { MenuItem } from '@salla.sa/twilight-theme-engine/types';
 import { pruneUntitled } from '../../lib/menuOverflow';
 import { useStorePath } from '../../hooks/useStorePath';
@@ -15,6 +16,7 @@ const NO_ITEMS: MenuItem[] = [];
  * `notfound:content` slot.
  */
 export function NotFoundShortcuts() {
+  const { t } = useTranslation();
   const storePath = useStorePath();
   const { data: raw = NO_ITEMS } = useQuery(menu.queries.header());
   const links = useMemo(
@@ -30,7 +32,7 @@ export function NotFoundShortcuts() {
     <div className="ow-404">
       {links.length > 0 && (
         <>
-          <p className="ow-404__lead">يمكن تبحث عن واحد من هذول؟</p>
+          <p className="ow-404__lead">{t('games.notfound_lead', 'يمكن تبحث عن واحد من هذول؟')}</p>
           <ul className="ow-404__list">
             {links.map((item) => (
               <li key={item.id ?? item.url}>
@@ -43,7 +45,7 @@ export function NotFoundShortcuts() {
         </>
       )}
       <button type="button" className="ow-404__search" onClick={openSearch}>
-        <i className="sicon-search" aria-hidden="true" /> ابحث في المتجر
+        <i className="sicon-search" aria-hidden="true" /> {t('games.search_store', 'ابحث في المتجر')}
       </button>
     </div>
   );

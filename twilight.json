@@ -608,7 +608,8 @@
             "placeholder": "",
             "groups": [
                 "header"
-            ]
+            ],
+            "multilanguage": true
         },
         {
             "type": "string",
@@ -636,7 +637,8 @@
             "placeholder": "",
             "groups": [
                 "header"
-            ]
+            ],
+            "multilanguage": true
         },
         {
             "type": "boolean",
@@ -716,7 +718,8 @@
             "label": "نص المساعدة",
             "description": "يظهر تحت «وين ألقى الآيدي؟» في صفحات الشحن اللي تطلب آيدي اللاعب.",
             "value": "افتح اللعبة واضغط على صورتك، تلقى رقم الآيدي تحت اسمك. انسخه والصقه هنا.",
-            "required": false
+            "required": false,
+            "multilanguage": true
         },
         {
             "type": "string",

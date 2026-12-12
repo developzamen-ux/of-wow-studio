@@ -8,6 +8,7 @@ import { SallaUserMenu } from '@salla.sa/twilight-components-react/user-menu';
 import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summary';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { localText } from '../../lib/localText';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
@@ -151,7 +152,7 @@ interface HeaderProps {
 
 export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = {}) {
   const { store, theme } = useTwilight();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
   const showTopnav =
     isDefaultLayout &&
@@ -234,10 +235,11 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
 
   const searchLabel = t('blocks.header.search', 'Search');
   const headerSettings = theme?.settings as
-    | { search_placeholder?: string; header_whatsapp?: boolean }
+    | { search_placeholder?: unknown; header_whatsapp?: boolean }
     | undefined;
   const searchPlaceholder =
-    headerSettings?.search_placeholder?.trim() || 'ابحث عن أي لعبة أو بطاقة تبيها هنا!';
+    localText(headerSettings?.search_placeholder, locale) ||
+    t('games.search_placeholder', 'ابحث عن أي لعبة أو بطاقة تبيها هنا!');
   const whatsapp = headerSettings?.header_whatsapp !== false ? whatsappUrl(store?.contacts?.whatsapp) : undefined;
 
   return (
@@ -332,7 +334,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
             )}
 
             <div className="site-header__actions">
-              <Link to="/account/notifications" className="owr-bell header-action" aria-label="الإشعارات"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 9h16c0-2-2-3-2-9M10 21h4"/></svg></Link>
+              <Link to="/account/notifications" className="owr-bell header-action" aria-label={t('games.notifications', 'الإشعارات')}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 9h16c0-2-2-3-2-9M10 21h4"/></svg></Link>
               <SallaUserMenu avatarOnly showHeader relativeDropdown className="header-action" />
               {store?.scope && canSwitchScope(store.scope) && (
                 <ScopeButton label={store.scope.name || t('blocks.header.branches', 'Branches')} />
@@ -345,7 +347,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               </SallaCartSummary>
               <button type="button" className="owr-search-trigger" aria-label={searchLabel} onClick={openSearch}><SearchIcon aria-hidden="true"/><span>{searchPlaceholder}</span></button>
               {whatsapp && (
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="header-action owr-whatsapp" aria-label="تواصل معنا على واتساب">
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="header-action owr-whatsapp" aria-label={t('games.whatsapp', 'تواصل معنا على واتساب')}>
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
                 </a>
               )}

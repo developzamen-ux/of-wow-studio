@@ -130,6 +130,7 @@ function FooterSbc({ dark }: { dark: boolean }) {
 /** The commercial registration number (theme setting `cr_number`). Nothing when unset. */
 function FooterCr({ dark }: { dark: boolean }) {
   const { theme } = useTwilight();
+  const { t } = useTranslation();
   const number = (theme.settings as { cr_number?: string } | undefined)?.cr_number?.trim();
   if (!number) return null;
   return (
@@ -140,7 +141,7 @@ function FooterCr({ dark }: { dark: boolean }) {
         </svg>
       </span>
       <div>
-        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>السجل التجاري</p>
+        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>{t('games.cr_number', 'السجل التجاري')}</p>
         <b className="text-sm" dir="ltr">
           {number}
         </b>
