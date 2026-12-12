@@ -206,7 +206,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
             waiting, React found their nodes, failed to hydrate (React #418) and dropped them. */}
         <StoreLinks />
         <Footer />
-        {!isComparison && !/\/of-wow-preview\/?$/.test(pathname) && <MobileBottomBar
+        {!isComparison && <MobileBottomBar
           navOpen={navOpen}
           onOpenNav={() => setNavOpen(true)}
           onCloseNav={() => setNavOpen(false)}

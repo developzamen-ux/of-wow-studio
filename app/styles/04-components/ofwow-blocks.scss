@@ -1,0 +1,475 @@
+/* OF WOW home blocks (app/components/ofwow/blocks): hero, games grid, installment band, trust strip.
+   Server-rendered markup + these rules only: no runtime style injection, so the first paint is final. */
+
+.owh,
+.owg,
+.owi,
+.owt {
+  --ow-ink: #24133f;
+  --ow-violet: #3b1f6b;
+  --ow-violet-2: #5b34a0;
+  --ow-gold: #f6c544;
+  --ow-gold-2: #ffd96b;
+  --ow-wash: #f5f1fb;
+  --ow-line: #ebe4f5;
+  --ow-muted: #6a6177;
+}
+
+.ow-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: clamp(19px, 2.4vw, 26px);
+  font-weight: 800;
+  color: var(--ow-ink);
+
+  &::before {
+    content: '';
+    inline-size: 5px;
+    block-size: 1.05em;
+    border-radius: 3px;
+    background: var(--ow-gold);
+  }
+}
+
+/* Hero ------------------------------------------------------------------- */
+.owh {
+  position: relative;
+  margin-block: 14px 4px;
+}
+
+.owh__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 24px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.owh__cell {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.owh__slide {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: clamp(190px, 26vw, 300px);
+  padding: clamp(20px, 4vw, 48px);
+  overflow: hidden;
+  border-radius: 24px;
+  color: #fff;
+  text-decoration: none;
+  background:
+    radial-gradient(120% 140% at 100% 0%, #6b3fc0 0%, transparent 55%),
+    linear-gradient(120deg, #1d0f36 0%, var(--ow-violet) 55%, #2a1650 100%);
+}
+
+.owh__slide--banner {
+  display: block;
+  min-block-size: 0;
+  padding: 0;
+  background: var(--ow-wash);
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+.owh__glow {
+  position: absolute;
+  inset-inline-start: 18%;
+  inset-block-end: -60%;
+  z-index: -1;
+  inline-size: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(246 197 68 / 0.28), transparent 65%);
+}
+
+.owh__copy {
+  flex: 1 1 55%;
+  min-inline-size: 0;
+}
+
+.owh__title {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 4.2vw, 48px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.owh__desc {
+  margin: 0 0 16px;
+  max-inline-size: 42ch;
+  color: #e9defa;
+  font-size: clamp(13px, 1.5vw, 16px);
+}
+
+.owh__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--ow-gold-2), var(--ow-gold));
+  color: #2a1848;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgb(246 197 68 / 0.35);
+  transition: transform 0.2s ease;
+}
+
+.owh__slide:hover .owh__cta {
+  transform: translateY(-2px);
+}
+
+.owh__art {
+  flex: 0 1 40%;
+  max-inline-size: 420px;
+
+  img {
+    inline-size: 100%;
+    block-size: auto;
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.35));
+  }
+}
+
+@media (max-width: 639px) {
+  .owh__slide {
+    gap: 10px;
+  }
+
+  .owh__art {
+    flex-basis: 36%;
+  }
+
+  .owh__desc {
+    margin-bottom: 12px;
+  }
+}
+
+.owh__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+
+  button {
+    inline-size: 8px;
+    block-size: 8px;
+    padding: 0;
+    border-radius: 999px;
+    background: #d8cde8;
+    transition: inline-size 0.25s ease, background 0.25s ease;
+
+    &[aria-current='true'] {
+      inline-size: 24px;
+      background: var(--ow-violet-2);
+    }
+  }
+}
+
+/* Games grid -------------------------------------------------------------- */
+.owg {
+  margin-block: 22px;
+}
+
+.owg__chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+
+  button {
+    flex: none;
+    min-block-size: 44px;
+    padding: 8px 18px;
+    border: 1px solid var(--ow-line);
+    border-radius: 14px;
+    background: var(--ow-wash);
+    color: var(--ow-ink);
+    font-weight: 700;
+    transition: background 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      border-color: #d4c4ec;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: #e3ad1f;
+      background: linear-gradient(180deg, var(--ow-gold-2), var(--ow-gold));
+      box-shadow: 0 4px 14px rgb(246 197 68 / 0.35);
+    }
+  }
+}
+
+.owg__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 22px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 28px 20px;
+  }
+
+  li[hidden] {
+    display: none;
+  }
+}
+
+.owg__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--ow-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.owg__icon {
+  position: relative;
+  display: block;
+  inline-size: min(100%, 124px);
+  aspect-ratio: 1;
+  border-radius: 26%;
+  overflow: visible;
+  box-shadow: 0 8px 22px rgb(36 19 63 / 0.14);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+}
+
+.owg__tile:hover .owg__icon {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgb(36 19 63 / 0.22);
+}
+
+.owg__badge {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: -4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--ow-gold);
+  color: #2a1848;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15);
+}
+
+.owg__name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Installment band -------------------------------------------------------- */
+.owi {
+  margin-block: 26px;
+}
+
+.owi__band {
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--ow-gold-2), var(--ow-gold) 60%, #eeb21f);
+  box-shadow: 0 16px 36px rgb(238 178 31 / 0.25);
+}
+
+.owi__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+
+  .ow-heading {
+    margin-bottom: 4px;
+
+    &::before {
+      background: var(--ow-ink);
+    }
+  }
+}
+
+.owi__sub {
+  margin: 0;
+  color: #4a3510;
+  font-weight: 600;
+}
+
+.owi__providers {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ow-ink);
+    font-size: 12px;
+    font-weight: 800;
+  }
+}
+
+.owi__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 46%);
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-auto-columns: minmax(180px, 250px);
+  }
+
+  li {
+    scroll-snap-align: start;
+  }
+}
+
+.owi__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ow-ink);
+  text-decoration: none;
+  transition: transform 0.25s ease;
+
+  img {
+    border-radius: 14px;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.owi__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding-inline: 4px;
+  font-weight: 800;
+}
+
+/* Trust strip ------------------------------------------------------------- */
+.owt {
+  margin-block: 26px;
+}
+
+.owt__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--ow-line);
+    border-radius: 18px;
+    background: var(--ow-wash);
+  }
+
+  svg {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--ow-violet);
+    color: var(--ow-gold);
+  }
+
+  strong {
+    display: block;
+    color: var(--ow-ink);
+    font-weight: 800;
+  }
+
+  span {
+    color: var(--ow-muted);
+    font-size: 13px;
+  }
+}
+
+/* Dark mode: the merchant's `dark_mode` setting on <html> (tailwind.config.cjs darkMode). */
+@mixin ow-dark {
+  .owg,
+  .owi,
+  .owt,
+  .owh {
+    --ow-ink: #f3edfc;
+    --ow-wash: #221a30;
+    --ow-line: #352a47;
+    --ow-muted: #b7abc9;
+  }
+
+  .owi__card,
+  .owi__providers li {
+    background: #1b1426;
+  }
+}
+
+[data-color-scheme='dark'] {
+  @include ow-dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-scheme='system'] {
+    @include ow-dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owh__cta,
+  .owg__icon,
+  .owi__card,
+  .owh__dots button {
+    transition: none;
+  }
+}

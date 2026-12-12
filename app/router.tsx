@@ -30,6 +30,10 @@ import {
 } from './components/home/FeaturedProducts';
 import { PhotosSliderWithText } from './components/home/PhotosSliderWithText';
 import { registerThemeHooks } from './hooks';
+import { GamesGrid } from './components/ofwow/blocks/GamesGrid';
+import { HeroBanner } from './components/ofwow/blocks/HeroBanner';
+import { InstallmentRail } from './components/ofwow/blocks/InstallmentRail';
+import { TrustStrip } from './components/ofwow/blocks/TrustStrip';
 import { ProductListSkeleton } from './components/product/ProductListSkeleton';
 
 const ProductListPage = lazy(() =>
@@ -81,12 +85,22 @@ registerHomeComponents({
   'slider-products-with-header': SliderProductsWithHeader,
   'enhanced-square-banners': EnhancedSquareBanners,
   blog: Blog,
+  // OF WOW blocks (twilight.json `home.ofwow-*`).
+  'ofwow-hero': HeroBanner,
+  'ofwow-games': GamesGrid,
+  'ofwow-installment': InstallmentRail,
+  'ofwow-trust': TrustStrip,
 });
 
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
 // the literal `styleN` values; this covers the semantic `view_style`s too.
 // `custom-testimonials` gets `s-block--full-bg` so the gray band runs edge-to-edge.
 registerHomeComponentConfig({
+  // Reserved heights for lazy placements (blocks 4+), so scrolling in does not shift the page.
+  'ofwow-hero': { className: 's-block s-block--ofwow-hero', height: 'clamp(220px, 28vw, 330px)' },
+  'ofwow-games': { className: 's-block s-block--ofwow-games', height: '560px' },
+  'ofwow-installment': { className: 's-block s-block--ofwow-installment', height: '340px' },
+  'ofwow-trust': { className: 's-block s-block--ofwow-trust', height: '170px' },
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,
