@@ -1039,3 +1039,41 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     color: #fff;
   }
 }
+
+/* Buy now: under Salla's form, disabled until every required option has a value. */
+.owq-buynow {
+  margin-block-start: 12px;
+}
+
+.owq-buynow__btn {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--color-primary);
+  color: var(--color-primary-reverse, #fff);
+  font-weight: 800;
+  text-align: center;
+  transition: opacity 0.15s ease;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &[aria-busy='true'] {
+    cursor: progress;
+  }
+}
+
+.owq-buynow__hint {
+  margin-block-start: 8px;
+  color: #8a7fa0;
+  font-size: 13px;
+  text-align: center;
+
+  &--error {
+    color: #c0392b;
+  }
+}

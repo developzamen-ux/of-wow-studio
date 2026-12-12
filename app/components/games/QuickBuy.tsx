@@ -6,6 +6,7 @@ import { product as productApi, parseNextPageToken } from '@salla.sa/twilight-th
 import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
+import { BuyNowButton } from './BuyNowButton';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
@@ -108,7 +109,7 @@ const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.tes
  */
 export function QuickBuy({ page, source, products, pagination }: ProductListLoaderData) {
   const { format } = useMoney();
-  const { theme } = useTwilight();
+  const { theme, store } = useTwilight();
   const { t, locale } = useTranslation();
   const category = source.entity as Category | undefined;
   const title = category?.name || page.title;
@@ -182,6 +183,7 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
   const visible = showAll ? items : items.slice(0, NAMES_SHOWN);
 
   const panel = useRef<HTMLDivElement>(null);
+  const formHost = useRef<HTMLDivElement>(null);
   const picked = useRef(false);
   useEffect(() => {
     // On phones the form sits under the amounts: bring it up after a pick, not on load.
@@ -440,8 +442,18 @@ export function QuickBuy({ page, source, products, pagination }: ProductListLoad
             </details>
           )}
           {details.data ? (
-            <div className={`owq-form${updating ? ' is-updating' : ''}`} aria-busy={updating} inert={updating || undefined}>
+            <div
+              ref={formHost}
+              className={`owq-form${updating ? ' is-updating' : ''}`}
+              aria-busy={updating}
+              inert={updating || undefined}
+            >
               <AddToCartForm key={String(details.data.id)} product={details.data} />
+              {/* Salla's own buy now (store setting) already checks the required fields and
+                  goes to checkout; ours stands in only where the store has it off. */}
+              {!isSoldOut(selected) && !updating && !(details.data.can_quick_buy ?? !!store?.settings?.buy_now) && (
+                <BuyNowButton key={`buy-${details.data.id}`} product={details.data} formHost={formHost} />
+              )}
             </div>
           ) : details.isError ? (
             <a className="owq-fallback" href={selected.url}>

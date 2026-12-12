@@ -145,5 +145,8 @@
   "games.qb_wallet": "يضاف الرصيد لمحفظتك.",
   "games.qb_topup_direct": "نشحنها على حسابك في اللعبة.",
   "games.qb_code_after": "تستلم الكود بعد إتمام الدفع.",
-  "games.qb_digital_after": "تحمّله بعد إتمام الدفع."
+  "games.qb_digital_after": "تحمّله بعد إتمام الدفع.",
+  "games.qb_buy_now": "اشترِ الآن",
+  "games.qb_fill_required": "عبّ الحقول المطلوبة عشان تكمل.",
+  "games.qb_buy_failed": "ما قدرنا نكمل الطلب، جرّب مرة ثانية."
 }

@@ -212,6 +212,19 @@ describe('QuickBuy', () => {
     expect(view.container.textContent).not.toMatch(/قسّط|تقسيط/);
   });
 
+  it("adds its own buy now only where Salla's is off", async () => {
+    const view = renderQuickBuy([item(1)]);
+    await view.findByTestId('buy-form');
+    expect(view.getByRole('button', { name: 'اشترِ الآن' })).toBeTruthy();
+
+    detailMock.mockImplementationOnce((id: string) =>
+      Promise.resolve({ id: Number(id), name: `details ${id}`, can_quick_buy: true } as never)
+    );
+    const withSalla = renderQuickBuy([item(2)]);
+    await withSalla.findAllByTestId('buy-form');
+    expect(withSalla.container.querySelector('.owq-buynow')).toBeNull();
+  });
+
   it('promises nothing for a service whose details carry no field', async () => {
     detailMock.mockImplementationOnce((id: string) =>
       Promise.resolve({ id: Number(id), name: `details ${id}`, type: 'service', has_custom_form: true } as never)

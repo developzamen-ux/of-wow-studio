@@ -145,5 +145,8 @@
   "games.qb_wallet": "The balance is added to your wallet.",
   "games.qb_topup_direct": "We top it up on your game account.",
   "games.qb_code_after": "You get the code once payment is complete.",
-  "games.qb_digital_after": "Download it once payment is complete."
+  "games.qb_digital_after": "Download it once payment is complete.",
+  "games.qb_buy_now": "Buy now",
+  "games.qb_fill_required": "Fill in the required fields to continue.",
+  "games.qb_buy_failed": "We couldn't complete the order. Please try again."
 }

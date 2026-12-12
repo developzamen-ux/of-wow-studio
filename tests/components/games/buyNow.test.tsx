@@ -1,0 +1,51 @@
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render } from '@testing-library/react';
+import { useRef } from 'react';
+import { BuyNowButton } from '../../../app/components/games/BuyNowButton';
+
+function Panel({ product }: { product: { id: number; options: { id: number; required: boolean }[] } }) {
+  const host = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={host}>
+      <form>
+        <input name="options[1]" defaultValue="" />
+        <input name="quantity" defaultValue="1" />
+      </form>
+      <BuyNowButton product={product} formHost={host} />
+    </div>
+  );
+}
+
+describe('BuyNowButton', () => {
+  it('stays disabled until the required field is filled, then adds with it and checks out', async () => {
+    const addItem = vi.fn(() => Promise.resolve());
+    const submit = vi.fn(() => Promise.resolve());
+    (window as unknown as { salla: unknown }).salla = { cart: { addItem, submit } };
+    const view = render(<Panel product={{ id: 5, options: [{ id: 1, required: true }] }} />);
+    const button = view.getByRole('button', { name: 'اشترِ الآن' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(view.getByText('عبّ الحقول المطلوبة عشان تكمل.')).toBeTruthy();
+
+    const field = view.container.querySelector('[name="options[1]"]') as HTMLInputElement;
+    fireEvent.input(field, { target: { value: 'TEST5150' } });
+    expect(button.disabled).toBe(false);
+
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(addItem).toHaveBeenCalledWith({ id: 5, quantity: 1, options: { '1': 'TEST5150' } });
+    expect(submit).toHaveBeenCalled();
+  });
+
+  it('says so when Salla refuses, and does not check out', async () => {
+    const addItem = vi.fn(() => Promise.reject(new Error('out')));
+    const submit = vi.fn();
+    (window as unknown as { salla: unknown }).salla = { cart: { addItem, submit } };
+    const view = render(<Panel product={{ id: 5, options: [] }} />);
+    await act(async () => {
+      fireEvent.click(view.getByRole('button', { name: 'اشترِ الآن' }));
+    });
+    expect(submit).not.toHaveBeenCalled();
+    expect(view.getByRole('alert').textContent).toBe('ما قدرنا نكمل الطلب، جرّب مرة ثانية.');
+  });
+});

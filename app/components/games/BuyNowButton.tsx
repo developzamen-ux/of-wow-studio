@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { missingRequired, readFilledForm, type RequiredSource } from '../../lib/buyNow';
+
+type SallaCart = {
+  addItem: (item: { id: number | string; quantity: number; options?: Record<string, unknown> }) => Promise<unknown>;
+  submit: () => Promise<unknown> | unknown;
+};
+
+const cartOf = () => (window as unknown as { salla?: { cart?: SallaCart } }).salla?.cart;
+
+/**
+ * "Buy now" under Salla's form in the quick-buy panel. Disabled until every option Salla
+ * marks required is filled; then it adds the pack with the shopper's values and hands
+ * over to Salla's checkout (or its login step).
+ */
+export function BuyNowButton({
+  product,
+  formHost,
+}: {
+  product: RequiredSource & { id: number | string };
+  formHost: RefObject<HTMLElement | null>;
+}) {
+  const { t } = useTranslation();
+  const read = useCallback(() => {
+    const form = formHost.current?.querySelector('form');
+    if (!form) return null;
+    const quantity = (form.querySelector('[name="quantity"]') as { value?: unknown } | null)?.value;
+    return readFilledForm(new FormData(form).entries() as Iterable<[string, unknown]>, quantity);
+  }, [formHost]);
+  const [missing, setMissing] = useState<string[]>(() => missingRequired(product, { quantity: 1, options: {} }));
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const host = formHost.current;
+    if (!host) return;
+    const check = () => {
+      const filled = read();
+      if (filled) setMissing(missingRequired(product, filled));
+    };
+    check();
+    host.addEventListener('input', check);
+    host.addEventListener('change', check);
+    return () => {
+      host.removeEventListener('input', check);
+      host.removeEventListener('change', check);
+    };
+  }, [formHost, product, read]);
+
+  const buy = async () => {
+    const filled = read();
+    const cart = cartOf();
+    if (!filled || !cart) return;
+    const left = missingRequired(product, filled);
+    if (left.length) {
+      setMissing(left);
+      (formHost.current?.querySelector(`[name^="options[${left[0]}]"]`) as HTMLElement | null)?.focus();
+      return;
+    }
+    setBusy(true);
+    setFailed(false);
+    try {
+      await cart.addItem({ id: product.id, quantity: filled.quantity, options: filled.options });
+      await cart.submit();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const blocked = missing.length > 0;
+  return (
+    <div className="owq-buynow">
+      <button
+        type="button"
+        className="owq-buynow__btn"
+        disabled={blocked || busy}
+        aria-busy={busy || undefined}
+        aria-describedby={blocked ? 'owq-buynow-hint' : undefined}
+        onClick={() => void buy()}
+      >
+        {t('games.qb_buy_now', 'اشترِ الآن')}
+      </button>
+      {blocked && (
+        <p id="owq-buynow-hint" className="owq-buynow__hint">
+          {t('games.qb_fill_required', 'عبّ الحقول المطلوبة عشان تكمل.')}
+        </p>
+      )}
+      {failed && (
+        <p className="owq-buynow__hint owq-buynow__hint--error" role="alert">
+          {t('games.qb_buy_failed', 'ما قدرنا نكمل الطلب، جرّب مرة ثانية.')}
+        </p>
+      )}
+    </div>
+  );
+}
