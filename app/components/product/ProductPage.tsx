@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order';
 import { SallaOffer } from '@salla.sa/twilight-components-react/offer';
-import { SallaComments } from '@salla.sa/twilight-components-react/comments';
+import { ProductReviews } from './ProductReviews';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useProduct } from '@salla.sa/twilight-theme-engine/hooks/useProduct';
@@ -158,22 +158,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         scope={blockScope}
       />
 
-      {store.settings?.rating?.show_on_product && (
-        // `estimatedHeight="0"`: `RenderWhenVisible` hard-codes `min-height` on its
-        // wrapper section and never clears it, so the default 400px leaves an empty
-        // gap when the product has no reviews. Large `rootMargin` only — comments
-        // may be empty, so no reserved height. Comments size themselves once present.
-        <RenderWhenVisible
-          rootMargin={BELOW_FOLD_ROOT_MARGIN}
-          estimatedHeight="0px"
-          className="s-block--full-bg"
-        >
-          <div className="container ow-product-reviews">
-            <h2 className="ow-product-reviews__title">{t('games.product_reviews', 'تقييمات العملاء')}</h2>
-            <SallaComments key={commentsKey} itemId={product.id} type={'product' as never} hideTitle />
-          </div>
-        </RenderWhenVisible>
-      )}
+      <ProductReviews productId={product.id} refreshKey={commentsKey} />
 
       {/* App-block hook `product.single.before_product_recommendations` — between the reviews and related */}
       <BlockHookSlot

@@ -7,6 +7,7 @@ import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
 import { BuyNowButton } from './BuyNowButton';
+import { ProductReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
@@ -658,6 +659,8 @@ export function QuickBuy({
           </div>
         </aside>
       )}
+      {/* The chosen pack's customer reviews, as on its own product page. */}
+      {!embedded && !allSoldOut && <ProductReviews productId={selected.id} />}
     </div>
   );
 }
