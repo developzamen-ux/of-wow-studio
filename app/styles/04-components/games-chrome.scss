@@ -69,8 +69,9 @@
 
   @media (min-width: 768px) {
     /* The pill is absolutely positioned, so its end must clear the action icons
-       (about 335px with five merchant actions) instead of sliding under them. */
-    inset-inline: 26% max(335px, 30%);
+       (about 335px with five merchant actions) and its start the brand block
+       (about 120px) instead of sliding under them. */
+    inset-inline: max(120px, 16%) max(335px, 30%);
     block-size: 48px;
     border-radius: 999px;
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);

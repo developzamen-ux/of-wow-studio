@@ -1568,9 +1568,17 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 .qbp__guide { display: none; }
 
 @media (min-width: 1024px) and (min-height: 560px) {
-  .qbp--browse:has(.qbp__guide),
-  .owq--embedded:has(.qbp__guide) {
+  .qbp--browse:has(.qbp__guide) {
     padding-block-end: calc(156px + var(--ow-bottom-alert, 0px));
+  }
+
+  /* In the chosen category the guide flows under the pack card instead of
+     floating, so it never masks the show-all control. */
+  .owq--embedded .qbp__guide {
+    position: static;
+    inset-inline: auto;
+    inset-block-end: auto;
+    margin: 18px auto 0;
   }
 
   .qbp__guide {
