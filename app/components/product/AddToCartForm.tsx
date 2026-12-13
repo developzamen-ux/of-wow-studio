@@ -1,6 +1,7 @@
 import { SallaAddProductButton } from '@salla.sa/twilight-components-react/add-product-button';
 import { SallaButton } from '@salla.sa/twilight-components-react/button';
 import { SallaCountDown } from '@salla.sa/twilight-components-react/count-down';
+import { offerEndsDate } from '../../lib/offerEnds';
 import { SallaFileUpload } from '@salla.sa/twilight-components-react/file-upload';
 import { SallaGifting } from '@salla.sa/twilight-components-react/gifting';
 import { SallaMultipleBundleProduct } from '@salla.sa/twilight-components-react/multiple-bundle-product';
@@ -471,7 +472,10 @@ export function AddToCartForm({
     setActiveCollapse((current) => (current === id ? null : id));
   }, []);
 
+  const { t } = useTranslation();
   const hasPreorder = Boolean(product.has_preorder_campaign && product.preorder);
+  // A discount with an end date (Salla's `discount_ends`) counts down to it, as Salla's own themes do.
+  const offerEnds = product.is_on_sale ? offerEndsDate(product.discount_ends) : null;
 
   // The booking page collects its own order fields after the shopper selects Book now.
   const showProductOptions = product.type !== 'booking' && optionsReady;
@@ -525,6 +529,13 @@ export function AddToCartForm({
       />
 
       {formEndSlot}
+
+      {offerEnds && (
+        <section className="ow-offer-ends mt-5" aria-label={t('games.offer_ends', 'ينتهي العرض خلال')}>
+          <p className="ow-offer-ends__label">{t('games.offer_ends', 'ينتهي العرض خلال')}</p>
+          <SallaCountDown date={offerEnds} boxed labeled size="sm" color="light" boxColor="#9f1239" />
+        </section>
+      )}
 
       {hasPreorder ? (
         <section className="mt-5">

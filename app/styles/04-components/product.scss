@@ -1237,3 +1237,23 @@ salla-quick-buy apple-pay-button {
     }
   }
 }
+
+/* Offer end countdown (Salla's discount_ends) in the buy form. */
+.ow-offer-ends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in oklab, #e11d48 35%, white);
+  border-radius: 14px;
+  background: color-mix(in oklab, #e11d48 5%, white);
+
+  &__label {
+    margin: 0;
+    color: #9f1239;
+    font-size: 13px;
+    font-weight: 800;
+  }
+}
