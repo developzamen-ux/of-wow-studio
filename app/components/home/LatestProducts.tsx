@@ -6,6 +6,8 @@ import { parseNextPageToken, product } from '@salla.sa/twilight-theme-engine/api
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { ProductCard } from '../product';
 import { useProductCardLayout } from '../../hooks/useProductCardLayout';
+import { GamesGrid } from '../games/blocks/GamesGrid';
+import { isStarterHome } from '../../lib/starterHome';
 
 export interface LatestProductsProps {
   data: {
@@ -24,6 +26,15 @@ export interface LatestProductsProps {
  * list (solid add-to-cart button, wishlist in the footer).
  * Registered in `app/router.tsx`.
  *
+ * When the store has no blocks yet (a theme just installed), the engine draws this
+ * block alone with nothing but its `path`. That page would be a bare product list, so
+ * the games grid (the store's categories, as the `games-grid` block draws them by
+ * default) goes above it: a merchant sees the theme's home from the first visit,
+ * before placing any block.
+ *
+ * The block draws its own `container` (its section config in `app/router.tsx` has
+ * none), so the grid, which has its own, is not nested in a second one.
+ *
  * Upgrade notes: `FORKS.md`.
  */
 export function LatestProducts({ data }: LatestProductsProps) {
@@ -39,35 +50,39 @@ export function LatestProducts({ data }: LatestProductsProps) {
 
   return (
     <>
-      <div className="s-block__title">
-        <h2>{data.title || t('blocks.home.latest_products', 'Latest Products')}</h2>
-      </div>
-      <SallaProductsList<Product>
-        loader={loader}
-        mode="infinite"
-        itemsClassName={`s-products-list-${layout}-cards`}
-        skeleton={<ProductCardSkeleton />}
-        skeletonType="item"
-        skeletonCount={8}
-        empty={
-          <NoContent
-            icon="sicon-shopping-bag"
-            message={t('pages.categories.no_products', 'No products found in this category')}
-          />
-        }
-        t={(key, fallback) => t(key, fallback || key)}
-      >
-        {(products) =>
-          products.map((item, index) => (
-            <ProductCard
-              key={item.id}
-              product={item}
-              layout={layout}
-              imagePriority={!!data.priority && index < 2}
+      {isStarterHome(data) && <GamesGrid data={{ position: 0 }} />}
+      <div className="container">
+        <div className="s-block__title">
+          <h2>{data.title || t('blocks.home.latest_products', 'Latest Products')}</h2>
+        </div>
+        <SallaProductsList<Product>
+          loader={loader}
+          mode="infinite"
+          itemsClassName={`s-products-list-${layout}-cards`}
+          skeleton={<ProductCardSkeleton />}
+          skeletonType="item"
+          skeletonCount={8}
+          empty={
+            <NoContent
+              icon="sicon-shopping-bag"
+              message={t('pages.categories.no_products', 'No products found in this category')}
             />
-          ))
-        }
-      </SallaProductsList>
+          }
+          t={(key, fallback) => t(key, fallback || key)}
+        >
+          {(products) =>
+            products.map((item, index) => (
+              <ProductCard
+                key={item.id}
+                product={item}
+                layout={layout}
+                imagePriority={!!data.priority && index < 2}
+              />
+            ))
+          }
+        </SallaProductsList>
+      </div>
     </>
   );
 }
+

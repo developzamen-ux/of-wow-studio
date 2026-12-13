@@ -103,6 +103,12 @@ registerHomeComponentConfig({
   'games-hero': gamesBlock('s-block s-block--games-hero', 'clamp(220px, 28vw, 330px)'),
   'games-grid': gamesBlock('s-block s-block--games-grid', '560px'),
   'games-installment': gamesBlock('s-block s-block--games-installment', '340px'),
+  // The engine's entry wraps the block in `container`; the block now draws its own, so
+  // the games grid it shows on a store with no blocks is not nested in two.
+  'latest-products': {
+    className: 's-block s-block--latest-products mt-6 sm:mt-8',
+    height: '450px',
+  },
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,
