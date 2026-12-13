@@ -1318,6 +1318,15 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   padding-block: 0;
 }
 
+/* Narrow the desktop picker until there is an order panel to fill the second column. */
+@media (min-width: 1024px) {
+  .owq--embedded:not(.owq--show-panel) .owq-layout {
+    max-inline-size: 860px;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Same weight as the rules that pin Salla's bar on quick-buy pages. */
 html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   display: none !important;
