@@ -189,7 +189,10 @@ export function QuickBuy({
   // later pages arrive, not of the first page the loader brought.
   const firstAvailable = items.find((p) => !isSoldOut(p)) ?? items[0];
   const [selectedId, setSelectedId] = useState<string>('');
-  const selected = (selectedId && items.find((p) => String(p.id) === selectedId)) || firstAvailable;
+  const chosenProduct = items.find((p) => String(p.id) === selectedId);
+  const selected = chosenProduct ?? firstAvailable;
+  const explicitlyPicked = !embedded || !!chosenProduct;
+  const showPanel = explicitlyPicked || items.every(isSoldOut);
 
   // The list item has no options; the details carry them (the player ID field and so on).
   // Switching amounts keeps the current form on screen (dimmed, inert) until the
@@ -210,7 +213,7 @@ export function QuickBuy({
   );
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
-    enabled: !!selected,
+    enabled: !!selected && explicitlyPicked,
     placeholderData: (previous) => previous,
   });
   const queryClient = useQueryClient();
@@ -311,14 +314,14 @@ export function QuickBuy({
     : variants.length ? (variant && !variant.out ? variant.price : undefined) : priceOf(selected);
 
   const choose = (id: string) => {
-    shouldRevealPanel.current = id !== String(selected.id);
+    shouldRevealPanel.current = !explicitlyPicked || id !== String(selected.id);
     setSelectedId(id);
     // On the quick-buy page the picked pack folds into one line, as a step done.
     if (embedded) setFolded(true);
   };
 
   return (
-    <div className={`owq${embedded ? ' owq--embedded' : ' container'}`}>
+    <div className={`owq${embedded ? ' owq--embedded' : ' container'}${showPanel ? ' owq--show-panel' : ''}`}>
       {!embedded && <Breadcrumb page={page} />}
 
       {!embedded && (
@@ -368,7 +371,7 @@ export function QuickBuy({
               </>
             )}
           </p>
-          {!subs.length && !allSoldOut && !isSoldOut(selected) && (
+          {!subs.length && explicitlyPicked && !folded && !allSoldOut && !isSoldOut(selected) && (
             <p className="owq-hero__pick" aria-live="polite">
               <span className="owq-hero__pick-what">{what}</span>
               {packPrice != null && <bdi className="owq-hero__pick-price">{format(packPrice)}</bdi>}
@@ -432,7 +435,7 @@ export function QuickBuy({
                   <button
                     type="button"
                     className="owq-option"
-                    aria-pressed={!out && id === String(selected.id)}
+                    aria-pressed={explicitlyPicked && !out && id === String(selected.id)}
                     disabled={out}
                     onClick={() => choose(id)}
                     onPointerEnter={() => prefetch(id)}
@@ -488,7 +491,7 @@ export function QuickBuy({
           </section>
         )}
 
-        <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
+        {showPanel && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
           <h2 id="owq-buy" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">
               {group?.installment && cashTab ? 3 : 2}
@@ -539,7 +542,7 @@ export function QuickBuy({
               {idHelp.image && <Image src={idHelp.image} alt={t('games.qb_where_id_alt', 'مكان الآيدي داخل اللعبة')} width={480} height={270} />}
             </details>
           )}
-          {details.data ? (
+          {allSoldOut && !explicitlyPicked ? null : details.data ? (
             <div
               ref={formHost}
               className={`owq-form${updating ? ' is-updating' : ''}`}
@@ -583,7 +586,7 @@ export function QuickBuy({
               <span />
             </div>
           )}
-        </section>
+        </section>}
       </div>
       )}
     </div>

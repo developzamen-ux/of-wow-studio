@@ -467,7 +467,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     }
   }
 
-  .owr-app:has(.owq--embedded) {
+  .owr-app:has(.owq--embedded.owq--show-panel) {
     .mobile-bottom-bar,
     .mobile-bottom-bar-scrim {
       display: none !important;

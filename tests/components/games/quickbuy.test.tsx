@@ -268,6 +268,9 @@ describe('QuickBuy', () => {
       </QueryClientProvider>
     );
     expect(view.queryByTestId('crumb')).toBeNull();
+    expect(amounts(view).every((button) => button.getAttribute('aria-pressed') === 'false')).toBe(true);
+    expect(view.queryByTestId('buy-form')).toBeNull();
+    expect(view.queryByRole('button', { name: 'أضف وادفع' })).toBeNull();
     fireEvent.click(amounts(view)[1]);
     const picked = view.container.querySelector('.owq-picked')!;
     expect(picked.textContent).toContain('20 شدة');
