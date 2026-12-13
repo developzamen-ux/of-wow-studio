@@ -593,6 +593,27 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 }
 
+/* Embedded quick buy on desktop: one centered lane, choices then the order
+   panel below them, instead of two columns. */
+@media (min-width: 1024px) {
+  .owq--embedded .owq-layout {
+    grid-template-columns: minmax(0, 700px);
+    justify-content: center;
+  }
+
+  .owq--embedded .owq-layout > .owq-panel {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+
+  /* On desktop the panel above the buttons already names the pack, its image
+     and the total; the pinned bar's summary line repeats them. */
+  .owq--embedded .owq-buynow--sticky .owq-buynow__summary {
+    display: none;
+  }
+}
+
 /* One selected look at every width: navy ring on a pale violet wash. */
 .owq-option[aria-pressed='true'] {
   border: 2px solid color-mix(in oklab, var(--color-primary) 70%, black);
@@ -1462,6 +1483,14 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   gap: 8px;
   margin-block-end: 10px;
   font-size: 14px;
+}
+
+.owq-buynow__thumb {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 10px;
+  object-fit: cover;
 }
 
 .owq-buynow__what {

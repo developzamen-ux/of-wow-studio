@@ -593,6 +593,15 @@ export function QuickBuy({
                         sticky: true,
                         summary: (
                           <>
+                            {!isPlaceholder(selected.image?.url) && (
+                              <Image
+                                src={selected.image!.url}
+                                alt=""
+                                width={40}
+                                height={40}
+                                className="owq-buynow__thumb"
+                              />
+                            )}
                             <span className="owq-buynow__what">
                               {title} · {what}
                             </span>
