@@ -132,22 +132,13 @@ function CartPageContent({ page }: CartPageProps) {
 
       <HookSlot name="cart:start" />
 
-      <div className="pt-5 flex flex-col items-start lg:flex-row pb-6 lg:pb-20">
-        <div className="main-content w-full lg:w-[calc(100%-384px)]">
+      <div className="ow-cart pt-5 flex flex-col items-start lg:flex-row pb-6 lg:pb-20">
+        <div className="main-content ow-cart__items w-full lg:w-[calc(100%-384px)]">
           <HookSlot name="cart:items.start" context={{ cartItems: cartData.items }} />
 
-          <div className="cart-titles hidden md:flex rtl:space-x-reverse md:space-x-12 items-center border-b border-gray-200 pb-4 text-sm font-bold text-gray-900 mb-5">
-            <span className="flex-1">
-              {t('blocks.cart.products', 'Products')} ({cartData.items.length})
-            </span>
-            <span className="flex gap-6 md:gap-8">
-              <span className="w-[120px] text-center">
-                {t('pages.products.quantity', 'Quantity')}
-              </span>
-              <span>{t('blocks.cart.item_total', 'Total')}</span>
-              <span className="w-5" aria-hidden="true"></span>
-            </span>
-          </div>
+          <h2 className="ow-cart__title">
+            {t('blocks.cart.products', 'Products')} <span>({cartData.items.length})</span>
+          </h2>
 
           {cartData.items.map((item, index) => (
             <CartItem key={item.id} item={item} isFirst={index === 0} onMutated={refetchCart} />

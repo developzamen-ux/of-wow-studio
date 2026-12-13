@@ -2,22 +2,8 @@
   Cart page — column-heading row above flat item rows.
   Markup: app/components/cart/{CartPage,CartItem}.tsx
 */
-.cart-titles {
-  span span:first-child {
-    @apply w-[120px] text-center;
-  }
-}
 
 .cart-item {
-  &__controls {
-    @apply md:justify-end;
-  }
-
-  /* line the stepper up under the "Quantity" heading (fixed 120px column) */
-  &__controls .s-quantity-input .s-quantity-input-container {
-    @apply w-[120px];
-  }
-
   &__delete {
     @apply w-5;
 
@@ -41,12 +27,6 @@
   }
 }
 
-/* A cart item's options, in the panel or plain (ProductOptionsPanel,
-   options-panel.scss), line up with the item's name: image 96px + 16px gap. */
-.cart-item .options-panel,
-.cart-item .options-plain {
-  @apply lg:ms-[112px];
-}
 
 /*
   Sidebar cards (engine): the Order Summary box (`… transition-height`) and the
@@ -99,5 +79,276 @@ salla-list-tile.s-gifting-widget .s-list-tile-item-content::before{
     /* The row's `space-x-4` gives every item after the first an inline
        margin; on its own line the actions start at the edge. */
     margin-inline: 0 !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cart items as cards: picture, name and unit price, then the line total with
+   the quantity and delete beside it; the item's fields (a player ID…) run the
+   card's full width under a divider. No column headings to line up.
+   --------------------------------------------------------------------------- */
+.ow-cart__title {
+  margin-block-end: 14px;
+  font-size: 18px;
+  font-weight: 800;
+
+  span {
+    font-weight: 600;
+    opacity: 0.55;
+  }
+}
+
+.ow-cart__items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  > form {
+    margin: 0;
+  }
+}
+
+.ow-cart-item {
+  padding: 14px;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 10%, #e5e7eb);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(17 12 46 / 0.04);
+
+  @media (min-width: 768px) {
+    padding: 16px 18px;
+  }
+}
+
+.ow-cart-item__main {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-areas:
+    'media info'
+    'side side';
+  gap: 12px 14px;
+  align-items: center;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    grid-template-areas: 'media info side';
+  }
+}
+
+.ow-cart-item__media {
+  position: relative;
+  display: grid;
+  grid-area: media;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--color-primary) 7%, #f3f4f6);
+}
+
+.ow-cart-item__image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.ow-cart-item__placeholder {
+  color: color-mix(in oklab, var(--color-primary) 55%, #9ca3af);
+  font-size: 26px;
+}
+
+.ow-cart-item__free {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding-block: 2px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ow-cart-item__info {
+  grid-area: info;
+  min-inline-size: 0;
+}
+
+.ow-cart-item__name {
+  display: -webkit-box;
+  overflow: hidden;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ow-cart-item__side {
+  display: flex;
+  grid-area: side;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed color-mix(in oklab, var(--color-primary) 12%, #e5e7eb);
+
+  @media (min-width: 768px) {
+    flex-direction: row-reverse;
+    gap: 20px;
+    padding-block-start: 0;
+    border: 0;
+  }
+}
+
+.ow-cart-item__total {
+  min-inline-size: 84px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  text-align: end;
+}
+
+.ow-cart-item__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  /* One quiet pill: both buttons alike, the number between them. */
+  .s-quantity-input-container {
+    display: flex;
+    align-items: center;
+    inline-size: 112px;
+    block-size: 40px;
+    padding: 3px;
+    border: 1px solid color-mix(in oklab, var(--color-primary) 14%, #e5e7eb);
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  .s-quantity-input-button.s-quantity-input-button {
+    inline-size: 32px;
+    block-size: 32px;
+    min-inline-size: 32px !important;
+    min-block-size: 32px !important;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-primary) 8%, #f3f4f6);
+    color: var(--color-primary);
+    fill: var(--color-primary);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--color-primary) 16%, #f3f4f6);
+      color: var(--color-primary);
+      fill: var(--color-primary);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+
+    svg {
+      inline-size: 14px;
+      block-size: 14px;
+    }
+  }
+
+  .s-quantity-input-input {
+    flex: 1;
+    min-inline-size: 0;
+    border: 0;
+    background: transparent;
+    font-weight: 800;
+    text-align: center;
+  }
+}
+
+.ow-cart .cart-item__delete {
+  border-radius: 999px;
+  color: #9ca3af;
+
+  &:hover:not(:disabled) {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+}
+
+/* Coupon: the apply button sits inside the field's pill, the same height line. */
+.ow-cart #coupon-input {
+  min-block-size: 48px;
+  padding-inline-start: 16px;
+  padding-inline-end: 104px;
+  border-radius: 999px;
+}
+
+.ow-cart #coupon-input + .s-button-wrap .s-button-element.s-button-element {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-end: 4px;
+  inline-size: auto;
+  min-block-size: 0 !important;
+  block-size: auto;
+  padding-inline: 20px !important;
+  box-shadow: none;
+  font-size: 14px !important;
+}
+
+/* The checkout button: solid and calm, no floating shadow. */
+.owr-app .ow-cart #cart-submit {
+  box-shadow: none;
+
+  &:hover {
+    box-shadow: none;
+  }
+}
+
+/* The fields Salla asks for (player ID…): the card's full width, under a line. */
+.ow-cart-item__options {
+  margin-block-start: 14px;
+  padding-block-start: 14px;
+  border-block-start: 1px dashed color-mix(in oklab, var(--color-primary) 12%, #e5e7eb);
+
+  /* Salla lays each option out as label | field; here the label sits above a
+     full-width field, like a form, so a long ID has room. */
+  .s-product-options-option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .s-product-options-option-content,
+  .s-product-options-text,
+  :is(input, textarea, select) {
+    inline-size: 100%;
+  }
+
+  :is(input, textarea, select) {
+    min-block-size: 46px;
+    border-radius: 12px;
+  }
+}
+
+/* The summary: one clean card that stays in view beside the items on desktop. */
+.ow-cart .shadow-default.transition-height {
+  border: 1px solid color-mix(in oklab, var(--color-primary) 10%, #e5e7eb);
+  border-radius: 18px;
+  background: #fff;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    inset-block-start: 96px;
+  }
+}
+
+.dark {
+  .ow-cart-item,
+  .ow-cart .shadow-default.transition-height {
+    border-color: rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  .ow-cart-item__media {
+    background: rgb(255 255 255 / 0.06);
   }
 }

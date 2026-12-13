@@ -26,6 +26,10 @@ interface CartItemProps {
  *    button in the corner.
  * Upgrade notes: `FORKS.md`.
  */
+/** A real picture, not Salla's default placeholder artwork. */
+const hasImage = (src: string | undefined | null): src is string =>
+  !!src && !/\/themes\/default\/|\/placeholder\.[^/?]+(?:[?#]|$)/i.test(src);
+
 function toNumber(value: number | Money | undefined): number | undefined {
   if (value === undefined) return undefined;
   if (typeof value === 'number') return value;
@@ -162,11 +166,9 @@ function CartItemInfo({ item }: { item: CartItemType }) {
 
   return (
     <div className="space-y-1">
-      <div className="text-gray-900 leading-6 text-lg font-bold">
-        <Link to={item.url} className="text-base">
-          {item.product_name}
-        </Link>
-      </div>
+      <Link to={item.url} className="ow-cart-item__name">
+        {item.product_name}
+      </Link>
 
       <div className="flex items-center gap-2 flex-wrap">
         {item.offer && (
@@ -359,63 +361,66 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
 
   return (
     <form ref={formRef} onChange={handleChange} id={`item-${item.id}`}>
-      <section className="cart-item relative border-b border-gray-200 pb-6 mb-6">
+      <section className="cart-item ow-cart-item">
         <input type="hidden" name="id" value={item.id} />
 
-        <div className="md:flex rtl:space-x-reverse md:space-x-12 items-start justify-between mb-4 last:mb-0">
-          <div className="flex flex-1 rtl:space-x-reverse space-x-4">
-            <Link to={item.url} className="relative overflow-hidden shrink-0">
+        <div className="ow-cart-item__main">
+          <Link to={item.url} className="ow-cart-item__media" aria-label={item.product_name}>
+            {hasImage(item.product_image) ? (
               <Image
                 src={item.product_image}
-                alt={item.product_name}
-                className="flex-none w-24 h-20 object-center object-cover"
-                aspectRatio="6/5"
+                alt=""
+                className="ow-cart-item__image"
+                aspectRatio="1/1"
                 priority={isFirst}
               />
+            ) : (
+              // No picture from the merchant: a plain tile, never a broken image.
+              <i className="sicon-shopping-bag ow-cart-item__placeholder" />
+            )}
 
-              {isFreeProduct && (
-                <div className="free-ribbon absolute top-[11px] right-[-38px] w-32 bg-red-600 text-white text-xs font-bold text-center py-1 rotate-45 shadow-md">
-                  {t('pages.loyalty_program.free_product', 'Free')}
-                </div>
-              )}
-            </Link>
+            {isFreeProduct && (
+              <span className="ow-cart-item__free">{t('pages.loyalty_program.free_product', 'Free')}</span>
+            )}
+          </Link>
 
+          <div className="ow-cart-item__info">
             <CartItemInfo item={item} />
           </div>
 
-          <div className="cart-item__controls mt-5 md:mt-0 flex gap-6 md:gap-8 justify-between items-center md:items-start">
-            <CartItemQuantity
-              item={item}
-              disabled={deleting}
-              onChange={changeQuantity}
-              onRemoveRequest={isLoggedIn ? requestRemove : undefined}
-            />
-
-            <p className="flex-none font-bold">
-              {/* label shows on mobile only — desktop has the column heading */}
-              <span className="md:hidden">{t('blocks.cart.item_total', 'Total')}: </span>
-              <span className="inline-block item-total">{cartItemTotalLabel(item, format, t)}</span>
+          <div className="ow-cart-item__side">
+            <p className="ow-cart-item__total">
+              <span className="sr-only">{t('blocks.cart.item_total', 'Total')}: </span>
+              <span className="item-total">{cartItemTotalLabel(item, format, t)}</span>
             </p>
-
-            <button
-              type="button"
-              className="cart-item__delete shrink-0 text-gray-400 transition-colors hover:text-red-600"
-              aria-label={t('common.elements.remove', 'Remove from the cart')}
-              aria-busy={deleting}
-              disabled={deleting}
-              onClick={requestRemove}
-            >
-              {deleting ? (
-                <span className="cart-item__delete-spinner" aria-hidden="true" />
-              ) : (
-                <Delete01Icon aria-hidden="true" className="h-5 w-5" />
-              )}
-            </button>
+            <div className="ow-cart-item__controls">
+              <CartItemQuantity
+                item={item}
+                disabled={deleting}
+                onChange={changeQuantity}
+                onRemoveRequest={isLoggedIn ? requestRemove : undefined}
+              />
+              <button
+                type="button"
+                className="cart-item__delete"
+                aria-label={t('common.elements.remove', 'Remove from the cart')}
+                aria-busy={deleting}
+                disabled={deleting}
+                onClick={requestRemove}
+              >
+                {deleting ? (
+                  <span className="cart-item__delete-spinner" aria-hidden="true" />
+                ) : (
+                  <Delete01Icon aria-hidden="true" className="h-5 w-5" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
         {item.options && item.options.length > 0 && (
           // The cart API sends the full option objects `<salla-product-options>` renders.
+          <div className="ow-cart-item__options">
           <ProductOptionsPanel options={item.options as unknown as PanelOption[]}>
             {/* Raw element, not the React wrapper: the wrapper assigns `options` after the
                 element's constructor has run, so it falls back to fetching the product's
@@ -428,6 +433,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
               product-id={item.product_id}
             />
           </ProductOptionsPanel>
+          </div>
         )}
       </section>
 
