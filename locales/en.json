@@ -212,5 +212,7 @@
   "games.ids_forget": "Remove ID",
   "games.ids_save": "Save",
   "games.ids_offer": "Save this ID for next time?",
-  "games.ids_not_now": "Not now"
+  "games.ids_not_now": "Not now",
+  "games.footer_download_app": "Get our app",
+  "games.footer_contact_us": "Contact us"
 }

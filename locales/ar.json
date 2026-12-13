@@ -212,5 +212,7 @@
   "games.ids_forget": "احذف الآيدي",
   "games.ids_save": "احفظ",
   "games.ids_offer": "نحفظ الآيدي للمرة الجاية؟",
-  "games.ids_not_now": "مو الحين"
+  "games.ids_not_now": "مو الحين",
+  "games.footer_download_app": "حمّل التطبيق",
+  "games.footer_contact_us": "تواصل معنا"
 }

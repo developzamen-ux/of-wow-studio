@@ -196,3 +196,86 @@ body.footer-is-dark .store-footer {
     padding-block-end: var(--ow-bottom-alert, 0px);
   }
 }
+
+/* Columns layout as on the leading stores: the store's mark and registrations, then
+   «تواصل معنا», «روابط مهمة» and «حمّل التطبيق», each a titled column. A column the
+   store has no data for is not rendered, and the rest share the row. */
+.store-footer__grid {
+  display: grid;
+  gap: 28px 40px;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  }
+
+  .store-footer__id {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.store-footer__col-title {
+  margin-block-end: 16px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Contacts: one channel per row, its icon in a soft square. */
+.store-footer__contacts-col {
+  .s-contacts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .s-contacts-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+    direction: ltr;
+    justify-content: flex-end;
+    unicode-bidi: plaintext;
+  }
+
+  .s-contacts-icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+    border: 1px solid rgb(0 0 0 / 0.08);
+  }
+}
+
+/* Important links: two columns of plain links. */
+.store-footer__menu--grid .s-menu-footer-list,
+.store-footer__basic-links--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 12px 40px;
+}
+
+.store-footer__menu--grid .s-menu-footer-item,
+.store-footer__basic-links--grid a {
+  font-size: 14.5px;
+  font-weight: 600;
+  opacity: 0.88;
+
+  &:hover {
+    opacity: 1;
+    color: var(--gx-accent);
+  }
+}
+
+.store-footer__apps-col .s-apps-icons-title {
+  margin-block-end: 14px;
+  font-size: 16px;
+  font-weight: 800;
+}

@@ -598,6 +598,21 @@
       translate: 0 -50%;
     }
 
+    /* In the «روابط مهمة» column the links are a list: no dots, no side padding. */
+    .store-footer__menu--grid .s-menu-footer-item,
+    .store-footer__basic-links--grid a {
+      padding-inline: 0 !important;
+
+      &::before {
+        display: none !important;
+      }
+    }
+
+    .store-footer__contacts-col .s-contacts-icon {
+      border-color: var(--px-hair);
+      background: var(--px-glass);
+    }
+
     /* Registration badges: icons with a faint glow. */
     .store-footer__trust :is(img, svg) {
       filter: drop-shadow(0 0 8px color-mix(in srgb, var(--px-glow) 25%, transparent));

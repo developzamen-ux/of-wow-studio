@@ -21,7 +21,7 @@ import { menu } from '@salla.sa/twilight-theme-engine/api/menu';
  * which every Salla store has, so the row is never empty. Loyalty shows only when the
  * store runs it.
  */
-function FooterInlineLinks() {
+function FooterInlineLinks({ variant = 'row' }: { variant?: 'row' | 'grid' } = {}) {
   const { store } = useTwilight();
   const { t, locale } = useTranslation();
   const { data: items, isSuccess } = useQuery({
@@ -30,7 +30,7 @@ function FooterInlineLinks() {
     staleTime: 5 * 60 * 1000,
   });
   if (!isSuccess || items?.length) {
-    return <SallaMenu source="footer" className="store-footer__menu store-footer__menu--row" suppressHydrationWarning />;
+    return <SallaMenu source="footer" className={`store-footer__menu store-footer__menu--${variant}`} suppressHydrationWarning />;
   }
   const links = [
     { to: '/account/orders', label: t('games.footer_orders', 'طلباتي') },
@@ -39,7 +39,7 @@ function FooterInlineLinks() {
     { to: '/account/profile', label: t('common.titles.my_account', 'حسابي') },
   ];
   return (
-    <ul className="store-footer__basic-links" data-testid="footer-basic-links">
+    <ul className={`store-footer__basic-links store-footer__basic-links--${variant}`} data-testid="footer-basic-links">
       {links.map((l) => (
         <li key={l.to}>
           <Link to={l.to}>{l.label}</Link>
@@ -198,11 +198,16 @@ function firstText(...values: unknown[]): string | undefined {
 function FooterCr({ dark }: { dark: boolean }) {
   const { store, theme } = useTwilight();
   const { t } = useTranslation();
+  // In KSA `<salla-trust-badges>` already shows the numbers registered with Salla: showing
+  // them here too printed «السجل التجاري» twice. There only the theme's fallback is ours.
+  const sallaShowsThem = store.store_country === 'SA';
   const cr = firstText(
-    store.settings?.commercial_number,
-    (theme.settings as { cr_number?: unknown } | undefined)?.cr_number,
+    sallaShowsThem ? undefined : store.settings?.commercial_number,
+    sallaShowsThem && store.settings?.commercial_number
+      ? undefined
+      : (theme.settings as { cr_number?: unknown } | undefined)?.cr_number,
   );
-  const freelance = firstText(store.settings?.freelance_number);
+  const freelance = sallaShowsThem ? undefined : firstText(store.settings?.freelance_number);
   return (
     <>
       {cr && <FooterRegistration dark={dark} kind="commercial" label={t('games.cr_number', 'السجل التجاري')} number={cr} />}
@@ -271,6 +276,16 @@ function FooterLinksMenu({
   );
 }
 
+/** The store's app links, without the ones that are Salla's own app (which Salla fills in
+ *  for a store with no app of its own). Null when none is left. */
+export function storeOwnApps<T extends object>(apps: T | undefined | null): Partial<T> | null {
+  if (!apps) return null;
+  const own = Object.fromEntries(
+    Object.entries(apps).filter(([, url]) => typeof url === 'string' && url.trim() && !/salla/i.test(url))
+  ) as Partial<T>;
+  return Object.keys(own).length ? own : null;
+}
+
 /** App-store / Google-Play buttons. Hidden unless the merchant turns on
  *  `footer_show_apps`: Salla fills `store.apps` with its own app links for stores that
  *  have no app of their own. Nothing shows -- not even the wrapping div -- when the
@@ -280,15 +295,16 @@ function FooterApps({ className }: { className: string }) {
   const { t } = useTranslation();
   // The web component fills its light DOM before React hydrates the footer, a hydration error.
   const isClient = useIsClient();
-  if ((theme.settings as { footer_show_apps?: unknown } | undefined)?.footer_show_apps !== true) return null;
-  if (!store.apps?.appstore && !store.apps?.googleplay) return null;
+  if ((theme.settings as { footer_show_apps?: unknown } | undefined)?.footer_show_apps === false) return null;
+  const apps = storeOwnApps(store.apps);
+  if (!apps) return null;
 
   return (
     <div data-testid="store-footer-apps" className={`store-footer__apps ${className}`}>
       {isClient && (
         <SallaAppsIcons
-          apps={store.apps}
-          appsTitle={t('blocks.footer.download_apps', 'Get our apps')}
+          apps={apps}
+          appsTitle={t('games.footer_download_app', 'حمّل التطبيق')}
         />
       )}
     </div>
@@ -354,6 +370,37 @@ function FooterContacts({ className }: { className: string }) {
   );
 }
 
+/** «تواصل معنا» as its own column: each channel the store set (WhatsApp, mobile, phone,
+ *  email, Telegram…) on its own row with its icon. Nothing when the store has none. */
+function FooterContactsColumn({ dark }: { dark: boolean }) {
+  const { store } = useTwilight();
+  const { t } = useTranslation();
+  const isClient = useIsClient();
+  const contacts = store.contacts as Record<string, unknown> | undefined;
+  if (!contacts || !Object.values(contacts).some((v) => typeof v === 'string' && v.trim())) return null;
+  return (
+    <div className="store-footer__col store-footer__contacts-col">
+      <h3 className={`store-footer__col-title ${dark ? 'text-white' : 'text-gray-900'}`}>
+        {t('games.footer_contact_us', 'تواصل معنا')}
+      </h3>
+      {isClient && <SallaContacts contacts={store.contacts} hideTitle />}
+    </div>
+  );
+}
+
+/** «روابط مهمة»: the footer menu (or the shopper's pages) as a two-column list. */
+function FooterLinksColumn({ dark }: { dark: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <div className="store-footer__col store-footer__links-col">
+      <h3 className={`store-footer__col-title ${dark ? 'text-white' : 'text-gray-900'}`}>
+        {t('blocks.footer.important_links', 'روابط مهمة')}
+      </h3>
+      <FooterInlineLinks variant="grid" />
+    </div>
+  );
+}
+
 /** Centered layout: logo, description, contacts, social, footer menu, trust
  *  badges and app buttons stacked as one centered column. */
 function FooterCenteredBody({ inSheet, isDark }: { inSheet: boolean; isDark: boolean }) {
@@ -384,16 +431,16 @@ function FooterCenteredBody({ inSheet, isDark }: { inSheet: boolean; isDark: boo
 function FooterColumnsBody({ inSheet, isDark }: { inSheet: boolean; isDark: boolean }) {
   return (
     <div className="container">
-      <div className="store-footer__row">
-        <div className="store-footer__id">
+      <div className="store-footer__grid">
+        <div className="store-footer__id store-footer__col">
           <FooterLogo className="" />
           <SallaSocial className="store-footer__social" />
           <FooterTrust dark={isDark} centered={false} />
         </div>
-        {!inSheet && <FooterInlineLinks />}
+        <FooterContactsColumn dark={isDark} />
+        {!inSheet && <FooterLinksColumn dark={isDark} />}
+        <FooterApps className="store-footer__col store-footer__apps-col" />
       </div>
-      <FooterContacts className="store-footer__contacts-row" />
-      <FooterApps className="store-footer__apps-row" />
     </div>
   );
 }

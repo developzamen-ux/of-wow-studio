@@ -805,9 +805,9 @@
             "icon": "sicon-toggle-off",
             "id": "footer_show_apps",
             "label": "إظهار أزرار تحميل التطبيق",
-            "description": "فعّلها فقط إذا كان للمتجر تطبيق خاص على App Store أو Google Play.",
-            "value": false,
-            "selected": false,
+            "description": "تظهر أزرار App Store وGoogle Play إذا كان للمتجر تطبيق خاص به. أطفئها لإخفائها.",
+            "value": true,
+            "selected": true,
             "required": false,
             "groups": [
                 "footer"

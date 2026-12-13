@@ -144,15 +144,25 @@ describe('Footer', () => {
     expect(container.querySelector('.store-footer__cr')).toBeNull();
   });
 
-  it('shows the store contacts as one compact row under the footer row', () => {
+  it('gives the store contacts their own «تواصل معنا» column, one row per channel', () => {
     renderFooter();
-    expect(screen.getByTestId('contacts-row')).toBeTruthy();
+    expect(screen.getByText('تواصل معنا')).toBeTruthy();
+    expect(screen.getByTestId('contacts-list')).toBeTruthy();
   });
 
-  it('drops the contacts row when the store has no phone or email', () => {
+  it('drops the contacts column when the store has no contact at all', () => {
     state.store = { name: 'Acme', contacts: {} };
     renderFooter();
-    expect(screen.queryByTestId('contacts-row')).toBeNull();
+    expect(screen.queryByTestId('contacts-list')).toBeNull();
+    expect(screen.queryByText('تواصل معنا')).toBeNull();
+  });
+
+  it('shows only the store\'s own app links, not Salla\'s', async () => {
+    const { storeOwnApps } = await import('../../../app/components/layout/Footer');
+    expect(storeOwnApps({ appstore: 'https://apps.apple.com/sa/app/of-wow/id1', googleplay: 'https://play.google.com/store/apps/details?id=sa.salla.app' }))
+      .toEqual({ appstore: 'https://apps.apple.com/sa/app/of-wow/id1' });
+    expect(storeOwnApps({ googleplay: 'https://play.google.com/store/apps/details?id=com.salla.x' })).toBeNull();
+    expect(storeOwnApps(undefined)).toBeNull();
   });
 
   it('lays the merchant footer menu inline when it has links', async () => {
