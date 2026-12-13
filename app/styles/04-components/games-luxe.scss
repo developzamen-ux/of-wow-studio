@@ -646,6 +646,22 @@
     }
   }
 
+  /* ---- Phone page title bar (search, account, quick buy…) -------------------- */
+  .mobile-page-title {
+    border-color: var(--px-hair) !important;
+    background: rgb(10 9 18 / 0.85) !important;
+    backdrop-filter: saturate(140%) blur(16px);
+    color: var(--px-text) !important;
+
+    .mobile-page-title__text {
+      color: var(--px-text) !important;
+    }
+
+    .mobile-page-title__back {
+      color: var(--px-glow) !important;
+    }
+  }
+
   /* ---- Footer ---------------------------------------------------------------- */
   .store-footer--ofwow {
     box-shadow: none !important;
