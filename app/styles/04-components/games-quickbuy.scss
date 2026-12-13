@@ -2093,3 +2093,249 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     }
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Multi-pick: several packs into the cart at once, the shared fields typed once.
+   --------------------------------------------------------------------------- */
+.owq-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 14px;
+
+  .owq-step {
+    margin: 0;
+  }
+}
+
+.owq-multi-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  padding: 6px 12px;
+  border: 1.5px solid var(--owq-line, #e5e7eb);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--owq-ink, inherit);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-reverse, #fff);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.owq-multi__lead {
+  margin: -6px 0 12px;
+  color: var(--owq-muted, #6b7280);
+  font-size: 13px;
+}
+
+.owq-option {
+  position: relative;
+}
+
+/* An empty box in multi-pick, ticked once the pack is in the selection. */
+.owq-option__check {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: 10px;
+  inline-size: 18px;
+  block-size: 18px;
+  border: 1.5px solid var(--owq-line, #d1d5db);
+  border-radius: 6px;
+  background: #fff;
+
+  .owq-option[aria-pressed='true'] & {
+    border-color: var(--color-primary);
+    background: var(--color-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 13px no-repeat;
+  }
+}
+
+.owq-multi__empty,
+.owq-multi__done {
+  padding: 14px;
+  border: 1.5px dashed var(--owq-line, #e5e7eb);
+  border-radius: 14px;
+  color: var(--owq-muted, #6b7280);
+  font-size: 14px;
+  text-align: center;
+}
+
+.owq-multi__done {
+  border-style: solid;
+  border-color: color-mix(in oklab, #16a34a 40%, white);
+  color: #15803d;
+  font-weight: 700;
+}
+
+.owq-multi__lines {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.owq-multi__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1.5px solid var(--owq-line, #e5e7eb);
+  border-radius: 14px;
+  background: var(--owq-wash, #fafafa);
+
+  &.is-failed {
+    border-color: #e57373;
+  }
+}
+
+.owq-multi__thumb {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.owq-multi__what {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: 2px;
+
+  strong {
+    overflow: hidden;
+    color: var(--owq-ink, inherit);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  bdi {
+    color: var(--owq-muted, #6b7280);
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+.owq-multi__note {
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.owq-multi__qty {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border: 1.5px solid var(--owq-line, #e5e7eb);
+  border-radius: 999px;
+  background: #fff;
+
+  button {
+    display: grid;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 999px;
+    color: var(--owq-ink, inherit);
+    font-size: 18px;
+    font-weight: 800;
+
+    &:disabled {
+      opacity: 0.35;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+    }
+  }
+
+  output {
+    min-inline-size: 22px;
+    font-weight: 800;
+    text-align: center;
+  }
+}
+
+.owq-multi__fields {
+  display: grid;
+  gap: 10px;
+  margin-block-end: 4px;
+}
+
+.owq-multi__field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+
+  b {
+    color: #c0392b;
+  }
+
+  input,
+  textarea {
+    inline-size: 100%;
+    min-block-size: 46px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--owq-line, #e5e7eb);
+    border-radius: 12px;
+    background: #fff;
+    color: inherit;
+    font-weight: 500;
+
+    &:focus {
+      border-color: var(--color-primary);
+      outline: none;
+    }
+  }
+}
+
+.owq-multi__shared {
+  color: var(--owq-muted, #6b7280);
+  font-size: 12.5px;
+}
+
+/* The pinned bar's count and total stay: unlike one pack, nothing above repeats them. */
+.owq--embedded .owq-multi .owq-buynow--sticky .owq-buynow__summary {
+  display: flex;
+}
+
+.dark {
+  .owq-multi__qty,
+  .owq-multi__field input,
+  .owq-multi__field textarea,
+  .owq-option__check {
+    border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
+    background: color-mix(in oklab, var(--color-primary) 8%, #1b1d22);
+    color: inherit;
+  }
+
+  .owq-multi__line {
+    border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
+    background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
+  }
+
+  .owq-multi__qty button,
+  .owq-multi__what strong,
+  .owq-multi-toggle:not([aria-pressed='true']) {
+    color: #f1f3f5;
+  }
+}
+
+.owq-multi .owq-buynow__actions {
+  display: grid;
+  gap: 8px;
+}
