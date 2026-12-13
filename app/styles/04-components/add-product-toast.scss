@@ -13,7 +13,8 @@
   }
 
   @media (min-width: 768px) {
-    @apply w-[400px] rounded;
+    @apply w-[400px];
+    border-radius: 20px;
     top: 1rem;
     left: auto;
     right: auto;
@@ -38,11 +39,11 @@
   }
 
   &__progress {
-    @apply h-2 w-full bg-gray-100;
+    @apply h-1 w-full bg-gray-100 rounded-full overflow-hidden;
   }
 
   &__progress-bar {
-    @apply h-full bg-green-500;
+    @apply h-full bg-green-500 rounded-full;
     transition: width 50ms linear;
   }
 
@@ -83,7 +84,8 @@
   }
 
   &__image {
-    @apply flex-shrink-0 w-20 h-20 rounded object-contain overflow-hidden bg-gray-50 border border-gray-100;
+    @apply flex-shrink-0 w-20 h-20 object-contain overflow-hidden bg-gray-50 border border-gray-100;
+    border-radius: 14px;
 
     img {
       @apply w-full h-full object-contain;
@@ -155,7 +157,8 @@
   }
 
   &__button {
-    @apply flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-none text-sm font-medium transition-colors;
+    @apply flex-1 flex items-center justify-center gap-2 py-3 px-4 text-sm font-bold transition-colors;
+    border-radius: 12px;
 
     svg {
       @apply inline-flex flex-shrink-0;

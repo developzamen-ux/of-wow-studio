@@ -700,6 +700,155 @@
     }
   }
 
+  /* ---- Cart page ------------------------------------------------------------- */
+  .ow-cart__title {
+    background: linear-gradient(100deg, #ffffff 0%, #ffffff 40%, var(--px-glow) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Each item on glass with the gradient edge, not a white outline. */
+  .ow-cart-item {
+    border: 1px solid transparent !important;
+    background:
+      linear-gradient(rgb(16 14 26 / 0.92), rgb(16 14 26 / 0.92)) padding-box,
+      var(--px-edge) border-box !important;
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.9);
+  }
+
+  .ow-cart-item__total,
+  .ow-cart-item .item-total,
+  .s-cart-summary-total {
+    color: #f5c451 !important;
+  }
+
+  /* Quantity: both buttons the same glass, the field between them clear. */
+  .s-quantity-input-container {
+    border: 1px solid var(--px-hair) !important;
+    background: var(--px-glass) !important;
+  }
+
+  .s-quantity-input-button,
+  .s-quantity-input .s-quantity-input-container .s-quantity-input-button {
+    border: 0 !important;
+    background: rgb(255 255 255 / 0.06) !important;
+    color: var(--px-glow) !important;
+
+    &:hover {
+      background: var(--px-fill) !important;
+      color: var(--px-ink) !important;
+    }
+  }
+
+  .s-quantity-input-input {
+    color: var(--px-text) !important;
+  }
+
+  /* The coupon field: dark glass, its apply button on the brand fill. */
+  .s-cart-summary-wrapper,
+  .ow-cart {
+    .form-input {
+      border: 1px solid var(--px-hair) !important;
+      background: rgb(16 14 26 / 0.9) !important;
+      color: var(--px-text) !important;
+
+      &::placeholder {
+        color: var(--px-muted);
+      }
+
+      &:focus {
+        border-color: color-mix(in srgb, var(--px-glow) 60%, transparent) !important;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--px-glow) 18%, transparent) !important;
+      }
+    }
+  }
+
+  .btn--coupon.btn--coupon,
+  .btn--coupon .s-button-element {
+    background: var(--px-fill) !important;
+    color: var(--px-ink) !important;
+  }
+
+  /* ---- Added-to-cart toast ---------------------------------------------------- */
+  .s-add-product-toast {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(rgb(16 14 26 / 0.96), rgb(16 14 26 / 0.96)) padding-box,
+      var(--px-edge) border-box;
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85);
+    color: var(--px-text);
+  }
+
+  .s-add-product-toast__progress {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .s-add-product-toast__progress-bar {
+    background: var(--px-fill);
+  }
+
+  .s-add-product-toast__icon {
+    color: #4ade80;
+  }
+
+  .s-add-product-toast__title,
+  .s-add-product-toast__name,
+  .s-add-product-toast__price {
+    color: var(--px-text);
+  }
+
+  .s-add-product-toast__name:hover {
+    color: var(--px-glow);
+  }
+
+  .s-add-product-toast__options span,
+  .s-add-product-toast__price-original {
+    color: var(--px-muted);
+  }
+
+  .s-add-product-toast__price-sale {
+    color: #f5c451;
+  }
+
+  .s-add-product-toast__close i {
+    color: var(--px-muted);
+  }
+
+  .s-add-product-toast__close:hover i {
+    color: var(--px-ink);
+  }
+
+  .s-add-product-toast__divider {
+    background: var(--px-hair);
+  }
+
+  .s-add-product-toast__image {
+    border-color: var(--px-hair);
+    background: var(--px-glass);
+  }
+
+  .s-add-product-toast__button--primary {
+    background: var(--px-fill);
+    color: var(--px-ink);
+
+    &:hover {
+      background: var(--px-fill);
+      filter: brightness(1.1);
+    }
+  }
+
+  .s-add-product-toast__button--outline {
+    border-color: var(--px-hair);
+    background: var(--px-glass);
+    color: var(--px-text);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.08);
+    }
+  }
+
   /* ---- Footer ---------------------------------------------------------------- */
   .store-footer--ofwow {
     box-shadow: none !important;
