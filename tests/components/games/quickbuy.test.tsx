@@ -9,6 +9,9 @@ const listMock = vi.fn((_params: { cursor?: string | null }) =>
 );
 const detailMock = vi.fn((id: string) => Promise.resolve({ id: Number(id), name: `details ${id}` }));
 
+// The reviews under the packs have their own tests.
+vi.mock('../../../app/components/product/ProductReviews', () => ({ PackPageReviews: () => null }));
+
 vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
   parseNextPageToken: (next: string) => ({ cursor: next }),
   product: {
@@ -370,13 +373,18 @@ describe('QuickBuy', () => {
     ]);
   });
 
-  it('shows a dozen named packs, then all of them on request', () => {
-    const view = renderQuickBuy(
-      Array.from({ length: 15 }, (_, i) => item(i + 1, { name: `بدلة رقم ${i + 1}` }))
+  it('shows every pack of a usual list at once, folding only a very long one', () => {
+    const usual = renderQuickBuy(
+      Array.from({ length: 33 }, (_, i) => item(i + 1, { name: `بدلة رقم ${i + 1}` }))
     );
-    expect(amounts(view)).toHaveLength(12);
-    fireEvent.click(view.getByText('عرض كل الخيارات (15)'));
-    expect(amounts(view)).toHaveLength(15);
+    expect(amounts(usual)).toHaveLength(33);
+    usual.unmount();
+    const long = renderQuickBuy(
+      Array.from({ length: 40 }, (_, i) => item(i + 1, { name: `بدلة رقم ${i + 1}` }))
+    );
+    expect(amounts(long)).toHaveLength(36);
+    fireEvent.click(long.getByText('عرض كل الخيارات'));
+    expect(amounts(long)).toHaveLength(40);
   });
 
   it('reads no offer or unit out of pack names', () => {

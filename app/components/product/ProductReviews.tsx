@@ -2,6 +2,9 @@ import { SallaComments } from '@salla.sa/twilight-components-react/comments';
 import { RenderWhenVisible } from '@salla.sa/twilight-theme-engine/common';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { Testimonials } from '../home/Testimonials';
+import { useStoreReviews } from '../../hooks/useStoreReviews';
+import { reviewParams } from '../../lib/storeReviews';
 
 /**
  * One product's customer reviews under a heading: the product page and the
@@ -27,3 +30,22 @@ export function ProductReviews({ productId, refreshKey }: { productId: number | 
     </RenderWhenVisible>
   );
 }
+
+/**
+ * Under the packs page: the store's own reviews, as the leading games stores show
+ * them there; when the store has none yet, the chosen pack's reviews instead, so
+ * the customer always finds where to read and leave one.
+ */
+export function PackPageReviews({ productId }: { productId: number | string }) {
+  const items = useStoreReviews(reviewParams());
+  if (items.length) {
+    return (
+      <section className="s-block s-block--testimonial container ow-pack-reviews">
+        <Testimonials data={STORE_REVIEWS} />
+      </section>
+    );
+  }
+  return <ProductReviews productId={productId} />;
+}
+
+const STORE_REVIEWS = { display_all_url: '1' };

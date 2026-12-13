@@ -7,7 +7,7 @@ import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
 import { BuyNowButton } from './BuyNowButton';
-import { ProductReviews } from '../product/ProductReviews';
+import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
@@ -58,8 +58,22 @@ function OptionPrice({ item }: { item: Product }) {
   const onSale = Number(item.regular_price) > value && value > 0;
   return (
     <span className="owq-option__price">
-      {format(value)}
+      <bdi className="owq-option__now">{format(value)}</bdi>
       {onSale && <s>{format(Number(item.regular_price) || 0)}</s>}
+    </span>
+  );
+}
+
+/** The real saving, from Salla's regular and sale prices: a small "-20%" corner tag. */
+function OptionOff({ item }: { item: Product }) {
+  const now = priceOf(item);
+  const was = Number(item.regular_price) || 0;
+  if (!(was > now && now > 0)) return null;
+  const off = Math.round((1 - now / was) * 100);
+  if (off < 1) return null;
+  return (
+    <span className="owq-option__off" aria-hidden="true">
+      <bdi dir="ltr">-{off}%</bdi>
     </span>
   );
 }
@@ -99,7 +113,7 @@ function deliveryText(
 }
 
 /** A grid of named packs shows this many before "show all". */
-const NAMES_SHOWN = 12;
+const NAMES_SHOWN = 36;
 
 /** A placeholder from Salla's default theme: no real picture to show. */
 const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.test(url);
@@ -482,6 +496,7 @@ export function QuickBuy({
                     onPointerDown={() => prefetch(id)}
                     onFocus={() => prefetch(id)}
                   >
+                    {!out && <OptionOff item={item} />}
                     <span className="owq-option__name">{item.name}</span>
                     {out ? (
                       <span className="owq-option__out">{t('games.sold_out', 'نفذت الكمية')}</span>
@@ -494,8 +509,14 @@ export function QuickBuy({
             })}
           </ul>
           {items.length > NAMES_SHOWN && (
-            <button type="button" className="owq-more" onClick={() => setShowAll((v) => !v)}>
-              {showAll ? t('games.qb_show_less', 'عرض أقل') : `${t('games.qb_show_all', 'عرض كل الخيارات')} (${items.length})`}
+            <button type="button" className="owq-more" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+              <span>
+                {showAll ? t('games.qb_show_less', 'عرض أقل') : t('games.qb_show_all', 'عرض كل الخيارات')}
+              </span>
+              {!showAll && <span className="owq-more__count">{items.length}</span>}
+              <svg className="owq-more__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
           )}
           </>
@@ -660,7 +681,7 @@ export function QuickBuy({
         </aside>
       )}
       {/* The chosen pack's customer reviews, as on its own product page. */}
-      {!embedded && !allSoldOut && <ProductReviews productId={selected.id} />}
+      {!embedded && !allSoldOut && <PackPageReviews productId={selected.id} />}
     </div>
   );
 }
