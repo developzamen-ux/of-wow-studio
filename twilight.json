@@ -1,11 +1,11 @@
 {
     "type": "react",
     "name": {
-        "ar": "أزهل",
-        "en": "Azhal"
+        "ar": "صيت",
+        "en": "Sayt"
     },
     "repository": "https://github.com/developzamen-ux/of-wow-studio",
-    "author_email": "abdul.waisaalnuaimi@gmail.com",
+    "author_email": "develop.zamen@gmail.com",
     "features": [
         "mega-menu",
         "fonts",
@@ -3648,7 +3648,7 @@
             ]
         }
     ],
-    "support_url": null,
+    "support_url": "https://zamen.io",
     "description": {
         "ar": null,
         "en": null
