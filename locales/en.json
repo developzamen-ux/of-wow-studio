@@ -205,5 +205,11 @@
   "games.qb_multi_add_all": "Add all to cart",
   "games.qb_region": "Account country",
   "games.qb_region_warn": "It must match your account's country, or the code won't work.",
-  "games.qb_region_empty": "No cards for this country right now."
+  "games.qb_region_empty": "No cards for this country right now.",
+  "games.ids_saved": "Your saved IDs",
+  "games.ids_use": "Use ID",
+  "games.ids_forget": "Remove ID",
+  "games.ids_save": "Save",
+  "games.ids_offer": "Save this ID for next time?",
+  "games.ids_not_now": "Not now"
 }

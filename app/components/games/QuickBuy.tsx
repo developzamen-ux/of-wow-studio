@@ -9,10 +9,13 @@ import { AddToCartForm } from '../product/AddToCartForm';
 import { BuyNowButton } from './BuyNowButton';
 import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
+import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, buyWayFor, categoryNumber, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
 import { useEmptyWays } from '../../hooks/useEmptyWays';
+import { useSavedIds } from '../../hooks/useSavedIds';
+import { idFieldOf, playerIdFieldOf } from '../../lib/savedIds';
 import { shortPackNames } from '../../lib/packNames';
 import { isRegionSet, regionFlag } from '../../lib/regions';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
@@ -269,6 +272,8 @@ export function QuickBuy({
     '';
   // A way whose category is empty right now is not offered (no tab to an empty page).
   const emptyWays = useEmptyWays(quickBuyGroup(groups, currentId), currentId);
+  // Player IDs kept per game: the buy ways of one game (top-up, codes…) share them.
+  const idMemory = useSavedIds(quickBuyGroup(groups, currentId)?.name?.trim() || currentId);
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
     enabled: !!selected && explicitlyPicked && !loadingPacks,
@@ -433,6 +438,11 @@ export function QuickBuy({
   // The ID tip belongs to a pack the shopper must type an ID for, nothing else.
   // A field alone is no proof of a top-up: the merchant's direct way or ID-help picture says so.
   const asksForId = buy.fields.length > 0 && (fulfilment === 'direct' || !!idHelp.image);
+  // The player ID field, for the saved-IDs bar: the first text field of a direct top-up,
+  // or any text field whose name says ID.
+  const idOption = productDetails
+    ? (asksForId ? idFieldOf(productDetails.options) : undefined) ?? playerIdFieldOf(productDetails.options)
+    : undefined;
   const variant = nativePack?.product === productDetails
     ? variants.find((p) => p.valueId === nativePack?.value)
     : undefined;
@@ -707,6 +717,7 @@ export function QuickBuy({
               onQuantity={(id, quantity) => setPicks((current) => current.map((p) => String(p.product.id) === id ? { ...p, quantity } : p))}
               onRemove={(id) => setPicks((current) => current.filter((p) => String(p.product.id) !== id))}
               onAdded={(ids) => setPicks((current) => current.filter((p) => !ids.includes(String(p.product.id))))}
+              idMemory={idMemory}
             />
           </section>
         )}
@@ -771,6 +782,9 @@ export function QuickBuy({
             >
               <AddToCartForm key={String(details.data.id)} product={details.data} />
             </div>
+            {!isSoldOut(selected) && (
+              <FormSavedIds formHost={formHost} optionId={idOption} memory={idMemory} formKey={productDetails} />
+            )}
             {!isSoldOut(selected) && <PackExtras productId={details.data.id} />}
             {/* Salla's own buy now (store setting) already checks the required fields and
                 goes to checkout; ours stands in only where the store has it off. */}

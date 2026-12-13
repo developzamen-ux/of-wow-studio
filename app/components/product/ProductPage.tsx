@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order';
 import { SallaOffer } from '@salla.sa/twilight-components-react/offer';
 import { ProductReviews } from './ProductReviews';
@@ -14,6 +14,10 @@ import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/pr
 import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
 import { AddToCartForm } from './AddToCartForm';
+import { FormSavedIds } from '../games/FormSavedIds';
+import { useSavedIds } from '../../hooks/useSavedIds';
+import { useIdGame } from '../../hooks/useIdGame';
+import { playerIdFieldOf } from '../../lib/savedIds';
 import { BlockHookSlot } from '../common';
 import { ProductsSlider } from '../home';
 
@@ -78,6 +82,10 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
   const { product } = useProduct(initialProduct);
   const { commentsKey } = useComments();
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
+  // Player IDs kept on this device for the product's game (games stores).
+  const formHost = useRef<HTMLDivElement>(null);
+  const idOption = playerIdFieldOf(product.options);
+  const idMemory = useSavedIds(useIdGame(product.category));
 
   // The Twig storefront bootstraps `salla.config` with `user.can_comment`; the
   // React SDK init doesn't, so it's `null` and `<salla-comment-form>` (and the
@@ -139,7 +147,10 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
             <HookSlot name="product:details.end" />
 
             <HookSlot name="product:single.form.start" />
-            <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart} />
+            <div ref={formHost} className="contents">
+              <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart} />
+            </div>
+            <FormSavedIds formHost={formHost} optionId={idOption} memory={idMemory} formKey={product.id} />
             <HookSlot name="product:single.form.end" />
             {/* Twig renders this hook and its merchant blocks after the form */}
             <LoyaltyPointsForV2 productId={product.id} />

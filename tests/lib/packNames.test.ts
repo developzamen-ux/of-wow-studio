@@ -29,4 +29,29 @@ describe('shortPackNames', () => {
     expect(shortPackNames(['بطاقة تانجو', 'بطاقة تانجو $50'])).toEqual(['تانجو', 'تانجو $50']);
     expect(shortPackNames(['شحن ان داون 285 RC'])).toEqual(['شحن ان داون 285 RC']);
   });
+
+  it('shortens the packs most of the list shares, even with a few odd ones (OF WOW «شعبية ببجي»)', () => {
+    const names = [
+      'شعبية ببجي متفرقات 10000',
+      'شعبية ببجي متفرقات 20000',
+      'شعبية ببجي متفرقات 30000',
+      'كرت دعم شعبية فوري 50K',
+      'كرت دعم شعبية جحفلة 50K',
+      'شعبية ببجي متفرقات 90000',
+    ];
+    expect(shortPackNames(names)).toEqual(['10000', '20000', '30000', 'كرت دعم شعبية فوري 50K', 'كرت دعم شعبية جحفلة 50K', '90000']);
+  });
+
+  it('an odd pack drops only the start it shares with the others', () => {
+    expect(shortPackNames(['نشحن لك 10 شدة', 'نشحن لك 60 شدة', 'نشحن لك 325 شدة', 'نشحن الحين 60 شدة'])).toEqual([
+      '10 شدة',
+      '60 شدة',
+      '325 شدة',
+      'الحين 60 شدة',
+    ]);
+  });
+
+  it('needs at least half the packs to share a start', () => {
+    expect(shortPackNames(['أ ب 1', 'ج د 2', 'هـ و 3', 'أ ب 4', 'ز ح 5'])).toEqual(['أ ب 1', 'ج د 2', 'هـ و 3', 'أ ب 4', 'ز ح 5']);
+  });
 });

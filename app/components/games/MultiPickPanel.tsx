@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { Fragment, useId, useRef, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Image } from '@salla.sa/twilight-theme-engine/common';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
@@ -6,6 +6,8 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { product as productApi } from '@salla.sa/twilight-theme-engine/api/product';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { canShareFields, cartForms, missingShared, sharedFields, type MultiSource } from '../../lib/multiPick';
+import type { SavedIds } from '../../hooks/useSavedIds';
+import { SavedIdsBar } from './SavedIdsBar';
 
 // The SDK's form.submit returns the operation's result; the engine types expose only onSubmit.
 type SubmittingForm = NonNullable<Window['salla']>['form'] & {
@@ -33,6 +35,7 @@ export function MultiPickPanel({
   onRemove,
   onAdded,
   sticky,
+  idMemory,
 }: {
   picks: PickedPack[];
   priceOf: (p: Product) => number;
@@ -41,6 +44,8 @@ export function MultiPickPanel({
   /** These packs are in the cart now: drop them from the picks. */
   onAdded: (ids: string[]) => void;
   sticky?: boolean;
+  /** The game's saved player IDs, offered under the shared ID field. */
+  idMemory?: SavedIds;
 }) {
   const { t } = useTranslation();
   const { format } = useMoney();
@@ -61,6 +66,8 @@ export function MultiPickPanel({
   const alone = new Set(sources.filter((p) => !canShareFields(p)).map((p) => String(p.id)));
   const fields = sharedFields(sources.filter((p) => !alone.has(String(p.id))));
   const missing = missingShared(fields, values);
+  // The player ID: the first text (or number) field the packs share.
+  const idKey = fields.find((f) => f.type === 'text' || f.type === 'number')?.key;
   const total = picks.reduce((sum, { product, quantity }) => sum + priceOf(product) * quantity, 0);
   const count = picks.reduce((sum, { quantity }) => sum + quantity, 0);
   const blocked = !picks.length || !loaded || alone.size > 0 || missing.length > 0;
@@ -186,15 +193,27 @@ export function MultiPickPanel({
               required: f.required,
               'aria-required': f.required,
               onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [f.key]: e.target.value })),
+              // Leaving the ID field keeps it, when the shopper turned saving on.
+              ...(f.key === idKey && idMemory ? { onBlur: (e: { target: { value: string } }) => idMemory.remember(e.target.value) } : {}),
             };
             return (
-              <label key={f.key} className="owq-multi__field" htmlFor={inputId}>
+              <Fragment key={f.key}>
+              <label className="owq-multi__field" htmlFor={inputId}>
                 <span>
                   {f.label}
                   {f.required && <b aria-hidden="true"> *</b>}
                 </span>
                 {type ? <input type={type} {...common} /> : <textarea rows={2} {...common} />}
               </label>
+              {/* After the label, not in it: the bar has its own label (the save switch). */}
+              {f.key === idKey && idMemory && (
+                <SavedIdsBar
+                  memory={idMemory}
+                  value={values[f.key] ?? ''}
+                  onPick={(id) => setValues((v) => ({ ...v, [f.key]: id }))}
+                />
+              )}
+              </Fragment>
             );
           })}
           {picks.length > 1 && (
