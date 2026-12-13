@@ -1101,6 +1101,13 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 }
 
+.qbp--browse {
+  max-inline-size: 724px;
+  margin-inline: auto;
+
+  .qbp__head { margin-block-end: 24px; }
+}
+
 .qbp__head {
   margin-block-end: 14px;
 }
@@ -1117,10 +1124,23 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   font-size: 13.5px;
 }
 
+.qbp__search-wrap {
+  position: relative;
+  color: var(--owq-ink);
+
+  > svg {
+    position: absolute;
+    inset-inline-start: 16px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
 .qbp__search {
   inline-size: 100%;
   min-block-size: 48px;
-  padding-inline: 16px;
+  padding-inline: 44px 16px;
   border: 1px solid var(--owq-line);
   border-radius: 999px;
   background: #fff;
@@ -1154,8 +1174,9 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   display: grid;
   gap: 14px 10px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 12px;
-  border-radius: 20px;
+  padding: 22px 12px;
+  border: 1px solid var(--owq-line);
+  border-radius: 16px;
   background: #fff;
 
   @media (min-width: 768px) {
@@ -1167,24 +1188,12 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 }
 
-.qbp__grid--text {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
 .qbp__tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  min-block-size: 44px;
   inline-size: 100%;
   text-align: center;
 
@@ -1195,27 +1204,18 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 }
 
-.qbp__tile--text {
-  justify-content: center;
-  block-size: 100%;
-  min-block-size: 48px;
-  padding: 6px 4px;
-  border: 1px solid var(--owq-line);
-  border-radius: 12px;
-  background: var(--owq-wash);
-}
-
 .qbp__icon {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 100%;
+  inline-size: min(100%, 60px);
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 15px;
   background: var(--owq-wash);
   color: var(--color-primary);
-  font-size: 26px;
+  font-size: 25px;
+  font-weight: 800;
 
   img {
     inline-size: 100%;
@@ -1234,6 +1234,12 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     font-style: normal;
     font-weight: 800;
   }
+}
+
+.qbp__icon--fallback {
+  border: 1px solid var(--owq-line);
+  background: color-mix(in oklab, var(--owq-ink) 10%, var(--owq-wash));
+  color: var(--owq-ink);
 }
 
 .qbp__name {
@@ -1446,7 +1452,6 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
      to its light reverse, so the mix lands light on the gold disc. Pin it dark. */
   .owq-step__n { color: color-mix(in oklab, var(--gx-accent) 12%, black); }
 
-  .qbp__tile--text { color: var(--owq-ink); }
   .qbp__search::placeholder { color: var(--owq-muted); }
   .qbp__chips button[aria-pressed='true'],
   .owq-option[aria-pressed='true'],

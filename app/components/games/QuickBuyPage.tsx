@@ -59,17 +59,19 @@ export function QuickBuyPage() {
     }
     return duplicates;
   }, [tiles]);
-  const graphics = shown.filter((tile) => tile.image);
-  const textTiles = shown.filter((tile) => !tile.image);
   const renderTile = (tile: (typeof shown)[number]) => {
     const content = (
       <>
-        {tile.image && <span className="qbp__icon"><Image src={tile.image} alt="" width={112} height={112} /></span>}
+        <span className={`qbp__icon${tile.image ? '' : ' qbp__icon--fallback'}`} aria-hidden="true">
+          {tile.image
+            ? <Image src={tile.image} alt="" width={112} height={112} />
+            : tile.name.match(/[\p{L}\p{N}]/u)?.[0] ?? '•'}
+        </span>
         <span className="qbp__name">{tile.name}</span>
         {tile.group && duplicateNames.has(searchKey(tile.name)) && <small className="qbp__group-label">{tile.group}</small>}
       </>
     );
-    const className = `qbp__tile${tile.image ? '' : ' qbp__tile--text'}`;
+    const className = 'qbp__tile';
     const id = tile.id;
     return (
       <li key={tile.url}>
@@ -99,7 +101,7 @@ export function QuickBuyPage() {
     t('games.qbp_lead', 'اختر القسم والفئة، عبّ المطلوب، وكمّل الدفع.');
 
   return (
-    <div className="qbp container">
+    <div className={`qbp container${picked ? '' : ' qbp--browse'}`}>
       <header className="qbp__head">
         <h1 className="qbp__title">{title}</h1>
         <p className="qbp__lead">{lead}</p>
@@ -145,14 +147,20 @@ export function QuickBuyPage() {
         </>
       ) : (
         <>
-          <input
-            type="search"
-            className="qbp__search"
-            placeholder={t('games.quick_browse_search', 'اكتب اسم اللعبة أو البطاقة')}
-            aria-label={t('games.quick_browse_search', 'اكتب اسم اللعبة أو البطاقة')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="qbp__search-wrap">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 4 4" />
+            </svg>
+            <input
+              type="search"
+              className="qbp__search"
+              placeholder={t('games.quick_browse_search', 'اكتب اسم اللعبة أو البطاقة')}
+              aria-label={t('games.quick_browse_search', 'اكتب اسم اللعبة أو البطاقة')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
           {groups.length > 1 && (
             <div className="qbp__chips" role="toolbar" aria-label={t('games.sections', 'الأقسام')}>
               {[ALL, ...groups].map((g) => (
@@ -169,14 +177,9 @@ export function QuickBuyPage() {
               ))}
             </ul>
           ) : shown.length ? (
-            <>
-              {graphics.length > 0 && <ul className="qbp__grid" aria-label={t('games.sections', 'الأقسام')}>{graphics.map(renderTile)}</ul>}
-              {textTiles.length > 0 && (
-                <ul className="qbp__grid qbp__grid--text" aria-label={t('games.sections', 'الأقسام')}>
-                  {textTiles.map(renderTile)}
-                </ul>
-              )}
-            </>
+            <ul className="qbp__grid" aria-label={t('games.sections', 'الأقسام')}>
+              {shown.map(renderTile)}
+            </ul>
           ) : (
             <p className="qbp__other">{t('games.quick_browse_empty', 'ما لقينا شي بهالاسم.')}</p>
           )}
