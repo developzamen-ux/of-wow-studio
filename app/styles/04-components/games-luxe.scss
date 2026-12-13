@@ -329,6 +329,136 @@
     box-shadow: 0 0 0 2px var(--px-page), 0 0 0 3px color-mix(in srgb, var(--px-glow) 60%, transparent) !important;
   }
 
+  /* ---- Category page ------------------------------------------------------- */
+  /* The category banner: deep space with the brand's light, not a pale wash. */
+  .owq-hero {
+    border: 1px solid transparent !important;
+    background:
+      radial-gradient(60% 160% at 100% 0%, color-mix(in srgb, var(--px-brand) 45%, transparent), transparent 65%) padding-box,
+      radial-gradient(40% 120% at 0% 100%, color-mix(in srgb, var(--px-cool) 20%, transparent), transparent 70%) padding-box,
+      linear-gradient(120deg, #0d0b17, #141024) padding-box,
+      var(--px-edge) border-box !important;
+    box-shadow: 0 30px 70px -35px color-mix(in srgb, var(--px-brand) 70%, black) !important;
+    color: var(--px-ink) !important;
+  }
+
+  .owq-hero__title {
+    background: linear-gradient(100deg, #ffffff 0%, #ffffff 45%, var(--px-glow) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .owq-hero__img {
+    border-color: color-mix(in srgb, var(--px-glow) 55%, transparent) !important;
+    box-shadow: var(--px-halo) !important;
+  }
+
+  .owq-hero :is(.owq-hero__desc, .owq-hero__from) {
+    color: var(--px-muted) !important;
+  }
+
+  .owq-hero__region,
+  .owq-hero [class*='chip'],
+  .owq-hero [class*='pill'] {
+    background: var(--px-glass-2) !important;
+    border: 1px solid var(--px-hair);
+    color: var(--px-text) !important;
+  }
+
+  /* The ways-to-buy tabs: a glass bar, the chosen way glowing. */
+  .owq-tabs {
+    border: 1px solid var(--px-hair) !important;
+    background: rgb(255 255 255 / 0.03) !important;
+    backdrop-filter: blur(10px);
+  }
+
+  .owq-tabs__item:not(.is-active) {
+    color: var(--px-muted) !important;
+
+    &:hover {
+      color: var(--px-text) !important;
+    }
+  }
+
+  /* Breadcrumb: a glass pill, not a white one. */
+  .breadcrumbs {
+    background: transparent !important;
+    border-bottom: 1px solid var(--px-hair);
+  }
+
+  .breadcrumbs .s-breadcrumb-item a {
+    background: var(--px-glass-2) !important;
+    border: 1px solid var(--px-hair);
+    color: var(--px-glow) !important;
+  }
+
+  /* Salla's own buy buttons (salla-add-product-button): buy now glows in the
+     brand, add to cart is glass with a bright edge. */
+  .owr-app {
+    --ow-btn-ink: var(--px-deep);
+    --ow-btn-ink-2: var(--px-brand);
+  }
+
+  /* Selectors doubled to outrank games-base.css, which loads after this file. */
+  .owr-app .s-fast-checkout-button.s-fast-checkout-button,
+  .owr-app .s-button-element.s-button-solid.s-button-primary.s-button-primary:not(.s-button-icon),
+  .owr-app #cart-submit#cart-submit {
+    background: var(--px-fill) !important;
+    background-size: 180% 100% !important;
+    border: 0 !important;
+    color: var(--px-ink) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), var(--px-halo) !important;
+    transition: background-position 0.5s ease, transform 0.2s ease;
+
+    &:hover {
+      background-position: 100% 0 !important;
+      transform: translateY(-1px);
+    }
+
+    svg,
+    i {
+      color: var(--px-ink) !important;
+      fill: currentColor;
+    }
+  }
+
+  .owr-app .s-button-element.s-button-outline.s-button-outline:not(.s-button-icon),
+  .owr-app .sticky-product-bar salla-button .s-button-element.s-button-element.s-button-element.s-button-element,
+  .owr-app .s-add-product-button-with-quick-buy .s-button-element.s-button-element.s-button-primary {
+    border: 1px solid color-mix(in srgb, var(--px-glow) 45%, transparent) !important;
+    background: var(--px-glass-2) !important;
+    color: var(--px-text) !important;
+    box-shadow: none !important;
+
+    &:hover {
+      border-color: var(--px-glow) !important;
+      box-shadow: var(--px-halo) !important;
+    }
+  }
+
+  /* Quantity: glass stepper, the brand on its buttons. */
+  salla-quantity-input :is(button, .s-quantity-input-button),
+  .s-quantity-input-button {
+    background: var(--px-glass-2) !important;
+    border-color: var(--px-hair) !important;
+    color: var(--px-glow) !important;
+  }
+
+  salla-quantity-input,
+  .s-quantity-input-container {
+    border-color: var(--px-hair) !important;
+    background: rgb(255 255 255 / 0.03) !important;
+  }
+
+  /* The sale price in gold like every price, the old one quiet. */
+  .owq .total-price,
+  .owq .s-product-price-sale,
+  .owq-buynow [class*='price']:not(del):not(s) {
+    color: #f5c451 !important;
+  }
+
   /* ---- Footer ---------------------------------------------------------------- */
   .store-footer--ofwow {
     box-shadow: none !important;
