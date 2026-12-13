@@ -9,6 +9,8 @@ import { AddToCartForm } from '../product/AddToCartForm';
 import { BuyNowButton } from './BuyNowButton';
 import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
+import { PackLadder } from './PackLadder';
+import { buildLadder, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
@@ -423,6 +425,17 @@ export function QuickBuy({
     : shortPackNames(items.map((p) => p.name));
   const nameById = new Map(items.map((p, i) => [String(p.id), shortNames[i]]));
   const nameOf = (p: Product) => nameById.get(String(p.id)) ?? p.name;
+  // The ladder picker (setting `pack_picker`): only when every pack's short name holds
+  // one size in the same unit; any other list keeps the grid.
+  const ladder = ladderPicker(theme?.settings)
+    ? buildLadder(items.map((p, i) => ({
+        id: String(p.id),
+        name: shortNames[i],
+        price: priceOf(p),
+        regular: Number(p.regular_price) || undefined,
+        out: isSoldOut(p),
+      })))
+    : undefined;
   const step = regionStep ? 1 : 0;
   const blurb = category?.description?.replace(/<[^>]+>/g, '').trim();
 
@@ -617,6 +630,16 @@ export function QuickBuy({
               <span />
               <span />
             </div>
+          ) : ladder && !multi ? (
+            <PackLadder
+              ladder={ladder}
+              selectedId={String(selected.id)}
+              onPick={(id) => {
+                shouldRevealPanel.current = false;
+                setSelectedId(id);
+              }}
+              onPrefetch={prefetch}
+            />
           ) : <>
           <ul ref={amountList} className="owq-options owq-options--names">
             {visible.map((item) => {
@@ -683,10 +706,12 @@ export function QuickBuy({
               {onInstallment ? (
                 <CategoryLink embedded={embedded} id={cashTab.id} to={cashTab.url} className="owq-pay__item">
                   <strong>{cashTab.label}</strong>
+                  <span>{t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </CategoryLink>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
                   <strong>{cashTab.label}</strong>
+                  <span>{t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </span>
               )}
               {onInstallment ? (

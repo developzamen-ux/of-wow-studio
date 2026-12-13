@@ -1046,6 +1046,57 @@
   body .owr-app .owr-footer {
     background: rgb(255 255 255 / 0.02) !important;
   }
+
+  // Ladder pack picker: glass cards, glowing ruler, gold savings.
+  .owl {
+    --owl-accent: var(--px-brand);
+  }
+
+  .owl-deal,
+  .owl-screen {
+    border-color: var(--px-hair);
+    background: var(--px-glass);
+  }
+
+  .owl-deal[aria-pressed='true'] {
+    border-color: var(--px-brand);
+    box-shadow: 0 0 0 1px var(--px-brand), 0 10px 30px -12px var(--px-glow);
+  }
+
+  .owl-screen {
+    background:
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--px-brand) 22%, transparent), transparent 70%),
+      var(--px-glass);
+  }
+
+  .owl-screen__step {
+    background: var(--px-glass-2);
+    box-shadow: inset 0 0 0 1px var(--px-hair);
+  }
+
+  .owl-screen__price bdi,
+  .owl-deal__price {
+    color: var(--px-gold);
+  }
+
+  .owl-ruler__input {
+    --owl-track: rgb(255 255 255 / 0.1);
+
+    &::-webkit-slider-thumb {
+      border-color: #0c0a14;
+      box-shadow: 0 0 0 2px var(--px-brand), 0 0 18px var(--px-glow);
+    }
+  }
+
+  .owl-upgrade {
+    border-color: color-mix(in srgb, var(--px-gold) 45%, transparent);
+    background: color-mix(in srgb, var(--px-gold) 9%, var(--px-glass));
+  }
+
+  .owl-upgrade__btn {
+    background: var(--px-brand);
+    box-shadow: 0 8px 22px -8px var(--px-glow);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1057,4 +1108,5 @@
       transform: none;
     }
   }
+
 }

@@ -1,0 +1,86 @@
+import { describe, it, expect } from 'vitest';
+import { buildLadder, ladderPicker, packAmount, packSaving, topDeals, upgradeFor } from '../../app/lib/packLadder';
+
+const pack = (id: string, name: string, price: number, extra: { regular?: number; out?: boolean } = {}) => ({
+  id,
+  name,
+  price,
+  regular: extra.regular,
+  out: !!extra.out,
+});
+
+const uc = [
+  pack('a', '60 شدة', 4.99),
+  pack('b', '325 شدة', 24.99),
+  pack('c', '660 شدة', 37.99),
+  pack('d', '1,800 شدة', 89.99),
+  pack('e', '3850 شدة', 174.99),
+];
+
+describe('packAmount', () => {
+  it('reads the one number of a name, with commas, K and Arabic digits', () => {
+    expect(packAmount('660 شدة')).toEqual({ amount: 660, unit: 'شدة' });
+    expect(packAmount('1,800 شدة')).toEqual({ amount: 1800, unit: 'شدة' });
+    expect(packAmount('50K')).toEqual({ amount: 50000, unit: '' });
+    expect(packAmount('٣٢٥ شدة')).toEqual({ amount: 325, unit: 'شدة' });
+  });
+
+  it('gives nothing for a name with no number or two numbers', () => {
+    expect(packAmount('اشتراك أسبوعي')).toBeUndefined();
+    expect(packAmount('1800 + 180 شدة')).toBeUndefined();
+  });
+});
+
+describe('buildLadder', () => {
+  it('sorts the packs by size', () => {
+    const ladder = buildLadder([...uc].reverse())!;
+    expect(ladder.map((p) => p.amount)).toEqual([60, 325, 660, 1800, 3850]);
+  });
+
+  it('keeps the grid for fewer than 3 packs, mixed units, a name without one size or a repeated size', () => {
+    expect(buildLadder(uc.slice(0, 2))).toBeUndefined();
+    expect(buildLadder([...uc, pack('f', '100 جوهرة', 9)])).toBeUndefined();
+    expect(buildLadder([...uc, pack('f', 'تصريح النخبة', 40)])).toBeUndefined();
+    expect(buildLadder([...uc, pack('f', '660 شدة', 30)])).toBeUndefined();
+  });
+});
+
+describe('savings and upgrades', () => {
+  const ladder = buildLadder(uc)!;
+
+  it('counts the per-unit saving against the smallest pack, or the sale price', () => {
+    expect(packSaving(ladder, ladder[0])).toBe(0);
+    // 37.99/660 against 4.99/60: 31% cheaper per unit.
+    expect(packSaving(ladder, ladder[2])).toBe(31);
+    const sale = buildLadder([pack('x', '10 شدة', 1), pack('y', '20 شدة', 2.5, { regular: 5 }), pack('z', '30 شدة', 3)])!;
+    expect(packSaving(sale, sale[1])).toBe(50);
+  });
+
+  it('puts the three best savings on top, by size', () => {
+    expect(topDeals(ladder).map((p) => p.amount)).toEqual([660, 1800, 3850]);
+  });
+
+  it('offers the next bigger pack only when each unit costs less', () => {
+    const up = upgradeFor(ladder, 'c')!;
+    expect(up.pack.amount).toBe(1800);
+    expect(up.extra).toBeCloseTo(52);
+    expect(up.cheaper).toBe(13);
+    expect(upgradeFor(ladder, 'e')).toBeUndefined();
+    const flat = buildLadder([pack('x', '10 شدة', 1), pack('y', '20 شدة', 2), pack('z', '30 شدة', 3)])!;
+    expect(upgradeFor(flat, 'x')).toBeUndefined();
+  });
+
+  it('skips a sold-out bigger pack', () => {
+    const l = buildLadder([pack('x', '10 شدة', 1), pack('y', '20 شدة', 1.5, { out: true }), pack('z', '40 شدة', 3)])!;
+    expect(upgradeFor(l, 'x')!.pack.id).toBe('z');
+  });
+});
+
+describe('ladderPicker', () => {
+  it('reads the dropdown as a string or [{ value }]', () => {
+    expect(ladderPicker({ pack_picker: 'ladder' })).toBe(true);
+    expect(ladderPicker({ pack_picker: [{ value: 'ladder' }] })).toBe(true);
+    expect(ladderPicker({ pack_picker: 'grid' })).toBe(false);
+    expect(ladderPicker(undefined)).toBe(false);
+  });
+});

@@ -1,0 +1,128 @@
+/**
+ * The "ladder" pack picker: packs of one game lined up by size, so the shopper slides
+ * along them. Everything comes from Salla's data: the size is the one number in the
+ * pack's (short) name, the price is its price. A list where that does not hold for
+ * every pack (two numbers in a name, a name without one, different units) gets no
+ * ladder, and the picker stays a grid: nothing is guessed.
+ */
+
+/** The `pack_picker` dropdown setting (a string, or `[{ value }]`): true for "ladder". */
+export function ladderPicker(settings: unknown): boolean {
+  const raw = (settings as { pack_picker?: unknown } | undefined)?.pack_picker;
+  const value = Array.isArray(raw) ? (raw[0] as { value?: unknown } | undefined)?.value : raw;
+  return value === 'ladder';
+}
+
+export interface LadderPack {
+  id: string;
+  /** The pack's size as written in its name: 660 in «660 شدة». */
+  amount: number;
+  /** The words around the number, the same on every pack: «شدة». */
+  unit: string;
+  price: number;
+  /** The regular price when the pack is on sale. */
+  was?: number;
+  out: boolean;
+}
+
+/** Arabic-Indic and Persian digits as ASCII. */
+const toAscii = (s: string) =>
+  s
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+
+const NUMBER = /\d[\d,٬.]*\s*[kK]?/g;
+
+/** The single number of a pack name and the words around it, or nothing. */
+export function packAmount(name: string): { amount: number; unit: string } | undefined {
+  const text = toAscii(String(name ?? '')).trim();
+  const found = text.match(NUMBER);
+  if (!found || found.length !== 1) return undefined;
+  const raw = found[0].replace(/\s+/g, '');
+  const thousands = /k$/i.test(raw);
+  const digits = raw.replace(/k$/i, '').replace(/[,٬]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(digits)) return undefined;
+  const amount = Number(digits) * (thousands ? 1000 : 1);
+  if (!(amount > 0)) return undefined;
+  const unit = text.replace(found[0], ' ').replace(/\s+/g, ' ').trim();
+  return { amount, unit };
+}
+
+interface PackInput {
+  id: string;
+  name: string;
+  price: number;
+  regular?: number;
+  out: boolean;
+}
+
+/**
+ * The ladder, smallest first, or nothing when the packs don't make one: fewer than
+ * three, a name without exactly one number, units that differ, or two packs of the
+ * same size.
+ */
+export function buildLadder(packs: readonly PackInput[]): LadderPack[] | undefined {
+  if (packs.length < 3) return undefined;
+  const rows: LadderPack[] = [];
+  for (const p of packs) {
+    const size = packAmount(p.name);
+    if (!size || !(p.price > 0)) return undefined;
+    rows.push({
+      id: p.id,
+      amount: size.amount,
+      unit: size.unit,
+      price: p.price,
+      was: p.regular && p.regular > p.price ? p.regular : undefined,
+      out: p.out,
+    });
+  }
+  if (new Set(rows.map((r) => r.unit)).size !== 1) return undefined;
+  if (new Set(rows.map((r) => r.amount)).size !== rows.length) return undefined;
+  return rows.sort((a, b) => a.amount - b.amount);
+}
+
+const unitPrice = (p: LadderPack) => p.price / p.amount;
+
+/**
+ * How much a pack saves, in whole percent: the unit price against the smallest pack
+ * on sale, or Salla's own sale price, whichever is more. 0 when it saves nothing.
+ */
+export function packSaving(ladder: readonly LadderPack[], pack: LadderPack): number {
+  const base = ladder.find((p) => !p.out) ?? ladder[0];
+  const perUnit = base === pack ? 0 : 1 - unitPrice(pack) / unitPrice(base);
+  const sale = pack.was ? 1 - pack.price / pack.was : 0;
+  const best = Math.round(Math.max(perUnit, sale) * 100);
+  return best >= 1 ? best : 0;
+}
+
+/** The three packs on sale that save the most, by size; fewer when fewer save. */
+export function topDeals(ladder: readonly LadderPack[], count = 3): LadderPack[] {
+  return ladder
+    .filter((p) => !p.out && packSaving(ladder, p) > 0)
+    .sort((a, b) => packSaving(ladder, b) - packSaving(ladder, a) || a.amount - b.amount)
+    .slice(0, count)
+    .sort((a, b) => a.amount - b.amount);
+}
+
+export interface Upgrade {
+  pack: LadderPack;
+  /** What the shopper pays on top. */
+  extra: number;
+  /** How much cheaper each unit is, in whole percent. */
+  cheaper: number;
+}
+
+/**
+ * The next bigger pack on sale when its unit price is lower than the chosen one's:
+ * «زد 52 وخذ 1800 شدة، أرخص عليك 19%». Nothing when no bigger pack is cheaper per unit.
+ */
+export function upgradeFor(ladder: readonly LadderPack[], id: string): Upgrade | undefined {
+  const at = ladder.findIndex((p) => p.id === id);
+  if (at < 0 || ladder[at].out) return undefined;
+  const current = ladder[at];
+  const next = ladder.slice(at + 1).find((p) => !p.out);
+  if (!next) return undefined;
+  const cheaper = Math.round((1 - unitPrice(next) / unitPrice(current)) * 100);
+  if (cheaper < 1) return undefined;
+  return { pack: next, extra: next.price - current.price, cheaper };
+}

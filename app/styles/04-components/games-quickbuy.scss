@@ -2540,3 +2540,279 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 .sticky-product-bar apple-pay-button {
   --apple-pay-button-height: 48px;
 }
+
+// ── Ladder pack picker (setting `pack_picker`: «مسطرة») ──────────────────────
+.owl {
+  --owl-accent: var(--color-primary);
+  display: grid;
+  gap: 14px;
+}
+
+.owl-deals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owl-deal {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  inline-size: 100%;
+  padding: 18px 6px 10px;
+  border: 1.5px solid var(--owq-line);
+  border-radius: 16px;
+  background: var(--owq-card, #fff);
+  color: var(--owq-ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &[aria-pressed='true'] {
+    border-color: var(--owl-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--owl-accent) 18%, transparent);
+  }
+
+  &__tag {
+    position: absolute;
+    inset-block-start: -10px;
+    inset-inline-start: 50%;
+    translate: 50% 0;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--owq-gold);
+    // Dark text on a light accent, white on a dark one.
+    color: #1a1305;
+    color: oklch(from var(--owq-gold) clamp(0, (0.68 - l) * 999, 1) 0 0);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  &__amount {
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  &__unit {
+    color: var(--owq-muted);
+    font-size: 12px;
+  }
+
+  &__price {
+    margin-block-start: 4px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  &__was {
+    color: var(--owq-muted);
+    font-size: 11px;
+  }
+}
+
+[dir='ltr'] .owl-deal__tag {
+  translate: -50% 0;
+}
+
+.owl-screen {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border: 1.5px solid var(--owq-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--owl-accent) 5%, var(--owq-card, #fff));
+
+  &__step {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-inline-size: 52px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--owq-card, #fff);
+    color: var(--owq-ink);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  &__value {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  &__amount {
+    color: var(--owq-muted);
+    font-size: 14px;
+
+    strong {
+      color: var(--owq-ink);
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 800;
+
+    s {
+      color: var(--owq-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+  }
+
+  &__out {
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+.owl-ruler {
+  position: relative;
+  padding-block-end: 22px;
+
+  &__input {
+    --owl-track: color-mix(in srgb, var(--owq-ink) 12%, transparent);
+    inline-size: 100%;
+    block-size: 30px;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+    direction: inherit;
+
+    &::-webkit-slider-runnable-track {
+      block-size: 8px;
+      border-radius: 999px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--owq-ink) 18%, transparent) 9px 10px),
+        var(--owl-track);
+    }
+
+    &::-moz-range-track {
+      block-size: 8px;
+      border-radius: 999px;
+      background: var(--owl-track);
+    }
+
+    &::-moz-range-progress {
+      block-size: 8px;
+      border-radius: 999px;
+      background: var(--owl-accent);
+    }
+
+    &::-webkit-slider-thumb {
+      inline-size: 28px;
+      block-size: 28px;
+      margin-block-start: -10px;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      background: var(--owl-accent);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--owl-accent) 55%, transparent);
+      appearance: none;
+    }
+
+    &::-moz-range-thumb {
+      inline-size: 22px;
+      block-size: 22px;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      background: var(--owl-accent);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--owl-accent) 35%, transparent);
+      }
+    }
+  }
+
+  &__ticks {
+    position: absolute;
+    inset-inline: 14px;
+    inset-block-end: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    block-size: 18px;
+
+    li {
+      position: absolute;
+      translate: 50% 0;
+      color: var(--owq-muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      &.is-on {
+        color: var(--owq-ink);
+        font-weight: 800;
+      }
+    }
+  }
+}
+
+[dir='ltr'] .owl-ruler__ticks li {
+  translate: -50% 0;
+}
+
+.owl-upgrade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--owq-gold) 16%, var(--owq-card, #fff));
+  border: 1px dashed color-mix(in srgb, var(--owq-gold) 60%, transparent);
+
+  p {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    margin: 0;
+    color: var(--owq-ink);
+    font-size: 13px;
+  }
+
+  span {
+    color: var(--owq-muted);
+    font-size: 12px;
+  }
+
+  &__btn {
+    flex: none;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--owl-accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+}

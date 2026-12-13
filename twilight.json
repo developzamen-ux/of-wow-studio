@@ -861,6 +861,42 @@
             ]
         },
         {
+            "id": "pack_picker",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-layout-01",
+            "label": "شكل اختيار الفئة",
+            "description": "«مسطرة» تعرض أوفر 3 فئات، والفئة المختارة بخط كبير، ومسطرة يسحبها العميل بين الكميات، واقتراح للفئة الأكبر إذا كانت الوحدة فيها أرخص. تظهر فقط إذا كان في اسم كل فئة رقم واحد بنفس الوحدة (مثل «660 شدة»)، وإلا تبقى الشبكة.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "شبكة",
+                    "value": "grid",
+                    "key": "pack-picker-grid"
+                }
+            ],
+            "options": [
+                {
+                    "label": "شبكة",
+                    "value": "grid",
+                    "key": "pack-picker-grid"
+                },
+                {
+                    "label": "مسطرة",
+                    "value": "ladder",
+                    "key": "pack-picker-ladder"
+                }
+            ],
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
+        },
+        {
             "type": "boolean",
             "format": "switch",
             "icon": "sicon-store",
