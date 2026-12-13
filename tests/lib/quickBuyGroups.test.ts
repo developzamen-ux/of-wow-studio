@@ -94,3 +94,20 @@ describe('pickedCategoryIds and searchKey', () => {
     expect(searchKey('شدات ببجي نشحنها لك')).toBe('شدات ببجي نشحنها لك');
   });
 });
+
+describe('withoutEmptyWays', () => {
+  const tab = (id: string, label = id) => ({ id, label, url: `/c${id}` });
+  const pubg = { name: 'ببجي', tabs: [tab('1', 'نشحنها لك'), tab('2', 'أكواد')], installment: tab('3', 'تقسيط') };
+
+  it('drops the tabs and the installment whose category is empty', async () => {
+    const { withoutEmptyWays } = await import('../../app/lib/quickBuyGroups');
+    expect(withoutEmptyWays(pubg, '1', new Set(['2', '3']))).toEqual({ name: 'ببجي', tabs: [tab('1', 'نشحنها لك')], installment: undefined });
+  });
+
+  it('keeps the page being shown, and everything when nothing is known empty', async () => {
+    const { withoutEmptyWays } = await import('../../app/lib/quickBuyGroups');
+    expect(withoutEmptyWays(pubg, '2', new Set(['2'])).tabs.map((t) => t.id)).toEqual(['1', '2']);
+    expect(withoutEmptyWays(pubg, '1', new Set())).toBe(pubg);
+    expect(withoutEmptyWays(undefined, '1', new Set(['2']))).toBeUndefined();
+  });
+});

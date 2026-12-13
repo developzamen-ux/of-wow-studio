@@ -11,7 +11,8 @@ import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, buyWayFor, categoryNumber, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { buildQuickBuyGroups, buyWayFor, categoryNumber, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
+import { useEmptyWays } from '../../hooks/useEmptyWays';
 import { shortPackNames } from '../../lib/packNames';
 import { isRegionSet, regionFlag } from '../../lib/regions';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
@@ -254,6 +255,13 @@ export function QuickBuy({
       ),
     [categories.data, theme?.settings, storePath, locale]
   );
+  // The API hashes category ids; the numeric one is in the category's link (…/c123).
+  const currentId =
+    (category?.id_ != null ? String(category.id_) : undefined) ??
+    /\/c(\d+)\/?(?:[?#]|$)/.exec(String(category?.url ?? ''))?.[1] ??
+    '';
+  // A way whose category is empty right now is not offered (no tab to an empty page).
+  const emptyWays = useEmptyWays(quickBuyGroup(groups, currentId), currentId);
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
     enabled: !!selected && explicitlyPicked && !loadingRegion,
@@ -383,12 +391,7 @@ export function QuickBuy({
   const heroImage = !isPlaceholder(category?.image)
     ? category?.image
     : items.map((p) => p.image?.url).find((u) => !isPlaceholder(u));
-  // The API hashes category ids; the numeric one is in the category's link (…/c123).
-  const currentId =
-    (category?.id_ != null ? String(category.id_) : undefined) ??
-    /\/c(\d+)\/?(?:[?#]|$)/.exec(String(category?.url ?? ''))?.[1] ??
-    '';
-  const group = quickBuyGroup(groups, currentId);
+  const group = withoutEmptyWays(quickBuyGroup(groups, currentId), currentId, emptyWays);
   const way = buyWayFor(
     categories.data ?? [],
     (theme?.settings as { buy_ways?: unknown } | undefined)?.buy_ways,

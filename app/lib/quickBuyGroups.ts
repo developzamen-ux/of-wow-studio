@@ -172,3 +172,22 @@ export function quickBuyGroup(groups: QuickBuyGroup[], categoryId: unknown): Qui
   if (!id) return undefined;
   return groups.find((g) => g.installment?.id === id || g.tabs.some((t) => t.id === id));
 }
+
+/**
+ * The group without the ways whose category has no products right now, so the shopper
+ * never opens an empty page. The page being shown always stays; a way not checked yet
+ * stays too (it is there in nearly every store, and hiding it first would make the bar jump).
+ */
+export function withoutEmptyWays(
+  group: QuickBuyGroup | undefined,
+  currentId: string,
+  empty: ReadonlySet<string>
+): QuickBuyGroup | undefined {
+  if (!group || !empty.size) return group;
+  const keep = (tab: QuickBuyTab) => tab.id === currentId || !empty.has(tab.id);
+  return {
+    ...group,
+    tabs: group.tabs.filter(keep),
+    installment: group.installment && keep(group.installment) ? group.installment : undefined,
+  };
+}
