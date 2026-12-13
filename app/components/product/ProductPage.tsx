@@ -168,7 +168,10 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
           estimatedHeight="0px"
           className="s-block--full-bg"
         >
-          <SallaComments key={commentsKey} itemId={product.id} type={'product' as never} />
+          <div className="container ow-product-reviews">
+            <h2 className="ow-product-reviews__title">{t('games.product_reviews', 'تقييمات العملاء')}</h2>
+            <SallaComments key={commentsKey} itemId={product.id} type={'product' as never} hideTitle />
+          </div>
         </RenderWhenVisible>
       )}
 

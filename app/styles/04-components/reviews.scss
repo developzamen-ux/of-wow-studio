@@ -389,3 +389,63 @@
     animation: none !important;
   }
 }
+
+/* Section heading the product page puts above the reviews (the component's own is
+   hidden, so there is one). */
+.ow-product-reviews {
+  padding-block: 32px 8px;
+}
+
+.ow-product-reviews__title {
+  margin-block-end: 16px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--rev-ink, #1f2937);
+}
+
+/* No reviews yet: one calm card across the section, not a half-width column under
+   an empty header line. */
+.s-comments-product:has(.s-comments-placeholder) {
+  .s-comments-header {
+    display: none;
+  }
+
+  .s-comments-container {
+    display: block;
+  }
+
+  .s-comments-placeholder {
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    inline-size: 100%;
+    min-block-size: 0;
+    padding: 22px 16px;
+    border: 1px dashed color-mix(in oklab, var(--color-primary) 18%, white);
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--color-primary) 3%, white);
+
+    > span {
+      inline-size: 48px !important;
+      block-size: 48px !important;
+      flex: none;
+    }
+
+    > span svg {
+      inline-size: 24px;
+      block-size: 24px;
+    }
+
+    p {
+      padding: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+}
+
+/* Under our heading the component's own top and bottom rules only add stray lines. */
+.ow-product-reviews .s-comments-product {
+  border-block: 0;
+  padding-block: 0;
+}

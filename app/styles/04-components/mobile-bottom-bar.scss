@@ -245,6 +245,13 @@
     padding-bottom: calc(76px + 112px + var(--safe-bottom)) #{!important};
   }
 
+  /* The page's own end must clear the whole stack: the buy bar (~124px) on the
+     dock (76px) on Salla's bottom alert when one shows. `.app-inner` is what
+     scrolls to the end, so the room goes there. */
+  body.product-single.is-sticky-product-bar .app-inner {
+    padding-bottom: calc(76px + 152px + var(--flow-safe-bottom) + var(--ow-bottom-alert, 0px));
+  }
+
   body.product-single .sticky-product-bar {
     bottom: var(
       --twilight-bottom-inset,
