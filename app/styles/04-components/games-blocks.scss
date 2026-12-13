@@ -144,62 +144,74 @@
   }
 }
 
-/* A titled slide with no picture: the store's own category art, fanned like cards. */
+/* A titled slide with no picture: a dim wall of the store's own category art,
+   and the store's logo on top in a lit tile. */
 .owh__stack {
-  position: relative;
-  flex: 0 0 clamp(120px, 30%, 340px);
-  align-self: stretch;
-  min-block-size: 120px;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  inline-size: 46%;
+  overflow: hidden;
+  mask-image: linear-gradient(to var(--owh-fade, left), transparent 0%, #000 45%);
 }
 
-.owh__card {
+[dir='ltr'] .owh__stack {
+  --owh-fade: right;
+}
+
+.owh__wall {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 62%;
+  inset: -12%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-content: center;
+  opacity: 0.55;
+  filter: blur(1.5px) saturate(0.85);
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.owh__tile {
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 22%;
-  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.12);
-  translate: 50% -50%;
-  transition: transform 0.4s ease;
+  border-radius: 18%;
 
   img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
   }
+}
 
-  &--0 {
-    z-index: 3;
-    transform: rotate(-4deg);
-  }
+.owh__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: clamp(84px, 38%, 160px);
+  aspect-ratio: 1;
+  padding: 4%;
+  overflow: hidden;
+  border-radius: 26%;
+  background: color-mix(in oklab, var(--color-primary) 55%, black);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.18),
+    0 18px 40px -10px rgb(0 0 0 / 0.7),
+    0 0 46px -4px color-mix(in srgb, var(--color-primary) 70%, transparent);
+  transform: rotate(-6deg);
 
-  &--1 {
-    z-index: 2;
-    transform: translate(34%, 6%) rotate(10deg) scale(0.86);
-    filter: brightness(0.8);
-  }
-
-  &--2 {
-    z-index: 1;
-    transform: translate(-34%, 8%) rotate(-16deg) scale(0.8);
-    filter: brightness(0.65);
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
   }
 }
 
-[dir='ltr'] .owh__card {
-  translate: -50% -50%;
-}
-
-.owh__slide:hover .owh__card--0 {
-  transform: rotate(-2deg) translateY(-4px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .owh__card {
-    transition: none;
-  }
+/* With the art behind it, the copy keeps the other half of the card. */
+.owh__slide:has(.owh__stack) .owh__copy {
+  max-inline-size: 60%;
 }
 
 @media (max-width: 639px) {
@@ -208,12 +220,11 @@
   }
 
   .owh__stack {
-    flex-basis: 40%;
-    min-block-size: 112px;
+    inline-size: 44%;
   }
 
-  .owh__card {
-    inline-size: 70%;
+  .owh__wall {
+    gap: 6px;
   }
 
   .owh__art {

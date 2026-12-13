@@ -15,10 +15,10 @@ describe('hero art from the store', () => {
     expect(art).toEqual(['https://cdn.salla.sa/a.png', 'https://cdn.salla.sa/b.png', 'https://cdn.salla.sa/c.png']);
   });
 
-  it('fans out up to three, a different set on each slide', () => {
-    const art = ['a', 'b', 'c', 'd', 'e'];
-    expect(stackFor(art, 0)).toEqual(['a', 'b', 'c']);
-    expect(stackFor(art, 1)).toEqual(['d', 'e', 'a']);
+  it('lays out up to nine, a different set on each slide', () => {
+    const art = 'abcdefghijk'.split('');
+    expect(stackFor(art, 0)).toEqual('abcdefghi'.split(''));
+    expect(stackFor(art, 1)).toEqual('jkabcdefg'.split(''));
     expect(stackFor(['a'], 2)).toEqual(['a']);
     expect(stackFor([], 0)).toEqual([]);
   });

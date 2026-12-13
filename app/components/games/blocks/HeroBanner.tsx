@@ -6,6 +6,8 @@ import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { blockLinkUrl } from '../../../lib/blockLink';
 import { useMotionAllowed } from '../../../hooks/useMotionAllowed';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { StoreLogo } from '../../common/StoreLogo';
 
 interface HeroSlide {
   image?: string;
@@ -22,7 +24,7 @@ export interface HeroBannerProps {
 
 const INTERVAL = 5500;
 /** Cards in the art a titled slide shows when the merchant gave it no picture. */
-const STACK = 3;
+const STACK = 9;
 
 /** A placeholder from Salla's default theme: no real picture. */
 const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.test(url);
@@ -44,7 +46,7 @@ export function storeArt(categories: readonly Category[]): string[] {
   return [...seen];
 }
 
-/** Which of the store's pictures slide `index` fans out: a different set per slide. */
+/** Which of the store's pictures slide `index` lays out as its wall: a different set per slide. */
 export function stackFor(art: readonly string[], index: number): string[] {
   if (!art.length) return [];
   const count = Math.min(STACK, art.length);
@@ -68,6 +70,7 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
   const needsArt = slides.some((s) => s.title && !s.image);
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: needsArt });
   const art = needsArt ? storeArt(categories.data ?? []) : [];
+  const hasLogo = Boolean(useTwilight().store?.logo?.trim());
 
   // The visible slide follows the track's scroll, whatever moved it (swipe, dots, timer).
   useEffect(() => {
@@ -137,11 +140,20 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
               </div>
               {!s.image && stackFor(art, i).length > 0 && (
                 <div className="owh__stack" aria-hidden="true">
-                  {stackFor(art, i).map((src, k) => (
-                    <span key={src + k} className={`owh__card owh__card--${k}`}>
-                      <Image src={src} alt="" width={200} height={200} objectFit="cover" sizes="200px" srcSetWidths={[200, 400]} />
-                    </span>
-                  ))}
+                  <div className="owh__wall">
+                    {stackFor(art, i).map((src, k) => (
+                      <span key={src + k} className="owh__tile">
+                        <Image src={src} alt="" width={96} height={96} objectFit="cover" sizes="96px" srcSetWidths={[96, 192]} />
+                      </span>
+                    ))}
+                  </div>
+                  <span className="owh__badge">
+                    {hasLogo ? (
+                      <StoreLogo alt="" width={160} height={160} objectFit="contain" sizes="160px" />
+                    ) : (
+                      <Image src={stackFor(art, i)[0]} alt="" width={160} height={160} objectFit="cover" sizes="160px" />
+                    )}
+                  </span>
                 </div>
               )}
               {s.image && (

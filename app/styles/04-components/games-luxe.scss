@@ -280,12 +280,13 @@
     box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--px-brand) 60%, black) !important;
   }
 
-  /* The fanned store art glows in the brand's light. */
-  .owh__card {
+  /* The store's logo tile glows in the brand's light. */
+  .owh__badge {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--px-brand) 55%, #14112a), #0d0b17);
     box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--px-glow) 40%, transparent),
       0 22px 44px -14px rgb(0 0 0 / 0.85),
-      0 0 0 1px color-mix(in srgb, var(--px-glow) 30%, transparent),
-      0 0 34px -6px color-mix(in srgb, var(--px-brand) 55%, transparent);
+      0 0 50px -4px color-mix(in srgb, var(--px-brand) 75%, transparent);
   }
 
   .owh__dots button[aria-current='true']::before {
