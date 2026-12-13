@@ -1,6 +1,7 @@
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { QuoteIcon, StarIcon } from '../icons';
+import { useState } from 'react';
+import { QuoteIcon, StarIcon, UserIcon } from '../icons';
 import { ScrollCarousel } from './ScrollCarousel';
 
 export interface TestimonialItem {
@@ -12,6 +13,34 @@ export interface TestimonialItem {
 
 const MAX_STARS = 5;
 const STAR_POSITIONS = Array.from({ length: MAX_STARS }, (_, position) => position + 1);
+
+/**
+ * The reviewer's photo from Salla, or a person icon in its place when the review has
+ * none (or it fails to load), so every card carries a face as on the leading stores.
+ */
+function ReviewerPhoto({ src, name, index }: { src?: string; name?: string; index: number }) {
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
+    return (
+      <img
+        className="testimonial-card__avatar"
+        src={src}
+        alt={name ?? `testimonial-${index}`}
+        width={44}
+        height={44}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <span className="testimonial-card__avatar is-icon" aria-hidden="true">
+      <UserIcon />
+    </span>
+  );
+}
 
 function TestimonialCard({ item, index }: { item: TestimonialItem; index: number }) {
   const { t } = useTranslation();
@@ -42,24 +71,7 @@ function TestimonialCard({ item, index }: { item: TestimonialItem; index: number
       <blockquote className="testimonial-card__text">{item.text}</blockquote>
 
       <figcaption className="testimonial-card__person">
-        {item.avatar ? (
-          <img
-            className="testimonial-card__avatar"
-            src={item.avatar}
-            alt={name ?? `testimonial-${index}`}
-            width={44}
-            height={44}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-          />
-        ) : (
-          name && (
-            <span className="testimonial-card__avatar is-initial" aria-hidden="true">
-              {name.charAt(0)}
-            </span>
-          )
-        )}
+        <ReviewerPhoto src={item.avatar} name={name} index={index} />
         <b className="testimonial-card__name">{item.name}</b>
       </figcaption>
     </figure>

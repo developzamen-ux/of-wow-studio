@@ -5,6 +5,7 @@ import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { AddProductToast } from '../components/cart';
 import { DigitalFilesSettings } from '../components/product';
 import { NotFoundShortcuts } from '../components/games/NotFoundShortcuts';
+import { AutoStoreReviews } from '../components/home/AutoStoreReviews';
 
 /**
  * The thank-you page hooks, in render order. The merchant's thank-you blocks
@@ -47,6 +48,9 @@ export function registerThemeHooks() {
     },
     50
   );
+
+  // The store's real customer reviews close the home page, with no setup.
+  hookRegistry.register(HookName.HOME_END, () => <AutoStoreReviews />, 50);
 
   // A 404 that leads somewhere: the busiest sections and the search.
   hookRegistry.register(HookName.NOTFOUND_CONTENT, () => <NotFoundShortcuts />, 50);

@@ -96,6 +96,17 @@
             "required": false
         },
         {
+            "id": "home_store_reviews",
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-star",
+            "label": "آراء العملاء في الرئيسية",
+            "description": "تقييمات عملائك الحقيقية من سلة تظهر تلقائيًا آخر الصفحة الرئيسية، ولا يظهر شي لين يوصلك أول تقييم. إذا أضفت بلوك آراء العملاء بنفسك يختفي هذا تلقائيًا.",
+            "value": true,
+            "selected": true,
+            "required": false
+        },
+        {
             "id": "product_card_layout",
             "type": "items",
             "format": "dropdown-list",

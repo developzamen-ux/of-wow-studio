@@ -59,13 +59,22 @@ describe('CustomTestimonials', () => {
     expect(container.querySelector('.testimonial-card__stars')).toBeNull();
   });
 
-  it('shows the initial when a review has no avatar', () => {
+  it('shows a person icon when a review has no photo, with or without a name', () => {
     const { container } = render(
-      <CustomTestimonials data={{ items: [{ name: 'ندى', text: 'رائع', stars: 5 }] }} />
+      <CustomTestimonials data={{ items: [{ name: 'ندى', text: 'رائع', stars: 5 }, { text: 'بلا اسم' }] }} />
     );
-    const initial = container.querySelector('.testimonial-card__avatar.is-initial');
-    expect(initial?.textContent).toBe('ن');
-    expect(initial?.getAttribute('aria-hidden')).toBe('true');
+    const icons = container.querySelectorAll('.testimonial-card__avatar.is-icon');
+    expect(icons).toHaveLength(2);
+    expect(icons[0].querySelector('svg')).toBeTruthy();
+    expect(icons[0].getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('falls back to the person icon when the photo fails to load', () => {
+    const { container } = render(
+      <CustomTestimonials data={{ items: [{ name: 'ندى', text: 'رائع', avatar: 'broken.jpg' }] }} />
+    );
+    fireEvent.error(container.querySelector('img.testimonial-card__avatar')!);
+    expect(container.querySelector('.testimonial-card__avatar.is-icon')).toBeTruthy();
   });
 
   it('renders name, text and avatar for each card', () => {
