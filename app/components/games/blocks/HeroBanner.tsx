@@ -1,4 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
+import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { blockLinkUrl } from '../../../lib/blockLink';
@@ -18,6 +21,35 @@ export interface HeroBannerProps {
 }
 
 const INTERVAL = 5500;
+/** Cards in the art a titled slide shows when the merchant gave it no picture. */
+const STACK = 3;
+
+/** A placeholder from Salla's default theme: no real picture. */
+const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.test(url);
+
+/**
+ * The store's own category pictures, one per picture (sections of one game often share
+ * the same art): the cards a titled slide without a picture fans out as its artwork.
+ */
+export function storeArt(categories: readonly Category[]): string[] {
+  const seen = new Set<string>();
+  const walk = (list: readonly Category[]): void => {
+    for (const c of list) {
+      const url = (c as { image?: string | null }).image;
+      if (url && !isPlaceholder(url)) seen.add(url);
+      walk((c.sub_categories ?? c.items ?? []) as Category[]);
+    }
+  };
+  walk(categories);
+  return [...seen];
+}
+
+/** Which of the store's pictures slide `index` fans out: a different set per slide. */
+export function stackFor(art: readonly string[], index: number): string[] {
+  if (!art.length) return [];
+  const count = Math.min(STACK, art.length);
+  return Array.from({ length: count }, (_, k) => art[(index * count + k) % art.length]);
+}
 
 /**
  * Home hero, server-rendered: a scroll-snap track (no slider library), dots, and a
@@ -32,6 +64,10 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
   const [paused, setPaused] = useState(false);
   const motion = useMotionAllowed();
   const autoPlay = data.auto_play !== false && slides.length > 1 && motion;
+  // Only fetched when a titled slide has no picture of its own.
+  const needsArt = slides.some((s) => s.title && !s.image);
+  const categories = useQuery({ ...categoryApi.queries.list(), enabled: needsArt });
+  const art = needsArt ? storeArt(categories.data ?? []) : [];
 
   // The visible slide follows the track's scroll, whatever moved it (swipe, dots, timer).
   useEffect(() => {
@@ -99,6 +135,15 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
                   </span>
                 )}
               </div>
+              {!s.image && stackFor(art, i).length > 0 && (
+                <div className="owh__stack" aria-hidden="true">
+                  {stackFor(art, i).map((src, k) => (
+                    <span key={src + k} className={`owh__card owh__card--${k}`}>
+                      <Image src={src} alt="" width={200} height={200} objectFit="cover" sizes="200px" srcSetWidths={[200, 400]} />
+                    </span>
+                  ))}
+                </div>
+              )}
               {s.image && (
                 <div className="owh__art" aria-hidden="true">
                   <Image

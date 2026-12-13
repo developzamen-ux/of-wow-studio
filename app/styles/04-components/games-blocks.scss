@@ -144,9 +144,76 @@
   }
 }
 
+/* A titled slide with no picture: the store's own category art, fanned like cards. */
+.owh__stack {
+  position: relative;
+  flex: 0 0 clamp(120px, 30%, 340px);
+  align-self: stretch;
+  min-block-size: 120px;
+}
+
+.owh__card {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 62%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 22%;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.12);
+  translate: 50% -50%;
+  transition: transform 0.4s ease;
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  &--0 {
+    z-index: 3;
+    transform: rotate(-4deg);
+  }
+
+  &--1 {
+    z-index: 2;
+    transform: translate(34%, 6%) rotate(10deg) scale(0.86);
+    filter: brightness(0.8);
+  }
+
+  &--2 {
+    z-index: 1;
+    transform: translate(-34%, 8%) rotate(-16deg) scale(0.8);
+    filter: brightness(0.65);
+  }
+}
+
+[dir='ltr'] .owh__card {
+  translate: -50% -50%;
+}
+
+.owh__slide:hover .owh__card--0 {
+  transform: rotate(-2deg) translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owh__card {
+    transition: none;
+  }
+}
+
 @media (max-width: 639px) {
   .owh__slide {
     gap: 10px;
+  }
+
+  .owh__stack {
+    flex-basis: 40%;
+    min-block-size: 112px;
+  }
+
+  .owh__card {
+    inline-size: 70%;
   }
 
   .owh__art {
