@@ -177,6 +177,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
         >
           <ArrowRightIcon aria-hidden="true" />
         </button>
+        <span className="product-gallery__bar-title">{t('games.product_details', 'تفاصيل المنتج')}</span>
         {/* Waits for the slider itself (`sliderReady`, not just `hydrated`) so
             it doesn't slide in while the images underneath are still loading. */}
         <div className={`product-gallery__bar-actions${sliderReady ? ' is-visible' : ''}`}>
@@ -294,6 +295,8 @@ function galleryClassName(product: Product, first: ProductImage | undefined): st
   return [
     'product-gallery',
     first?.three_d_image_url && 'product-gallery--model',
+    first?.url && /\/placeholder\.[^/?]+(?:[?#]|$)/i.test(first.url) &&
+      'product-gallery--placeholder',
     'sidebar relative md:top-24 w-full md:!w-2/4 rtl:ml-8 ltr:mr-8 pb-8 md:pb-16 overflow-hidden shrink-0',
     !product.has_metadata && 'md:sticky',
   ]

@@ -1187,3 +1187,53 @@ salla-quick-buy apple-pay-button {
   top: 0;
   z-index: 2;
 }
+
+/* Mobile product controls have a dedicated row, separate from the merchant art. */
+@media (max-width: 767px) {
+  .product-gallery .product-gallery__bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) 92px;
+    min-block-size: 62px;
+    padding: 5px 12px;
+    background: rgb(var(--theme-surface));
+    text-align: center;
+
+    > .product-gallery__bar-btn { justify-self: start; }
+  }
+
+  .product-gallery__bar-title { font-size: 17px; font-weight: 800; }
+  .product-gallery__bar-actions { justify-self: end; gap: 4px; }
+  .product-gallery .product-gallery__bar-btn {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  .product-gallery__poster { inset-block-start: 62px; }
+
+  /* Keep the generic no-photo tile short, never shrink merchant media. */
+  .product-gallery--placeholder {
+    --ow-placeholder-size: 112px;
+
+    .s-skeleton-slider-image,
+    .details-slider .swiper-slide:has(img[src*="/placeholder."]) {
+      block-size: var(--ow-placeholder-size) !important;
+      aspect-ratio: auto;
+    }
+
+    .product-gallery__poster {
+      max-block-size: var(--ow-placeholder-size);
+      overflow: hidden;
+    }
+
+    :is(.product-gallery__poster, .details-slider .swiper-slide) img[src*="/placeholder."] {
+      display: block;
+      inline-size: 100%;
+      block-size: var(--ow-placeholder-size);
+      aspect-ratio: auto !important;
+      object-fit: contain !important;
+    }
+  }
+}

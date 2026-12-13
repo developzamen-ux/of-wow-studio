@@ -144,6 +144,12 @@ describe('ProductGallery image fit', () => {
 });
 
 describe('ProductGallery first image', () => {
+  it('marks default media separately from merchant artwork', () => {
+    const fallback = {...product, images: [{...product.images[0], url: 'https://cdn.test/themes/default/assets/images/placeholder.png'}]};
+    expect(renderToString(<ProductGallery product={fallback} />)).toContain('product-gallery--placeholder');
+    expect(renderToString(<ProductGallery product={product} />)).not.toContain('product-gallery--placeholder');
+  });
+
   it('server-renders the first image over the slider, ahead of the app JS', () => {
     const html = renderToString(<ProductGallery product={product} />);
 
