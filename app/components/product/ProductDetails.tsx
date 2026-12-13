@@ -249,6 +249,9 @@ function lazyIframes(html: string): string {
   );
 }
 
+/** Plain-text length past which a description is folded behind "read more". */
+export const LONG_DESCRIPTION_CHARS = 600;
+
 function ProductDescription({ product }: { product: Product }) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -272,7 +275,11 @@ function ProductDescription({ product }: { product: Product }) {
     setPlayingVideos((current) => new Set(current).add(index));
   };
 
-  if (product.has_read_more) {
+  // A long description (top-up pages often carry several screens of text) pushes the
+  // buy form far down on a phone: fold it like the store's own "read more".
+  const longText = description.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().length > LONG_DESCRIPTION_CHARS;
+
+  if (product.has_read_more || longText) {
     return (
       <div className="product__description leading-7 mb-3">
         <article

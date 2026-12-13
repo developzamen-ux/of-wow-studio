@@ -848,6 +848,47 @@
     }
   }
 
+  /* ---- Phone header: the search pill hangs half below the bar. When the bar pins
+     on scroll, a see-through pill let the page show through the text, so the
+     pill is solid. */
+  .owr-app .site-header .owr-search-trigger {
+    background:
+      linear-gradient(var(--px-glass-2), var(--px-glass-2)),
+      #0c0a14 !important;
+    box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.9), 0 0 0 1px var(--px-hair) !important;
+  }
+
+  /* The packs page top bar: dark glass with a violet hairline, not a slab of the
+     store colour. */
+  .owq-topbar {
+    background: rgb(10 8 18 / 0.9) !important;
+    backdrop-filter: saturate(140%) blur(14px);
+    box-shadow: inset 0 -1px 0 var(--px-hair);
+  }
+
+  .owq-hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--px-brand) 38%, transparent), transparent 70%),
+      #0a0812 !important;
+  }
+
+  /* The reviews band: the page's own black, not a gray strip between two blacks. */
+  .s-block--custom-testimonials,
+  .s-block--testimonial {
+    background: transparent !important;
+  }
+
+  /* The buy bar before Salla's button wakes up: dark, not a white box. */
+  body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
+    background: #0c0a14 !important;
+    box-shadow: 0 -14px 30px -10px rgb(0 0 0 / 0.85), inset 0 1px 0 var(--px-hair) !important;
+    border-color: var(--px-hair) !important;
+  }
+
+  salla-add-product-button:not(.hydrated) {
+    visibility: hidden;
+  }
+
   /* ---- Packs page on a phone: the sheet that slides over the header is dark glass,
      not a white card. */
   @media (max-width: 767px) {

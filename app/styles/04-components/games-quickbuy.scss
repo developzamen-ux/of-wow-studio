@@ -334,8 +334,8 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 
   .owq-hero {
     gap: 14px;
-    margin: -30px -16px 0;
-    padding: 30px 18px 44px;
+    margin: -30px -10px 0;
+    padding: 30px 16px 44px;
     border-radius: 0;
     background: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 70%, black), color-mix(in oklab, var(--color-primary) 90%, black));
     box-shadow: none;
@@ -504,8 +504,8 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-inline: -16px;
-    padding: 10px 14px;
+    margin-inline: -10px;
+    padding: 10px 12px;
     background: color-mix(in oklab, var(--color-primary) 70%, black);
 
     &__btn {
