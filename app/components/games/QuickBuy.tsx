@@ -445,7 +445,6 @@ export function QuickBuy({
           {folded && embedded ? (
             <p className="owq-picked">
               <span className="owq-picked__what">{what}</span>
-              {packPrice != null && <bdi className="owq-picked__price">{format(packPrice)}</bdi>}
               <button type="button" ref={changePackButton} className="owq-picked__change" onClick={() => {
                 restorePackFocus.current = true;
                 setFolded(false);

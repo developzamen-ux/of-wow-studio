@@ -1339,6 +1339,15 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   text-decoration: underline;
 }
 
+/* The fold row's change control keeps a real hit target and clear separation
+   from the pack name; the price lives in the total row below, not here. */
+.owq-picked__change {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 8px 10px;
+  min-block-size: 40px;
+}
+
 .qbp__other {
   padding: 16px;
   border-radius: 16px;
