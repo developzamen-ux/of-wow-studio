@@ -829,6 +829,60 @@
             ]
         },
         {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-format-text",
+            "id": "pack_short_names",
+            "label": "أسماء الفئات مختصرة",
+            "description": "يحذف الكلمات المكررة في كل فئات القسم، مثل «نشحن لك 10 شدة» تصير «10 شدة». أطفئه لعرض الاسم كامل كما كتبته.",
+            "value": true,
+            "selected": true,
+            "required": false,
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
+        },
+        {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-store",
+            "id": "region_step",
+            "label": "خطوة «بلد الحساب»",
+            "description": "القسم اللي أقسامه الفرعية دول (سعودي، أمريكي…) يظهر كلعبة وحدة، والعميل يختار بلد حسابه أول ثم الفئة.",
+            "value": true,
+            "selected": true,
+            "required": false,
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
+        },
+        {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-game-controller-alt",
+            "id": "quick_browse_by_game",
+            "label": "بلاطة وحدة لكل لعبة",
+            "description": "في الشراء السريع والتصفح السريع: أقسام اللعبة الواحدة في «طرق الشراء» (نشحنها لك، أكواد، تقسيط) تظهر كبلاطة وحدة باسم المجموعة، والطرق تبويبات داخلها.",
+            "value": true,
+            "selected": true,
+            "required": false,
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
+        },
+        {
             "id": "quick_buy_exclude",
             "type": "items",
             "format": "dropdown-list",

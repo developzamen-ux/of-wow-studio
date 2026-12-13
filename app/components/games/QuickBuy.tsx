@@ -11,7 +11,9 @@ import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { buildQuickBuyGroups, buyWayFor, categoryNumber, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
+import { shortPackNames } from '../../lib/packNames';
+import { isRegionSet, regionFlag } from '../../lib/regions';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
 import { scrollStrip, useStripDrag } from '../../hooks/useStripDrag';
@@ -178,30 +180,46 @@ export function QuickBuy({
 
   // The loader brings the first page and the API pages by 15 whatever is asked, so a
   // long category (35 UC packs) loads the rest in the browser, page after page.
+  const loadAll = async (sourceValue: unknown) => {
+    const all = new Map<string, Product>();
+    let next: { cursor?: string; page?: number } = {};
+    for (let i = 0; i < MAX_PAGES; i += 1) {
+      const result = await productApi.list({
+        source: 'categories',
+        sourceValue: (sourceValue as string | null) ?? null,
+        ...next,
+      });
+      const before = all.size;
+      for (const p of result.items) all.set(String(p.id), p);
+      // No next page, or a page that added nothing new: the end.
+      if (!result.next || all.size === before) break;
+      next = parseNextPageToken(result.next);
+    }
+    return { items: [...all.values()] };
+  };
+  // A category sold per country (its sections are countries): a «بلد الحساب» step whose
+  // pick loads that country's packs (setting `region_step`, on unless turned off).
+  const sections = (category?.sub_categories ?? category?.items ?? []).filter((c) => c?.url);
+  const regionStep = (theme?.settings as { region_step?: unknown } | undefined)?.region_step !== false
+    && isRegionSet(sections);
+  const regionIds = regionStep ? sections.map((c) => categoryNumber(c)) : [];
+  const [regionId, setRegionId] = useState('');
+  const activeRegion = regionStep ? (regionIds.includes(regionId) ? regionId : regionIds[0]) : '';
+  const regional = useQuery({
+    queryKey: ['games', 'quick-buy', 'all', activeRegion],
+    queryFn: () => loadAll(activeRegion),
+    enabled: !!activeRegion,
+    staleTime: 60_000,
+  });
+  const loadingRegion = regionStep && !regional.data;
   const rest = useQuery({
     queryKey: ['games', 'quick-buy', 'all', source.value],
-    queryFn: async () => {
-      const all = new Map<string, Product>();
-      let next: { cursor?: string; page?: number } = {};
-      for (let i = 0; i < MAX_PAGES; i += 1) {
-        const result = await productApi.list({
-          source: 'categories',
-          sourceValue: source.value ?? null,
-          ...next,
-        });
-        const before = all.size;
-        for (const p of result.items) all.set(String(p.id), p);
-        // No next page, or a page that added nothing new: the end.
-        if (!result.next || all.size === before) break;
-        next = parseNextPageToken(result.next);
-      }
-      return { items: [...all.values()] };
-    },
-    enabled: !!pagination?.next && !!source.value,
+    queryFn: () => loadAll(source.value),
+    enabled: !!pagination?.next && !!source.value && !regionStep,
     staleTime: 60_000,
   });
   // Cheapest first, as a top-up store lists its packs; sold-out ones after the rest.
-  const items = (rest.data?.items?.length ? rest.data.items : products)
+  const items = (regionStep && regional.data ? regional.data.items : rest.data?.items?.length ? rest.data.items : products)
     .filter((p) => p.status !== 'hidden')
     .slice()
     .sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b)) || priceOf(a) - priceOf(b));
@@ -238,7 +256,7 @@ export function QuickBuy({
   );
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
-    enabled: !!selected && explicitlyPicked,
+    enabled: !!selected && explicitlyPicked && !loadingRegion,
     placeholderData: (previous) => previous,
   });
   const queryClient = useQueryClient();
@@ -312,7 +330,52 @@ export function QuickBuy({
     }
   }, [productDetails]);
 
-  if (!selected) return null;
+  const regionSection = sections.find((c) => categoryNumber(c) === activeRegion);
+  const regionPicker = regionStep && (
+    <section className="owq-card" aria-labelledby="owq-region">
+      <h2 id="owq-region" className="owq-step">
+        <i className="owq-step__n" aria-hidden="true">1</i>
+        {t('games.qb_region', 'بلد الحساب')}
+      </h2>
+      <div className="owq-regions">
+        {sections.map((c) => {
+          const id = categoryNumber(c);
+          return (
+            <button
+              key={id}
+              type="button"
+              className="owq-regions__item"
+              aria-pressed={id === activeRegion}
+              onClick={() => {
+                setRegionId(id);
+                setSelectedId('');
+                setPicks([]);
+                setFolded(false);
+              }}
+            >
+              <span aria-hidden="true">{regionFlag(c.name)}</span>
+              {c.name}
+            </button>
+          );
+        })}
+      </div>
+      <p className="owq-regions__warn">
+        {t('games.qb_region_warn', 'لازم يطابق بلد حسابك، وإلا ما يشتغل الكود.')}
+      </p>
+    </section>
+  );
+
+  if (!selected) {
+    // A country with no packs right now: keep the country step so another can be picked.
+    return regionStep ? (
+      <div className={`owq${embedded ? ' owq--embedded' : ' container'}`}>
+        <div className="owq-layout">
+          {regionPicker}
+          <p className="owq-multi__empty">{t('games.qb_region_empty', 'ما فيه بطاقات لهذا البلد حاليًا.')}</p>
+        </div>
+      </div>
+    ) : null;
+  }
 
   const onSale = items.filter((p) => !isSoldOut(p));
   const allSoldOut = onSale.length === 0;
@@ -337,7 +400,15 @@ export function QuickBuy({
   const cashTab = group?.tabs[0];
   // A parent category (every game's cards under one roof) offers its sections, not
   // one long list of unrelated amounts.
-  const subs = (category?.sub_categories ?? category?.items ?? []).filter((c) => c?.url);
+  const subs = regionStep ? [] : sections;
+  // Short names: the words every pack shares are dropped («نشحن لك 10 شدة» → «10 شدة»),
+  // unless the merchant keeps them (setting `pack_short_names`).
+  const shortNames = (theme?.settings as { pack_short_names?: unknown } | undefined)?.pack_short_names === false
+    ? items.map((p) => p.name)
+    : shortPackNames(items.map((p) => p.name));
+  const nameById = new Map(items.map((p, i) => [String(p.id), shortNames[i]]));
+  const nameOf = (p: Product) => nameById.get(String(p.id)) ?? p.name;
+  const step = regionStep ? 1 : 0;
   const blurb = category?.description?.replace(/<[^>]+>/g, '').trim();
 
   // The player ID is a text option of the pack itself, which the form draws; the
@@ -355,7 +426,7 @@ export function QuickBuy({
   const variant = nativePack?.product === productDetails
     ? variants.find((p) => p.valueId === nativePack?.value)
     : undefined;
-  const what = variant ? `${selected.name} · ${variant.name}` : selected.name;
+  const what = variant ? `${nameOf(selected)} · ${variant.name}` : nameOf(selected);
   // A variant remains selectable in Salla's form. Only quote a price until after
   // selection when the form is known to carry a matching, in-stock choice.
   const packPrice = updating || (productDetails && !variants.length && productDetails.starting_price != null)
@@ -448,6 +519,11 @@ export function QuickBuy({
         )}
         <div className="owq-hero__copy">
           {embedded ? <h2 className="owq-hero__title">{title}</h2> : <h1 className="owq-hero__title">{title}</h1>}
+          {regionSection && (
+            <span className="owq-hero__region">
+              <span aria-hidden="true">{regionFlag(regionSection.name)}</span> {regionSection.name}
+            </span>
+          )}
           <p className="owq-hero__desc">
             {blurb || (
               <>
@@ -488,10 +564,12 @@ export function QuickBuy({
       <div className="owq-layout">
         {!embedded && methodTabs}
 
+        {regionPicker}
+
         <section className="owq-card" aria-labelledby="owq-pick">
           <div className="owq-step-row">
           <h2 id="owq-pick" className="owq-step">
-            <i className="owq-step__n" aria-hidden="true">1</i>
+            <i className="owq-step__n" aria-hidden="true">{1 + step}</i>
             {multi ? t('games.qb_pick_many', 'اختر الفئات') : t('games.qb_pick', 'اختر الفئة')}
           </h2>
             {canMulti && (
@@ -513,7 +591,13 @@ export function QuickBuy({
               </button>
             </p>
           ) : (
-          <>
+          loadingRegion ? (
+            <div className="owq-loading" aria-busy="true" aria-live="polite">
+              <span />
+              <span />
+              <span />
+            </div>
+          ) : <>
           <ul ref={amountList} className="owq-options owq-options--names">
             {visible.map((item) => {
               const id = String(item.id);
@@ -532,7 +616,7 @@ export function QuickBuy({
                   >
                     {!out && <OptionOff item={item} />}
                     {multi && !out && <span className="owq-option__check" aria-hidden="true" />}
-                    <span className="owq-option__name">{item.name}</span>
+                    <span className="owq-option__name">{nameOf(item)}</span>
                     {out ? (
                       <span className="owq-option__out">{t('games.sold_out', 'نفذت الكمية')}</span>
                     ) : (
@@ -572,7 +656,7 @@ export function QuickBuy({
         {group?.installment && cashTab && (
           <section className="owq-card" aria-labelledby="owq-pay">
             <h2 id="owq-pay" className="owq-step">
-              <i className="owq-step__n" aria-hidden="true">2</i>
+              <i className="owq-step__n" aria-hidden="true">{2 + step}</i>
               {t('games.qb_payment', 'طريقة الدفع')}
             </h2>
             <div className="owq-pay">
@@ -602,7 +686,7 @@ export function QuickBuy({
           <section className="owq-card owq-panel" aria-labelledby="owq-buy">
             <h2 id="owq-buy" className="owq-step">
               <i className="owq-step__n" aria-hidden="true">
-                {group?.installment && cashTab ? 3 : 2}
+                {(group?.installment && cashTab ? 3 : 2) + step}
               </i>
               {t('games.qb_checkout', 'أكمل الشراء')}
             </h2>
@@ -616,10 +700,10 @@ export function QuickBuy({
             />
           </section>
         )}
-        {showPanel && !multi && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
+        {showPanel && !multi && !loadingRegion && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
           <h2 id="owq-buy" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">
-              {group?.installment && cashTab ? 3 : 2}
+              {(group?.installment && cashTab ? 3 : 2) + step}
             </i>
             {t('games.qb_checkout', 'أكمل الشراء')}
           </h2>

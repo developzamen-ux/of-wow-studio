@@ -202,5 +202,8 @@
   "games.qb_more": "More",
   "games.qb_multi_shared": "The same details go with every chosen pack.",
   "games.qb_multi_count": "Packs",
-  "games.qb_multi_add_all": "Add all to cart"
+  "games.qb_multi_add_all": "Add all to cart",
+  "games.qb_region": "Account country",
+  "games.qb_region_warn": "It must match your account's country, or the code won't work.",
+  "games.qb_region_empty": "No cards for this country right now."
 }

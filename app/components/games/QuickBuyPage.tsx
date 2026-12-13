@@ -8,7 +8,8 @@ import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
-import { categoryTiles, matchingTiles } from '../../lib/categoryTiles';
+import { matchingTiles } from '../../lib/categoryTiles';
+import { useGameTiles } from '../../hooks/useGameTiles';
 import { categoryIndex, searchKey } from '../../lib/quickBuyGroups';
 import { localText } from '../../lib/localText';
 import { useStorePath } from '../../hooks/useStorePath';
@@ -46,7 +47,7 @@ export function QuickBuyPage() {
   };
 
   const categories = useQuery(categoryApi.queries.list());
-  const tiles = useMemo(() => categoryTiles(categories.data ?? [], storePath), [categories.data, storePath]);
+  const tiles = useGameTiles(categories.data);
   const groups = useMemo(
     () => [...new Set(tiles.map((tile) => tile.group).filter((g): g is string => Boolean(g)))],
     [tiles]

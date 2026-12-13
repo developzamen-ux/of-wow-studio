@@ -352,24 +352,24 @@ describe('QuickBuy', () => {
     expect(view.container.querySelector('#owq-pick')?.textContent).toBe('1اختر الفئة');
   });
 
-  it('keeps full names for gift cards that are not number packs', () => {
+  it('drops only the words every gift card starts with', () => {
     const view = renderQuickBuy([
       item(1, { name: 'بطاقة أمازون 50 ريال' }),
       item(2, { name: 'بطاقة نون 100 ريال' }),
     ]);
-    expect(shown(view)).toEqual(['بطاقة أمازون 50 ريال 1 SAR', 'بطاقة نون 100 ريال 2 SAR']);
+    expect(shown(view)).toEqual(['أمازون 50 ريال 1 SAR', 'نون 100 ريال 2 SAR']);
   });
 
-  it('shows gift card names as the merchant wrote them', () => {
+  it('shows gift card amounts without the name they all share', () => {
     const view = renderQuickBuy([
       item(1, { name: 'بطاقة أمازون سعودي 50 ريال' }),
       item(2, { name: 'بطاقة أمازون سعودي 100ريال' }),
       item(3, { name: 'بطاقة أمازون سعودي 200 ريال' }),
     ]);
     expect(shown(view)).toEqual([
-      'بطاقة أمازون سعودي 50 ريال 1 SAR',
-      'بطاقة أمازون سعودي 100ريال 2 SAR',
-      'بطاقة أمازون سعودي 200 ريال 3 SAR',
+      '50 ريال 1 SAR',
+      '100 ريال 2 SAR',
+      '200 ريال 3 SAR',
     ]);
   });
 
@@ -454,5 +454,39 @@ describe('QuickBuy multi-pick', () => {
 
   it('is not offered when the merchant turns it off or only one pack is on sale', () => {
     expect(renderQuickBuy([item(1), item(2, { status: 'out' })]).queryByRole('button', { name: /اختيار متعدد/ })).toBeNull();
+  });
+});
+
+describe('QuickBuy short names and countries', () => {
+  it('shows the pack names without the words they all share', () => {
+    const view = renderQuickBuy([item(1, { name: 'نشحن لك 10 شدة' }), item(2, { name: 'نشحن لك 60 شدة' })]);
+    expect(amounts(view).map((b) => b.querySelector('.owq-option__name')?.textContent)).toEqual(['10 شدة', '60 شدة']);
+  });
+
+  it('asks the account country first and lists that country’s packs', async () => {
+    listMock.mockImplementation(((params: { sourceValue?: string }) =>
+      Promise.resolve({
+        items: params.sourceValue === '3'
+          ? [item(7, { name: 'ستور امريكي 25$' }), item(8, { name: 'ستور امريكي 50$' })]
+          : [item(5, { name: 'ستور سعودي 50 ريال' }), item(6, { name: 'ستور سعودي 100 ريال' })],
+        next: null,
+      })) as never);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const parent = {
+      ...(data([item(5), item(7)]) as object),
+      source: { type: 'categories', value: '1', entity: { id: 1, name: 'ستور', url: '/c1', sub_categories: [
+        { id: 2, id_: 2, name: 'سعودي', url: '/c2' },
+        { id: 3, id_: 3, name: 'أمريكي', url: '/c3' },
+      ] } },
+    };
+    const view = render(<QueryClientProvider client={client}><QuickBuy {...(parent as never)} /></QueryClientProvider>);
+    expect(view.getByText('بلد الحساب')).toBeTruthy();
+    const saudi = view.getByRole('button', { name: /سعودي/ });
+    expect(saudi.getAttribute('aria-pressed')).toBe('true');
+    expect((await view.findAllByText('50 ريال')).length).toBeGreaterThan(0);
+    fireEvent.click(view.getByRole('button', { name: /أمريكي/ }));
+    expect((await view.findAllByText('25$')).length).toBeGreaterThan(0);
+    expect(view.queryAllByText('50 ريال')).toHaveLength(0);
+    listMock.mockImplementation(() => Promise.resolve({ items: [], next: null }));
   });
 });

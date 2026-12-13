@@ -25,6 +25,8 @@ export interface BuyWay {
 }
 
 export interface QuickBuyGroup {
+  /** The merchant's group name (the game): the quick-browse tile's name. */
+  name?: string;
   /** Ways to buy, shown as tabs, in the merchant's order. One tab or none: no tab bar. */
   tabs: QuickBuyTab[];
   /** The category that sells the same thing in installments. */
@@ -155,7 +157,7 @@ export function buildQuickBuyGroups(
       label: localText(field(r, 'label'), locale) || String(category.name ?? '').trim(),
       url: toPath(category.url),
     };
-    const group = byGroup.get(key) ?? { tabs: [] };
+    const group = byGroup.get(key) ?? { name: key, tabs: [] };
     const isInstallment = field(r, 'installment') === true;
     if (isInstallment) group.installment ??= tab;
     else if (!group.tabs.some((t) => t.id === id)) group.tabs.push(tab);

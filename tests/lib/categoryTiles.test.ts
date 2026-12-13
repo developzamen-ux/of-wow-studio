@@ -46,3 +46,34 @@ describe('matchingTiles', () => {
     expect(matchingTiles(tiles, 'نتفلكس', searchKey)).toEqual([]);
   });
 });
+
+describe('one tile per game', () => {
+  it('turns a category sold per country into one tile, found by its countries', async () => {
+    const { categoryTiles, matchingTiles } = await import('../../app/lib/categoryTiles');
+    const tiles = categoryTiles(
+      [{ id_: 1, name: 'بطاقات ايتونز', url: '/c1', sub_categories: [
+        { id_: 2, name: 'سعودي', url: '/c2' },
+        { id_: 3, name: 'أمريكي', url: '/c3' },
+      ] }],
+      (u) => u,
+      { regionParents: true }
+    );
+    expect(tiles.map((t) => [t.id, t.name])).toEqual([['1', 'بطاقات ايتونز']]);
+    expect(matchingTiles(tiles, 'ايتونز امريكي', (s) => s.replace(/[أ]/g, 'ا'))).toHaveLength(1);
+  });
+
+  it("folds a game's buy ways into one tile named for the merchant's group", async () => {
+    const { gameTiles } = await import('../../app/lib/categoryTiles');
+    const tiles = [
+      { id: '10', name: 'نشحنها لك ببجي', url: '/c10', image: '/pubg.png' },
+      { id: '11', name: 'اكواد ببجي', url: '/c11' },
+      { id: '12', name: 'ببجي تقسيط', url: '/c12' },
+      { id: '20', name: 'ايتونز', url: '/c20' },
+    ];
+    const groups = [{ name: 'ببجي', tabs: [{ id: '10', label: 'نشحنها لك', url: '/c10' }, { id: '11', label: 'أكواد', url: '/c11' }], installment: { id: '12', label: 'تقسيط', url: '/c12' } }];
+    const out = gameTiles(tiles, groups);
+    expect(out.map((t) => [t.id, t.name, t.image])).toEqual([['10', 'ببجي', '/pubg.png'], ['20', 'ايتونز', undefined]]);
+    expect(out[0].keywords).toContain('اكواد ببجي');
+    expect(gameTiles(tiles, [])).toEqual(tiles);
+  });
+});

@@ -4,9 +4,8 @@ import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { BottomSheet } from '../common';
-import { categoryTiles } from '../../lib/categoryTiles';
 import { searchKey } from '../../lib/quickBuyGroups';
-import { useStorePath } from '../../hooks/useStorePath';
+import { useGameTiles } from '../../hooks/useGameTiles';
 import { useCloseOnDesktop } from '../../hooks/useCloseOnDesktop';
 
 interface QuickBrowseSheetProps {
@@ -23,11 +22,10 @@ const ALL = '__all';
  */
 export function QuickBrowseSheet({ open, onClose }: QuickBrowseSheetProps) {
   const { t } = useTranslation();
-  const storePath = useStorePath();
   const [opened, setOpened] = useState(open);
   if (open && !opened) setOpened(true);
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: opened });
-  const tiles = useMemo(() => categoryTiles(categories.data ?? [], storePath), [categories.data, storePath]);
+  const tiles = useGameTiles(categories.data);
   const groups = useMemo(
     () => [...new Set(tiles.map((tile) => tile.group).filter((g): g is string => Boolean(g)))],
     [tiles]
@@ -40,7 +38,7 @@ export function QuickBrowseSheet({ open, onClose }: QuickBrowseSheetProps) {
   const shown = tiles.filter(
     (tile) =>
       (group === ALL || tile.group === group) &&
-      (!q || searchKey(tile.name).includes(q) || tile.name.toLowerCase().includes(q))
+      (!q || searchKey(`${tile.name} ${tile.keywords ?? ''}`).includes(q) || tile.name.toLowerCase().includes(q))
   );
 
   return (

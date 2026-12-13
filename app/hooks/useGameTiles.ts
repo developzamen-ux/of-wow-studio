@@ -1,0 +1,27 @@
+import { useMemo } from 'react';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { categoryTiles, gameTiles, type CategoryTile } from '../lib/categoryTiles';
+import { buildQuickBuyGroups, type GroupableCategory } from '../lib/quickBuyGroups';
+import { useStorePath } from './useStorePath';
+
+/**
+ * The store's categories as quick-browse tiles, as the leading games stores show them:
+ * a category sold per country is one tile (setting `region_step`), and a game's ways to
+ * buy from the merchant's `buy_ways` are one tile (setting `quick_browse_by_game`).
+ * Both are on unless the merchant turns them off.
+ */
+export function useGameTiles(categories: GroupableCategory[] | undefined): CategoryTile[] {
+  const { theme } = useTwilight();
+  const { locale } = useTranslation();
+  const storePath = useStorePath();
+  const settings = theme?.settings as Record<string, unknown> | undefined;
+  const byRegion = settings?.region_step !== false;
+  const byGame = settings?.quick_browse_by_game !== false;
+  const ways = settings?.buy_ways;
+  return useMemo(() => {
+    const list = categories ?? [];
+    const tiles = categoryTiles(list, storePath, { regionParents: byRegion });
+    return byGame ? gameTiles(tiles, buildQuickBuyGroups(list, ways, storePath, locale)) : tiles;
+  }, [categories, storePath, byRegion, byGame, ways, locale]);
+}

@@ -1,4 +1,5 @@
-import { categoryNumber, type GroupableCategory } from './quickBuyGroups';
+import { categoryNumber, type GroupableCategory, type QuickBuyGroup } from './quickBuyGroups';
+import { isRegionSet } from './regions';
 
 /** Known default artwork is not a merchant category image. */
 const categoryImage = (value: unknown): string | undefined =>
@@ -14,6 +15,8 @@ export interface CategoryTile {
   group?: string;
   badge?: string;
   url: string;
+  /** More words a search finds the tile by: its country sections, its other ways to buy. */
+  keywords?: string;
 }
 
 interface TileSource extends GroupableCategory {
@@ -24,6 +27,8 @@ interface TileSource extends GroupableCategory {
 export interface CategoryTileOptions {
   /** Leave out a category that has no image of its own (the home grid shows no letter tiles). */
   withImageOnly?: boolean;
+  /** A category whose sections are countries (iTunes → سعودي / أمريكي) is one tile. */
+  regionParents?: boolean;
 }
 
 /**
@@ -39,7 +44,7 @@ export function categoryTiles(
 ): CategoryTile[] {
   const tiles: CategoryTile[] = [];
   const seen = new Set<string>();
-  const add = (c: TileSource, group?: string) => {
+  const add = (c: TileSource, group?: string, keywords?: string) => {
     const name = String(c.name ?? '').trim();
     if (!name || !c.url || c.products_count === 0) return;
     const id = categoryNumber(c) || undefined;
@@ -48,12 +53,16 @@ export function categoryTiles(
     const url = toPath(c.url);
     if (seen.has(url)) return;
     seen.add(url);
-    tiles.push({ name, url, group, image, ...(id ? { id } : {}) });
+    tiles.push({ name, url, group, image, ...(id ? { id } : {}), ...(keywords ? { keywords } : {}) });
   };
   const visit = (category: TileSource, group?: string) => {
     const children = category.sub_categories ?? [];
     if (!children.length) {
       add(category, group);
+      return;
+    }
+    if (options.regionParents && isRegionSet(children)) {
+      add(category, group, children.map((c) => String(c.name ?? '')).join(' '));
       return;
     }
     const branch = group ?? (String(category.name ?? '').trim() || undefined);
@@ -78,9 +87,39 @@ export function matchingTiles(
   if (!words.length) return [];
   const q = words.join(' ');
   return tiles
-    .map((tile) => ({ tile, name: fold(tile.name) }))
-    .filter(({ name }) => words.every((w) => name.includes(w)))
+    .map((tile) => ({ tile, name: fold(tile.name), all: fold(`${tile.name} ${tile.keywords ?? ''}`) }))
+    .filter(({ all }) => words.every((w) => all.includes(w)))
     .sort((a, b) => Number(b.name.startsWith(q)) - Number(a.name.startsWith(q)) || a.name.length - b.name.length)
     .slice(0, limit)
     .map(({ tile }) => tile);
+}
+
+/**
+ * One tile per game, as the leading games stores show quick buy: the merchant's buy ways
+ * (`buy_ways`) put a game's categories in one group (نشحنها لك / أكواد / تقسيط). The group's
+ * first way keeps its tile under the group's name; its other ways and its installment
+ * category are its tabs, not tiles of their own. Without buy ways nothing changes.
+ */
+export function gameTiles(tiles: CategoryTile[], groups: readonly QuickBuyGroup[]): CategoryTile[] {
+  const lead = new Map<string, QuickBuyGroup>();
+  const folded = new Set<string>();
+  for (const group of groups) {
+    const [first, ...others] = group.tabs;
+    if (!first) continue;
+    lead.set(first.id, group);
+    for (const tab of others) folded.add(tab.id);
+    if (group.installment && group.installment.id !== first.id) folded.add(group.installment.id);
+  }
+  const byId = new Map(tiles.filter((t) => t.id).map((t) => [t.id as string, t]));
+  return tiles.flatMap((tile) => {
+    if (tile.id && folded.has(tile.id) && !lead.has(tile.id)) return [];
+    const group = tile.id ? lead.get(tile.id) : undefined;
+    if (!group) return [tile];
+    const ways = [...group.tabs.slice(1), ...(group.installment ? [group.installment] : [])];
+    const image = tile.image ?? ways.map((w) => byId.get(w.id)?.image).find(Boolean);
+    const keywords = [tile.name, tile.keywords, ...ways.map((w) => byId.get(w.id)?.name ?? w.label)]
+      .filter(Boolean)
+      .join(' ');
+    return [{ ...tile, name: group.name?.trim() || tile.name, image, keywords }];
+  });
 }

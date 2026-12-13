@@ -2339,3 +2339,63 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   display: grid;
   gap: 8px;
 }
+
+/* «بلد الحساب»: a category sold per country picks its country first. */
+.owq-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.owq-regions__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--owq-line, #e5e7eb);
+  border-radius: 999px;
+  background: var(--owq-wash, #fff);
+  color: var(--owq-ink, inherit);
+  font-weight: 800;
+
+  span {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-reverse, #fff);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.owq-regions__warn {
+  margin-block-start: 10px;
+  color: var(--owq-muted, #6b7280);
+  font-size: 12.5px;
+}
+
+.owq-hero__region {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.dark .owq-regions__item:not([aria-pressed='true']) {
+  border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
+  background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
+  color: #f1f3f5;
+}
