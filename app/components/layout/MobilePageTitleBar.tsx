@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { ArrowRightIcon } from '../icons';
-import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
+import { ArrowRightIcon, SearchIcon } from '../icons';
+import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID, QUICK_BUY_ROUTE_ID } from '../../lib/routeIds';
 
 type MaybePage = { page?: { title?: string } };
 type Match = { routeId: string; loaderData?: unknown };
@@ -21,11 +21,13 @@ function pageTitleState(state: { matches: Match[] }): {
   title?: string;
   isProductPage: boolean;
   isHomePage: boolean;
+  isQuickBuyPage: boolean;
 } {
   return {
     title: routePageTitle(state),
     isProductPage: state.matches.some((m) => m.routeId === PRODUCT_ROUTE_ID),
     isHomePage: state.matches.some((m) => m.routeId === HOME_ROUTE_ID),
+    isQuickBuyPage: state.matches.some((m) => m.routeId === QUICK_BUY_ROUTE_ID),
   };
 }
 
@@ -57,6 +59,7 @@ export function MobilePageTitleBar() {
     title: routeTitle,
     isProductPage,
     isHomePage,
+    isQuickBuyPage,
   } = useRouterState({ select: pageTitleState });
   const [docTitle, setDocTitle] = useState('');
 
@@ -66,11 +69,11 @@ export function MobilePageTitleBar() {
 
   if (isProductPage || isHomePage) return null;
 
-  const title = routeTitle || docTitle;
+  const title = isQuickBuyPage ? t('games.qbp_title', 'الشراء السريع') : routeTitle || docTitle;
   if (!title) return null;
 
   return (
-    <div className="mobile-page-title">
+    <div className={`mobile-page-title${isQuickBuyPage ? ' mobile-page-title--quick-buy' : ''}`}>
       <button
         type="button"
         className="mobile-page-title__back"
@@ -85,6 +88,13 @@ export function MobilePageTitleBar() {
       {/* Not a heading: the page renders its own <h1> (visually hidden here on mobile), and a
           second one made two on every page for search engines, which read past the CSS. */}
       <p className="mobile-page-title__text">{title}</p>
+      {isQuickBuyPage && (
+        <button type="button" className="mobile-page-title__search"
+          aria-label={t('blocks.header.search', 'Search')}
+          onClick={() => window.salla?.event?.dispatch('search::open')}>
+          <SearchIcon aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

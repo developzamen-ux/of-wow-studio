@@ -47,3 +47,26 @@ body.product-single .mobile-page-title {
     @apply sr-only;
   }
 }
+
+.mobile-page-title--quick-buy {
+  @media (max-width: 767px) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    min-block-size: 56px;
+    padding-inline: 10px;
+    text-align: center;
+  }
+
+  :is(.mobile-page-title__back, .mobile-page-title__search) {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    margin: 0;
+    border-radius: 50%;
+    color: inherit;
+
+    svg { inline-size: 20px; block-size: 20px; }
+    &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -3px; }
+  }
+}

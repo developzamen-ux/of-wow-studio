@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { MobilePageTitleBar } from '../../../app/components/layout/MobilePageTitleBar';
 
 const state = {
@@ -43,6 +43,22 @@ describe('MobilePageTitleBar', () => {
     const { container } = render(<MobilePageTitleBar />);
     expect(container.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"]')).toBeNull();
     expect(container.querySelector('p.mobile-page-title__text')?.textContent).toBe('Cart');
+  });
+
+  it('opens the global search from the mobile Quick Buy title bar only', () => {
+    state.routeIds = ['/{-$locale}/quick-buy'];
+    const dispatch = vi.fn();
+    vi.stubGlobal('salla', { event: { dispatch } });
+    try {
+      const { getByRole, rerender, queryByRole } = render(<MobilePageTitleBar />);
+      fireEvent.click(getByRole('button', { name: 'Search' }));
+      expect(dispatch).toHaveBeenCalledWith('search::open');
+      state.routeIds = ['/{-$locale}/cart'];
+      rerender(<MobilePageTitleBar />);
+      expect(queryByRole('button', { name: 'Search' })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('renders nothing on the home page, decided from route match state (SSR-safe)', () => {

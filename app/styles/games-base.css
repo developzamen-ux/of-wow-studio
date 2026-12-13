@@ -161,3 +161,32 @@
     border-color: color-mix(in oklab, var(--theme-brand, #004956) 65%, white);
   }
 }
+
+/* Give the desktop Quick Buy header search its own lane, without covering the
+   existing merchant actions or suggesting a filter we do not offer. */
+@media (min-width: 1200px) {
+  .owr-app:has(.qbp) .owr-search-trigger {
+    inset-inline: auto;
+    inset-inline-end: max(310px, 24%);
+    inline-size: min(672px, calc(100% - 525px));
+    padding-inline: 24px;
+    gap: 12px;
+    border-radius: 999px;
+    background: #fff;
+    color: #594b64;
+    font-size: 16px;
+  }
+
+  .owr-app:has(.qbp) .owr-search-trigger svg {
+    flex: none;
+    inline-size: 22px;
+    block-size: 22px;
+    color: #1a2833;
+  }
+
+  .owr-app:has(.qbp) .owr-search-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
