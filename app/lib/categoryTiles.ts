@@ -50,15 +50,16 @@ export function categoryTiles(
     seen.add(url);
     tiles.push({ name, url, group, image, ...(id ? { id } : {}) });
   };
-  for (const top of categories ?? []) {
-    const children = (top.sub_categories ?? []) as TileSource[];
-    if (children.length) {
-      const group = String(top.name ?? '').trim() || undefined;
-      for (const child of children) add(child, group);
-    } else {
-      add(top);
+  const visit = (category: TileSource, group?: string) => {
+    const children = category.sub_categories ?? [];
+    if (!children.length) {
+      add(category, group);
+      return;
     }
-  }
+    const branch = group ?? (String(category.name ?? '').trim() || undefined);
+    for (const child of children) visit(child, branch);
+  };
+  for (const category of categories ?? []) visit(category);
   return tiles;
 }
 

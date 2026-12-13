@@ -1247,6 +1247,14 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   -webkit-line-clamp: 2;
 }
 
+.qbp__group-label {
+  max-inline-size: 100%;
+  color: inherit;
+  opacity: 0.78;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
 .qbp__skeleton {
   aspect-ratio: 1;
   border-radius: 18px;

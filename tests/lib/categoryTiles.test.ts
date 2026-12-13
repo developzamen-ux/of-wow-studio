@@ -3,6 +3,14 @@ import { categoryTiles, matchingTiles } from '../../app/lib/categoryTiles';
 import { searchKey } from '../../app/lib/quickBuyGroups';
 
 describe('category artwork', () => {
+  it('finds leaves in nested catalogs while keeping their top section for filtering', () => {
+    const tiles = categoryTiles([{ name: 'ألعاب', sub_categories: [
+      { name: 'ببجي', url: '/c100', sub_categories: [{ name: 'أكواد', url: '/c101' }] },
+      { name: 'شحن', url: '/c102' },
+    ] }]);
+    expect(tiles.map(({ id, group }) => [id, group])).toEqual([['101', 'ألعاب'], ['102', 'ألعاب']]);
+  });
+
   it('keeps category IDs and real artwork, without repeating Salla placeholders', () => {
     const values = categoryTiles([
       { name: 'Same', url: '/changed/c12', image: '/themes/default/image.png' },

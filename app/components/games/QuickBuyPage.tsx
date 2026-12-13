@@ -49,6 +49,16 @@ export function QuickBuyPage() {
   const inGroup = tiles.filter((tile) => activeGroup === ALL || tile.group === activeGroup);
   const shown = query.trim() ? matchingTiles(inGroup, query, searchKey, inGroup.length) : inGroup;
 
+  const duplicateNames = useMemo(() => {
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    for (const tile of tiles) {
+      const key = searchKey(tile.name);
+      if (seen.has(key)) duplicates.add(key);
+      seen.add(key);
+    }
+    return duplicates;
+  }, [tiles]);
   const graphics = shown.filter((tile) => tile.image);
   const textTiles = shown.filter((tile) => !tile.image);
   const renderTile = (tile: (typeof shown)[number]) => {
@@ -56,6 +66,7 @@ export function QuickBuyPage() {
       <>
         {tile.image && <span className="qbp__icon"><Image src={tile.image} alt="" width={112} height={112} /></span>}
         <span className="qbp__name">{tile.name}</span>
+        {tile.group && duplicateNames.has(searchKey(tile.name)) && <small className="qbp__group-label">{tile.group}</small>}
       </>
     );
     const className = `qbp__tile${tile.image ? '' : ' qbp__tile--text'}`;
