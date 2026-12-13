@@ -1,8 +1,8 @@
 {
     "type": "react",
     "name": {
-        "ar": "أوف واو ستوديو",
-        "en": "OF WOW Studio"
+        "ar": "صيت",
+        "en": "Sayt"
     },
     "repository": "https://github.com/developzamen-ux/of-wow-studio",
     "author_email": "abdul.waisaalnuaimi@gmail.com",
@@ -3636,7 +3636,7 @@
     ],
     "support_url": null,
     "description": {
-        "ar": "",
-        "en": ""
+        "ar": null,
+        "en": null
     }
 }
