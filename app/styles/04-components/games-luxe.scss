@@ -670,6 +670,36 @@
     }
   }
 
+  /* ---- Quick buy option fields (player ID…) -------------------------------- */
+  .owq-form {
+    .s-product-options-option-label {
+      color: var(--px-text);
+
+      small,
+      p {
+        color: var(--px-muted);
+        opacity: 1;
+      }
+    }
+
+    .s-product-options-option-content :is(input, textarea, select) {
+      border: 1px solid var(--px-hair) !important;
+      background: rgb(16 14 26 / 0.9) !important;
+      color: var(--px-text) !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &::placeholder {
+        color: var(--px-muted);
+      }
+
+      &:focus {
+        border-color: color-mix(in srgb, var(--px-glow) 60%, transparent) !important;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--px-glow) 18%, transparent) !important;
+        outline: none;
+      }
+    }
+  }
+
   /* ---- Footer ---------------------------------------------------------------- */
   .store-footer--ofwow {
     box-shadow: none !important;
