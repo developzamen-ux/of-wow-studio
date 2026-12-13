@@ -226,8 +226,9 @@
 @media (max-width: 767px) {
   .app-inner {
     /* bar (52) + its bottom gap (12) + breathing room (12); body padding
-       already covers the app's inset */
-    padding-bottom: calc(76px + var(--flow-safe-bottom));
+       already covers the app's inset. The bar sits on Salla's own bottom alert
+       when one shows (`--ow-bottom-alert`), so reserve that height too. */
+    padding-bottom: calc(76px + var(--flow-safe-bottom) + var(--ow-bottom-alert, 0px));
   }
 }
 
@@ -371,4 +372,10 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
   .mobile-bottom-bar__item:not(.is-active):not(.mobile-bottom-bar__item--quick):hover .mobile-bottom-bar__icon {
     background: color-mix(in oklab, var(--color-primary) 7%, white);
   }
+}
+
+/* A Salla Icons font glyph in a tab, sized like the drawn icons beside it. */
+.mobile-bottom-bar__font-icon {
+  font-size: 22px;
+  line-height: 1;
 }

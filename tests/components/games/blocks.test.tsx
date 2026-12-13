@@ -4,7 +4,6 @@ import { renderToString } from 'react-dom/server';
 import { GamesGrid } from '../../../app/components/games/blocks/GamesGrid';
 import { HeroBanner } from '../../../app/components/games/blocks/HeroBanner';
 import { InstallmentRail } from '../../../app/components/games/blocks/InstallmentRail';
-import { TRUST_ICONS, TrustStrip } from '../../../app/components/games/blocks/TrustStrip';
 
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({ to, children, className }: { to: string; children?: unknown; className?: string }) => (
@@ -201,30 +200,3 @@ describe('InstallmentRail with no cards set up', () => {
   });
 });
 
-describe('TrustStrip', () => {
-  it('shows a Salla icon the merchant picked, and refuses anything that is not one', () => {
-    const view = render(
-      <TrustStrip data={{ items: [{ title: 'هدايا', icon: 'sicon-gift' }, { title: 'x', icon: 'sicon-gift evil' }] }} />
-    );
-    const items = view.container.querySelectorAll('li');
-    expect(items[0].querySelector('i')?.className).toBe('owt__icon sicon-gift');
-    expect(items[1].querySelector('i')).toBeNull();
-    expect(items[1].querySelector('path')?.getAttribute('d')).toBe(TRUST_ICONS.support);
-  });
-
-  it('uses the icon the merchant picked, else the one for its place', () => {
-    const view = render(
-      <TrustStrip data={{ items: [{ title: 'هدايا', icon: [{ value: 'gift' }] }, { title: 'دعم' }, { title: 'x', icon: 'nope' }] }} />
-    );
-    const paths = [...view.container.querySelectorAll('path')].map((p) => p.getAttribute('d'));
-    expect(paths[0]).toBe(TRUST_ICONS.gift);
-    expect(paths[1]).toBe(TRUST_ICONS.support);
-    expect(paths[2]).toBe(TRUST_ICONS.shield);
-  });
-
-  it('renders the titled items only', () => {
-    render(<TrustStrip data={{ items: [{ title: 'شحن فوري', text: 'دقائق' }, { text: 'بلا عنوان' }] }} />);
-    expect(screen.getByText('شحن فوري')).toBeTruthy();
-    expect(screen.queryByText('بلا عنوان')).toBeNull();
-  });
-});

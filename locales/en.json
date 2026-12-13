@@ -175,5 +175,13 @@
   "games.search_recent_remove": "Remove",
   "games.search_browse": "Browse sections",
   "games.search_results": "Results for",
-  "games.search_categories_all": "Show all sections"
+  "games.search_categories_all": "Show all sections",
+  "games.footer_sections": "Sections",
+  "games.footer_account": "Your account",
+  "games.footer_orders": "My orders",
+  "games.footer_wishlist": "Wishlist",
+  "games.footer_cart": "Cart",
+  "games.footer_loyalty": "Loyalty points",
+  "games.footer_shop": "Start shopping",
+  "games.footer_track": "Track your order"
 }

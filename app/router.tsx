@@ -33,7 +33,6 @@ import { registerThemeHooks } from './hooks';
 import { GamesGrid } from './components/games/blocks/GamesGrid';
 import { HeroBanner } from './components/games/blocks/HeroBanner';
 import { InstallmentRail } from './components/games/blocks/InstallmentRail';
-import { TrustStrip } from './components/games/blocks/TrustStrip';
 import { ProductListSkeleton } from './components/product/ProductListSkeleton';
 
 const ProductListPage = lazy(() =>
@@ -89,7 +88,6 @@ registerHomeComponents({
   'games-hero': HeroBanner,
   'games-grid': GamesGrid,
   'games-installment': InstallmentRail,
-  'games-trust': TrustStrip,
 });
 
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
@@ -105,7 +103,6 @@ registerHomeComponentConfig({
   'games-hero': gamesBlock('s-block s-block--games-hero', 'clamp(220px, 28vw, 330px)'),
   'games-grid': gamesBlock('s-block s-block--games-grid', '560px'),
   'games-installment': gamesBlock('s-block s-block--games-installment', '340px'),
-  'games-trust': gamesBlock('s-block s-block--games-trust', '170px'),
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,

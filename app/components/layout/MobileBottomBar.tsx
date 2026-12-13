@@ -264,13 +264,8 @@ function useCartCount(): number {
   return count;
 }
 
-/** The customer's orders: a receipt, in the bar's line-icon style. */
-const OrdersIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
-    <path d="M9 8h6M9 12h6M9 16h3" />
-  </svg>
-);
+/** The customer's orders: Salla's own orders icon (`sicon-packed-box`, as on its orders page). */
+const OrdersIcon = () => <i className="sicon-packed-box mobile-bottom-bar__font-icon" aria-hidden="true" />;
 
 interface BarItemProps {
   label: string;

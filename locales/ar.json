@@ -175,5 +175,13 @@
   "games.search_recent_remove": "احذف",
   "games.search_browse": "تصفّح الأقسام",
   "games.search_results": "نتائج",
-  "games.search_categories_all": "عرض كل الأقسام"
+  "games.search_categories_all": "عرض كل الأقسام",
+  "games.footer_sections": "الأقسام",
+  "games.footer_account": "حسابك",
+  "games.footer_orders": "طلباتي",
+  "games.footer_wishlist": "المفضلة",
+  "games.footer_cart": "سلة المشتريات",
+  "games.footer_loyalty": "نقاط الولاء",
+  "games.footer_shop": "ابدأ التسوّق",
+  "games.footer_track": "تتبّع طلبك"
 }
