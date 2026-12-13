@@ -547,24 +547,152 @@
   font-weight: 800;
 }
 
-/* Dark mode: the merchant's `dark_mode` setting on <html> (tailwind.config.cjs darkMode). */
+/* Dark mode: the merchant's `dark_mode` setting on <html> (tailwind.config.cjs darkMode).
+
+   Surfaces are plain near-black, and the store colour appears only at full strength:
+   the active filter, buttons, icons. A thin wash of a warm colour on black reads as
+   brown, so no surface, glow or border mixes it in. A deep
+   shade of the colour as a surface suits purple, but gold or yellow darkens into olive
+   and brown, and a large block in the full colour outshouts the games' own artwork.
+   `--ow-surface` is a card on the page, `--ow-raised` a control on a card. */
 @mixin ow-dark {
   .owg,
   .owi,
   .owh {
-    --ow-ink: color-mix(in oklab, var(--color-primary) 7%, white);
-    --ow-wash: color-mix(in oklab, var(--color-primary) 66%, black);
-    --ow-line: color-mix(in oklab, var(--color-primary) 87%, black);
-    --ow-muted: color-mix(in oklab, var(--color-primary) 37%, white);
+    --ow-ink: #f4f4f5;
+    --ow-surface: #141416;
+    --ow-raised: #1c1c1f;
+    --ow-wash: var(--ow-raised);
+    --ow-line: #2a2a2e;
+    --ow-muted: #a1a1aa;
+    --ow-accent: var(--color-primary);
+    --ow-accent-ink: var(--color-primary-reverse);
   }
 
-  .owi__card,
-  .owi__providers li {
-    background: color-mix(in oklab, var(--color-primary) 58%, black);
+  .ow-heading::before {
+    background: var(--ow-accent);
+  }
+
+  /* Hero: a black card lit by the store colour from one corner, framed by a hairline. */
+  .owh__slide {
+    background: linear-gradient(120deg, #0c0c0e 0%, var(--ow-surface) 55%, #0c0c0e 100%);
+    box-shadow: inset 0 0 0 1px var(--ow-line);
+  }
+
+  .owh__glow {
+    display: none;
+  }
+
+  .owh__title {
+    color: var(--ow-ink);
+  }
+
+  .owh__desc {
+    color: var(--ow-muted);
+  }
+
+  .owh__cta {
+    background: var(--ow-accent);
+    color: var(--ow-accent-ink);
+    box-shadow: none;
+  }
+
+  .owh__dots button::before {
+    background: #3f3f46;
+  }
+
+  .owh__dots button[aria-current='true']::before {
+    background: var(--ow-accent);
+  }
+
+  /* Filters: dark controls with the icon in the store colour; the chosen one fills. */
+  .owg__chips {
+    i {
+      background: var(--ow-raised);
+      color: var(--ow-accent);
+      box-shadow: inset 0 0 0 1px var(--ow-line);
+    }
+
+    button[aria-pressed='true'] {
+      color: var(--ow-ink);
+
+      i {
+        background: var(--ow-accent);
+        color: var(--ow-accent-ink);
+        box-shadow: none;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      button:not([aria-pressed='true']):hover i {
+        background: #26262a;
+      }
+    }
+
+    @media (min-width: 768px) {
+      button {
+        background: var(--ow-surface);
+        box-shadow: inset 0 0 0 1px var(--ow-line);
+      }
+
+      i {
+        background: var(--ow-raised);
+        box-shadow: none;
+      }
+
+      button[aria-pressed='true'] {
+        background: var(--ow-surface);
+        box-shadow: inset 0 0 0 1px var(--ow-accent);
+
+        i {
+          background: var(--ow-accent);
+          box-shadow: none;
+        }
+      }
+    }
   }
 
   .owg__icon {
-    background: linear-gradient(150deg, color-mix(in oklab, var(--color-primary) 92%, black), color-mix(in oklab, var(--color-primary) 68%, black));
+    background: var(--ow-raised);
+    box-shadow: inset 0 0 0 1px var(--ow-line);
+  }
+
+  .owg__letter {
+    background: linear-gradient(145deg, var(--ow-raised), #0d0d10);
+    color: var(--ow-accent);
+  }
+
+  .owg__badge {
+    background: var(--ow-accent);
+    color: var(--ow-accent-ink);
+  }
+
+  /* Installment: the same black card as the hero, cards a step lighter. */
+  .owi__band {
+    background: var(--ow-surface);
+    box-shadow: inset 0 0 0 1px var(--ow-line);
+  }
+
+  .owi__head .ow-heading::before {
+    background: var(--ow-accent);
+  }
+
+  .owi__sub {
+    color: var(--ow-muted);
+  }
+
+  .owi__card {
+    background: var(--ow-raised);
+    color: var(--ow-ink);
+    box-shadow: inset 0 0 0 1px var(--ow-line);
+  }
+
+  .owi__title {
+    color: var(--ow-ink);
+
+    .ow-arrow {
+      color: var(--ow-accent);
+    }
   }
 }
 

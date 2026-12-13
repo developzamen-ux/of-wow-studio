@@ -1,3 +1,5 @@
+@import '../01-settings/dark-root';
+
 /* OF WOW quick buy (app/components/games/QuickBuy.tsx): a digital category as
    amount picker + purchase panel, the way a top-up store sells. */
 
@@ -257,22 +259,22 @@
 
 @mixin owq-dark {
   .owq {
-    --owq-ink: color-mix(in oklab, var(--color-primary) 7%, white);
-    --owq-wash: color-mix(in oklab, var(--color-primary) 66%, black);
-    --owq-line: color-mix(in oklab, var(--color-primary) 87%, black);
-    --owq-muted: color-mix(in oklab, var(--color-primary) 37%, white);
+    --owq-ink: #f4f4f5;
+    --owq-wash: #1c1c1f;
+    --owq-line: #2a2a2e;
+    --owq-muted: #a1a1aa;
   }
 
   .owq-card {
-    background: color-mix(in oklab, var(--color-primary) 58%, black);
+    background: #161618;
   }
 
   .owq-confirm {
-    background: color-mix(in oklab, var(--color-primary) 66%, black);
+    background: #141416;
   }
 
   .owq-option[aria-pressed='true'] {
-    color: color-mix(in oklab, var(--color-primary) 66%, black);
+    color: var(--color-primary-reverse, #111);
   }
 }
 
@@ -1099,11 +1101,13 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 }
 
-.dark .owq-idhelp {
-  background: rgb(255 255 255 / 0.04);
+@include dark-root {
+  .owq-idhelp {
+    background: rgb(255 255 255 / 0.04);
 
-  summary {
-    color: #fff;
+    summary {
+      color: #fff;
+    }
   }
 }
 
@@ -1634,75 +1638,79 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   font-weight: 900;
 }
 
-.dark .owr-app:has(.qbp) .mobile-page-title {
-  background: color-mix(in oklab, var(--color-primary) 10%, #15171b);
-  border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
+@include dark-root {
+  .owr-app:has(.qbp) .mobile-page-title {
+    background: #141416;
+    border-color: #2a2a2e;
 
-  .mobile-page-title__back,
-  .mobile-page-title__text {
-    color: color-mix(in oklab, var(--color-primary) 4%, #f1f3f5);
+    .mobile-page-title__back,
+    .mobile-page-title__text {
+      color: #f1f3f5;
+    }
   }
 }
 
-.dark .qbp {
-  --owq-ink: color-mix(in oklab, var(--color-primary) 4%, #f1f3f5);
-  --owq-wash: color-mix(in oklab, var(--color-primary) 12%, #22252b);
-  --owq-line: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
-  --owq-muted: color-mix(in oklab, var(--color-primary) 12%, #b8bec6);
-  color: var(--owq-ink);
-
-  .owq {
-    --owq-ink: color-mix(in oklab, var(--color-primary) 4%, #f1f3f5);
-    --owq-wash: color-mix(in oklab, var(--color-primary) 12%, #22252b);
-    --owq-line: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
-    --owq-muted: color-mix(in oklab, var(--color-primary) 12%, #b8bec6);
+@include dark-root {
+  .qbp {
+    --owq-ink: #f1f3f5;
+    --owq-wash: #1c1c1f;
+    --owq-line: #2a2a2e;
+    --owq-muted: #b8bec6;
     color: var(--owq-ink);
-  }
 
-  .qbp__search,
-  .qbp__chips button,
-  .qbp__chosen,
-  .qbp__other,
-  .owq-picked,
-  .owq-summary,
-  .owq-card,
-  .owq-option,
-  .owq-pay__item,
-  .owq-buynow--sticky,
-  .owq-buynow__btn--cart {
-    background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
-    border-color: var(--owq-line);
-    color: var(--owq-ink);
-  }
-
-  .qbp__grid,
-  .owq-confirm {
-    background: color-mix(in oklab, var(--color-primary) 10%, #15171b);
-  }
-
-  /* On phones the whole layout column is one rounded surface; keep it dark too. */
-  @media (max-width: 767px) {
-    .owq-layout {
-      background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
+    .owq {
+      --owq-ink: #f1f3f5;
+      --owq-wash: #1c1c1f;
+      --owq-line: #2a2a2e;
+      --owq-muted: #b8bec6;
+      color: var(--owq-ink);
     }
-  }
 
-  /* The numeral mixes the primary with black; in dark mode the primary swaps
-     to its light reverse, so the mix lands light on the gold disc. Pin it dark. */
-  .owq-step__n { color: color-mix(in oklab, var(--gx-accent) 12%, black); }
+    .qbp__search,
+    .qbp__chips button,
+    .qbp__chosen,
+    .qbp__other,
+    .owq-picked,
+    .owq-summary,
+    .owq-card,
+    .owq-option,
+    .owq-pay__item,
+    .owq-buynow--sticky,
+    .owq-buynow__btn--cart {
+      background: #1c1c1f;
+      border-color: var(--owq-line);
+      color: var(--owq-ink);
+    }
 
-  .qbp__search::placeholder { color: var(--owq-muted); }
-  .qbp__chips button[aria-pressed='true'],
-  .owq-option[aria-pressed='true'],
-  .owq-pay__item.is-active,
-  .owq-tabs__item.is-active {
-    background: color-mix(in oklab, var(--color-primary) 30%, #2f343b);
-    border-color: color-mix(in oklab, var(--color-primary) 35%, #cbd5e1);
-    color: var(--owq-ink);
-  }
+    .qbp__grid,
+    .owq-confirm {
+      background: #141416;
+    }
 
-  .owq-hero {
-    background: linear-gradient(120deg, color-mix(in oklab, var(--color-primary) 10%, #15171b), color-mix(in oklab, var(--color-primary) 30%, #22252b));
+    /* On phones the whole layout column is one rounded surface; keep it dark too. */
+    @media (max-width: 767px) {
+      .owq-layout {
+        background: #1c1c1f;
+      }
+    }
+
+    /* The numeral mixes the primary with black; in dark mode the primary swaps
+       to its light reverse, so the mix lands light on the gold disc. Pin it dark. */
+    .owq-step__n { color: color-mix(in oklab, var(--gx-accent) 12%, black); }
+
+    .qbp__search::placeholder { color: var(--owq-muted); }
+    .qbp__chips button[aria-pressed='true'],
+    .owq-option[aria-pressed='true'],
+    .owq-pay__item.is-active,
+    .owq-tabs__item.is-active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-primary-reverse, #111);
+    }
+
+    .owq-hero {
+      background: linear-gradient(120deg, #141416, #1c1c1f);
+    }
   }
 }
 
@@ -1803,7 +1811,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 
 @mixin owq-pack-dark {
   .owq {
-    --owq-card: color-mix(in oklab, var(--color-primary) 58%, black);
+    --owq-card: #1c1c1f;
   }
 }
 
@@ -2429,19 +2437,19 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   display: flex;
 }
 
-.dark {
+@include dark-root {
   .owq-multi__qty,
   .owq-multi__field input,
   .owq-multi__field textarea,
   .owq-option__check {
-    border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
-    background: color-mix(in oklab, var(--color-primary) 8%, #1b1d22);
+    border-color: #2a2a2e;
+    background: #18181b;
     color: inherit;
   }
 
   .owq-multi__line {
-    border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
-    background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
+    border-color: #2a2a2e;
+    background: #1c1c1f;
   }
 
   .owq-multi__qty button,
@@ -2510,8 +2518,10 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   font-weight: 800;
 }
 
-.dark .owq-regions__item:not([aria-pressed='true']) {
-  border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
-  background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
-  color: #f1f3f5;
+@include dark-root {
+  .owq-regions__item:not([aria-pressed='true']) {
+    border-color: #2a2a2e;
+    background: #1c1c1f;
+    color: #f1f3f5;
+  }
 }

@@ -1,3 +1,5 @@
+@import '../01-settings/dark-root';
+
 /* =========================================================================
    Mobile bottom bar — fixed, floating pill of four tabs (Home · Categories ·
    Cart · User). Small screens only; hidden from `md` up where the header nav
@@ -157,7 +159,7 @@
    the dark dock; lift them to a readable gray. The quick button's halo is
    hardcoded white for the light page, and its icon draws in the primary, which
    dark mode swaps to a light colour that fades into the gold circle. */
-.dark {
+@include dark-root {
   .mobile-bottom-bar__item {
     color: #a8b6bc;
   }
@@ -165,7 +167,7 @@
   .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon {
     color: color-mix(in oklab, var(--gx-accent) 16%, black);
     box-shadow:
-      0 0 0 6px color-mix(in oklab, var(--color-primary) 10%, #15171b),
+      0 0 0 6px #141416,
       0 10px 20px -6px rgb(201 160 0 / 0.75),
       inset 0 0 0 1px color-mix(in oklab, var(--gx-accent) 86%, black);
   }
@@ -385,4 +387,42 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
 .mobile-bottom-bar__font-icon {
   font-size: 22px;
   line-height: 1;
+}
+
+/* Dark mode, final word: the quick button is solid in the store colour with its icon in
+   the reverse, and the active tab a dark disc with the icon and label in the colour, so
+   no pale cream circle (the colour mixed with white) glares on the black dock. */
+@include dark-root {
+  .mobile-bottom-bar__item {
+    color: #a1a1aa;
+  }
+
+  .mobile-bottom-bar__item.is-active {
+    color: var(--color-primary);
+
+    .mobile-bottom-bar__icon {
+      background: #26262a;
+      color: var(--color-primary);
+    }
+  }
+
+  .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon {
+    background: var(--color-primary);
+    color: var(--color-primary-reverse, #111);
+    box-shadow:
+      0 0 0 6px #141416,
+      0 10px 22px -8px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  }
+
+  .mobile-bottom-bar__item--quick {
+    color: var(--color-primary);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @include dark-root {
+    .mobile-bottom-bar__item:not(.is-active):not(.mobile-bottom-bar__item--quick):hover .mobile-bottom-bar__icon {
+      background: #1c1c1f;
+    }
+  }
 }

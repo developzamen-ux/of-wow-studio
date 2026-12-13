@@ -17,6 +17,31 @@ import { QuickBuy, isQuickBuyListing } from './QuickBuy';
 
 const ALL = '__all';
 
+const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\/|\/placeholder\.[^/?]+(?:[?#]|$)/i.test(url);
+
+/**
+ * A tile's picture: the category's own image, or when the merchant gave the category
+ * none (Salla returns `image: null` for most stores), its first product's picture,
+ * from the same request the page makes when the tile is picked, so picking it is then
+ * instant. A letter shows only while that loads or when no product has a picture.
+ */
+function TileIcon({ tile }: { tile: { image?: string; id?: string; name: string } }) {
+  const products = useQuery({
+    ...productApi.queries.list({ source: 'categories', sourceValue: tile.id ?? '' }),
+    enabled: !tile.image && !!tile.id,
+    staleTime: 5 * 60_000,
+  });
+  const image =
+    tile.image ?? products.data?.items?.map((p) => p.image?.url).find((url) => !isPlaceholder(url)) ?? undefined;
+  return (
+    <span className={`qbp__icon${image ? '' : ' qbp__icon--fallback'}`} aria-hidden="true">
+      {image
+        ? <Image src={image} alt="" width={112} height={112} />
+        : tile.name.match(/[\p{L}\p{N}]/u)?.[0] ?? '•'}
+    </span>
+  );
+}
+
 /**
  * The quick-buy page (`/quick-buy`): the store's sections as a grid with search and the
  * parent sections as chips; picking one opens its quick buy in place (tabs, packs, the
@@ -71,11 +96,7 @@ export function QuickBuyPage() {
   const renderTile = (tile: (typeof shown)[number]) => {
     const content = (
       <>
-        <span className={`qbp__icon${tile.image ? '' : ' qbp__icon--fallback'}`} aria-hidden="true">
-          {tile.image
-            ? <Image src={tile.image} alt="" width={112} height={112} />
-            : tile.name.match(/[\p{L}\p{N}]/u)?.[0] ?? '•'}
-        </span>
+        <TileIcon tile={tile} />
         <span className="qbp__name">{tile.name}</span>
         {tile.group && duplicateNames.has(searchKey(tile.name)) && <small className="qbp__group-label">{tile.group}</small>}
       </>

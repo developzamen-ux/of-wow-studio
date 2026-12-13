@@ -1,3 +1,5 @@
+@import '../01-settings/dark-root';
+
 /*
   Cart page — column-heading row above flat item rows.
   Markup: app/components/cart/{CartPage,CartItem}.tsx
@@ -341,7 +343,7 @@ salla-list-tile.s-gifting-widget .s-list-tile-item-content::before{
   }
 }
 
-.dark {
+@include dark-root {
   .ow-cart-item,
   .ow-cart .shadow-default.transition-height {
     border-color: rgb(255 255 255 / 0.1);

@@ -1,3 +1,5 @@
+@import '../01-settings/dark-root';
+
 /*
   Product listing (category) toolbar — a single rounded bar: filter show/hide at
   the start, product count · grid/list switch · styled sort at the end.
@@ -492,7 +494,7 @@
   font-weight: 800;
 }
 
-.dark {
+@include dark-root {
   .ow-search__field,
   .ow-search__clear,
   .ow-search__recent li,

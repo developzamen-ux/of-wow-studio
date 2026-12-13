@@ -1,0 +1,14 @@
+/* Mixins only, no CSS: safe to import from any file that must compile on its own. */
+/* For rules written from the page root (`@include dark-root { .x { … } }`). The theme
+   sets no `dark` class anywhere, so a `.dark .x` selector never matches. */
+@mixin dark-root {
+  html[data-color-scheme='dark'] {
+    @content;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html[data-color-scheme='system'] {
+      @content;
+    }
+  }
+}

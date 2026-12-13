@@ -1,0 +1,365 @@
+@import '../01-settings/dark-root';
+
+/* =========================================================================
+   Premium gaming finish for dark mode.
+   Deep space black with the brand's light falling in from the corners, glass
+   cards whose edges catch an aurora of the brand colour, and a soft glow on
+   what a shopper can press. Gold is kept for money only: prices and badges.
+
+   It reads the merchant's own colour from `--theme-brand`, not `--color-primary`:
+   in dark mode a dark brand (purple, navy) is swapped for its light reverse so
+   plain text stays readable, which would drain the colour from every accent.
+   Here the brand is lifted toward light instead, so it glows on black.
+   ========================================================================= */
+
+@include dark-root {
+  --px-brand: var(--theme-brand, var(--color-primary));
+  --px-glow: color-mix(in oklab, var(--px-brand) 62%, white);
+  --px-cool: color-mix(in oklab, var(--px-glow) 72%, #4d8dff);
+  --px-warm: color-mix(in oklab, var(--px-glow) 70%, #ff5fd2);
+  --px-deep: color-mix(in oklab, var(--px-brand) 80%, black);
+  --px-ink: #ffffff;
+  --px-text: #ecebf5;
+  --px-muted: #9d9bb0;
+  --px-page: #07060c;
+  --px-glass: rgb(255 255 255 / 0.035);
+  --px-glass-2: rgb(255 255 255 / 0.06);
+  --px-hair: rgb(255 255 255 / 0.08);
+  --px-gold: linear-gradient(100deg, #ffe7a3, #f5c451 45%, #d99a2b);
+
+  --px-aurora: linear-gradient(120deg, var(--px-warm) 0%, var(--px-glow) 45%, var(--px-cool) 100%);
+  --px-fill: linear-gradient(120deg, color-mix(in oklab, var(--px-warm) 70%, var(--px-deep)) 0%, var(--px-brand) 50%, color-mix(in oklab, var(--px-cool) 65%, var(--px-deep)) 100%);
+  --px-edge: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--px-glow) 75%, transparent) 0%,
+    color-mix(in srgb, var(--px-glow) 10%, transparent) 38%,
+    rgb(255 255 255 / 0.05) 62%,
+    color-mix(in srgb, var(--px-cool) 45%, transparent) 100%
+  );
+  --px-halo: 0 10px 30px -10px color-mix(in srgb, var(--px-glow) 75%, transparent);
+
+  /* ---- The page: space black, the brand's light from two corners ----------- */
+  body {
+    background-color: var(--px-page) !important;
+  }
+
+  .app-inner {
+    background:
+      radial-gradient(55% 520px at 100% 0%, color-mix(in srgb, var(--px-brand) 26%, transparent), transparent 70%),
+      radial-gradient(45% 480px at 0% 18%, color-mix(in srgb, var(--px-cool) 12%, transparent), transparent 70%),
+      var(--px-page);
+    color: var(--px-text);
+  }
+
+  /* ---- Header: glass over the page, an aurora thread underneath ----------- */
+  .owr-app {
+    --owr-hd-bg: rgb(7 6 12 / 0.72);
+    --owr-hd-btn: var(--px-glass-2);
+    --owr-hd-btn-line: var(--px-hair);
+  }
+
+  .owr-app .site-header__bar {
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: saturate(140%) blur(14px);
+    background-image: linear-gradient(90deg, transparent, var(--px-warm) 30%, var(--px-glow) 50%, var(--px-cool) 70%, transparent);
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+  }
+
+  .owr-app .site-header .site-header__actions :is(.header-action, .owr-bell, .s-user-menu-trigger-slot) {
+    color: var(--px-glow) !important;
+  }
+
+  .owr-app .site-header .site-header__actions :is(.header-action, .owr-bell) {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--px-glow) 60%, transparent) !important;
+      box-shadow: var(--px-halo);
+    }
+  }
+
+  .owr-app .site-header .owr-search-trigger {
+    border-color: var(--px-hair) !important;
+    background: var(--px-glass-2) !important;
+    color: var(--px-glow) !important;
+  }
+
+  .owr-app .site-header .s-cart-summary-count {
+    background: var(--px-gold) !important;
+    color: #2a1a00 !important;
+  }
+
+  .ow-announce {
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--px-brand) 22%, transparent) 50%, transparent), #05040a !important;
+    color: var(--px-glow) !important;
+    box-shadow: inset 0 -1px 0 var(--px-hair) !important;
+  }
+
+  /* ---- What a shopper presses: an aurora fill with a halo ----------------- */
+  .owh__cta,
+  .owq-buynow__btn:not(.owq-buynow__btn--cart),
+  .qbp__chips button[aria-pressed='true'],
+  .owq-regions__item[aria-pressed='true'],
+  .owq-tabs__item.is-active,
+  .owq-pay__item.is-active,
+  .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon,
+  .owg__chips button[aria-pressed='true'] i {
+    background: var(--px-fill) !important;
+    background-size: 180% 100% !important;
+    color: var(--px-ink) !important;
+    border-color: transparent !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), var(--px-halo) !important;
+    transition: background-position 0.5s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+
+  .owh__cta:hover,
+  .owq-buynow__btn:not(.owq-buynow__btn--cart):hover {
+    background-position: 100% 0 !important;
+    transform: translateY(-1px);
+  }
+
+  .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon {
+    box-shadow: 0 0 0 6px var(--px-page), inset 0 1px 0 rgb(255 255 255 / 0.25), var(--px-halo) !important;
+  }
+
+  .mobile-bottom-bar__item--quick,
+  .mobile-bottom-bar__item.is-active {
+    color: var(--px-glow) !important;
+  }
+
+  .mobile-bottom-bar__item.is-active .mobile-bottom-bar__icon {
+    background: var(--px-glass-2) !important;
+    color: var(--px-glow) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--px-glow) 35%, transparent);
+  }
+
+  .mobile-bottom-bar__inner {
+    background: rgb(10 9 18 / 0.82) !important;
+    backdrop-filter: saturate(140%) blur(16px);
+    box-shadow: inset 0 1px 0 var(--px-hair), 0 -10px 30px rgb(0 0 0 / 0.5) !important;
+  }
+
+  /* Secondary buttons: glass with a hairline. */
+  .owq-buynow__btn--cart,
+  .qbp__chips button:not([aria-pressed='true']) {
+    background: var(--px-glass) !important;
+    border-color: var(--px-hair) !important;
+    color: var(--px-text) !important;
+  }
+
+  .owg__chips button:not([aria-pressed='true']) {
+    color: var(--px-text) !important;
+  }
+
+  /* On phones a filter is an icon over its label, with no box around it. */
+  @media (min-width: 768px) {
+    .owg__chips button:not([aria-pressed='true']) {
+      background: var(--px-glass) !important;
+      border-color: var(--px-hair) !important;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .owg__chips button,
+    .owg__chips button[aria-pressed='true'] {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+
+  .owg__chips button:not([aria-pressed='true']) i {
+    background: var(--px-glass-2) !important;
+    color: var(--px-glow) !important;
+    box-shadow: inset 0 0 0 1px var(--px-hair) !important;
+  }
+
+  .owg__chips button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--px-brand) 16%, transparent) !important;
+    border-color: color-mix(in srgb, var(--px-glow) 45%, transparent) !important;
+    color: var(--px-ink) !important;
+    box-shadow: var(--px-halo) !important;
+  }
+
+  /* The chosen pack: an aurora ring and a halo, the card itself stays glass. */
+  .owq-option[aria-pressed='true'] {
+    background:
+      linear-gradient(#141221, #141221) padding-box,
+      var(--px-aurora) border-box !important;
+    border: 1.5px solid transparent !important;
+    color: var(--px-text) !important;
+    box-shadow: var(--px-halo) !important;
+  }
+
+  /* ---- Headings: white melting into the brand's light --------------------- */
+  .owh__title,
+  .qbp__title,
+  .s-block__title :is(h2, h3),
+  .s-testimonials__title,
+  .ow-heading {
+    background: linear-gradient(100deg, #ffffff 0%, #ffffff 40%, var(--px-glow) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ow-heading::before {
+    background: var(--px-aurora) !important;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--px-glow) 60%, transparent);
+  }
+
+  .owh__desc,
+  .owi__sub,
+  .qbp__lead {
+    color: var(--px-muted) !important;
+  }
+
+  /* ---- Money in gold ---------------------------------------------------------- */
+  .owq-option__price,
+  .owq-option__now,
+  .owq-buynow__price {
+    background: var(--px-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .owg__badge {
+    background: var(--px-gold) !important;
+    color: #2a1a00 !important;
+  }
+
+  .owq-step__n {
+    background: var(--px-fill) !important;
+    color: var(--px-ink) !important;
+    box-shadow: var(--px-halo);
+  }
+
+  /* ---- Glass surfaces with a catching edge ------------------------------- */
+  .owi__band,
+  .owi__card,
+  .testimonial-card,
+  .qbp__grid,
+  .owq-card,
+  .owq-confirm,
+  .owq-picked,
+  .qbp__chosen {
+    border: 1px solid transparent !important;
+    background:
+      linear-gradient(rgb(17 15 27 / 0.8), rgb(17 15 27 / 0.8)) padding-box,
+      var(--px-edge) border-box !important;
+    backdrop-filter: blur(10px);
+  }
+
+  .owq-option:not([aria-pressed='true']),
+  .owq-summary,
+  .qbp__search {
+    border: 1px solid var(--px-hair) !important;
+    background: rgb(22 20 34 / 0.9) !important;
+  }
+
+  .owh__slide {
+    border: 1px solid transparent !important;
+    background:
+      radial-gradient(70% 140% at 90% 20%, color-mix(in srgb, var(--px-brand) 38%, transparent), transparent 65%) padding-box,
+      radial-gradient(50% 100% at 0% 100%, color-mix(in srgb, var(--px-cool) 18%, transparent), transparent 70%) padding-box,
+      linear-gradient(#0d0b17, #0d0b17) padding-box,
+      var(--px-edge) border-box !important;
+    box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--px-brand) 60%, black) !important;
+  }
+
+  .owh__dots button[aria-current='true']::before {
+    background: var(--px-aurora) !important;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--px-glow) 70%, transparent);
+  }
+
+  /* Carousel arrows (reviews): glass discs with the brand's light. */
+  .s-block--custom-testimonials button:not(.carousel-dots__dot) {
+    border: 1px solid color-mix(in srgb, var(--px-glow) 35%, transparent) !important;
+    background: var(--px-glass-2) !important;
+    color: var(--px-glow) !important;
+  }
+
+  /* Game tiles: an edge that lights up and a lift on hover. */
+  .owg__icon {
+    border: 1px solid transparent !important;
+    background:
+      linear-gradient(#12101d, #12101d) padding-box,
+      var(--px-edge) border-box !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .qbp__icon {
+    outline: 1px solid var(--px-hair);
+    outline-offset: -1px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .owg__tile:hover .owg__icon,
+  .qbp__tile:hover .qbp__icon {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--px-glow) 80%, transparent);
+  }
+
+  .owg__name,
+  .qbp__name {
+    color: var(--px-text) !important;
+  }
+
+  /* Reviews: on the page's own space, set off by a thread. */
+  .s-block--full-bg {
+    background:
+      linear-gradient(90deg, transparent, color-mix(in srgb, var(--px-glow) 35%, transparent) 50%, transparent) top / 100% 1px no-repeat,
+      transparent !important;
+  }
+
+  .testimonial-card__quote,
+  .testimonial-card__stars {
+    color: #f5c451;
+  }
+
+  .testimonial-card__avatar {
+    background: var(--px-fill);
+    color: var(--px-ink);
+    box-shadow: 0 0 0 2px var(--px-page), 0 0 0 3px color-mix(in srgb, var(--px-glow) 60%, transparent) !important;
+  }
+
+  /* ---- Footer ---------------------------------------------------------------- */
+  .store-footer--ofwow {
+    box-shadow: none !important;
+    background:
+      linear-gradient(90deg, transparent, var(--px-warm) 30%, var(--px-glow) 50%, var(--px-cool) 70%, transparent) top / 100% 1px no-repeat,
+      radial-gradient(60% 140% at 50% 100%, color-mix(in srgb, var(--px-brand) 16%, transparent), transparent 70%),
+      #05040a !important;
+
+    .store-footer__menu a:hover,
+    .s-menu-footer-item:hover {
+      color: var(--px-glow) !important;
+    }
+
+    .social-link,
+    salla-social a {
+      color: var(--px-glow) !important;
+    }
+  }
+
+  body .owr-app .owr-footer {
+    background: rgb(255 255 255 / 0.02) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include dark-root {
+    .owg__tile:hover .owg__icon,
+    .qbp__tile:hover .qbp__icon,
+    .owh__cta:hover,
+    .owq-buynow__btn:hover {
+      transform: none;
+    }
+  }
+}
