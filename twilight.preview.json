@@ -1,6 +1,105 @@
 {
   "enabled": true,
-  "settings": {},
+  "settings": {
+    "dark_mode": "light",
+    "logo_dark": "",
+    "dark_mode_toggle": true,
+    "product_card_layout": "vertical",
+    "product_card_img_ratio": "auto",
+    "header_layout": "default",
+    "enable_more_menu": true,
+    "header_show_store_info": false,
+    "header_store_info_home_only": true,
+    "header_is_sticky": false,
+    "header_show_wishlist": true,
+    "topnav_is_dark": true,
+    "important_links": true,
+    "squar_photo_bg_image_size": "contain",
+    "vertical_fixed_products": false,
+    "is_more_button_enabled": false,
+    "footer_is_dark": true,
+    "footer_show_on_mobile": false,
+    "product_show_breadcrumbs": true,
+    "product_index_show_breadcrumbs": true,
+    "enable_add_product_toast": true,
+    "notify_when_available_in_card": true,
+    "sticky_add_to_cart": true,
+    "product_options_collapsible": true,
+    "show_tags": true,
+    "slider_background_size": "contain",
+    "imageZoom": false,
+    "accent_color": "#f6c544",
+    "header_show_topnav": false,
+    "announcement_text": "معكم 24/7 على الواتساب، إحنا هنا لخدمتكم دائمًا",
+    "announcement_url": "",
+    "search_placeholder": "ابحث عن أي لعبة أو بطاقة تبيها هنا!",
+    "header_whatsapp": true,
+    "footer_branded": true,
+    "footer_show_apps": false,
+    "quick_buy": true,
+    "buy_ways": [
+      {
+        "group": "ببجي",
+        "category": [
+          "1125432062"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "ببجي",
+        "category": [
+          "809743094"
+        ],
+        "label": "أكواد",
+        "fulfilment": "code",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "ببجي",
+        "category": [
+          "485612031"
+        ],
+        "label": "تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      },
+      {
+        "group": "يلا لودو",
+        "category": [
+          "951781369"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "يلا لودو",
+        "category": [
+          "1860106488"
+        ],
+        "label": "تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      }
+    ],
+    "id_help_text": "افتح اللعبة واضغط على صورتك، تلقى رقم الآيدي تحت اسمك. انسخه والصقه هنا.",
+    "id_help_1_image": "",
+    "id_help_1_categories": [],
+    "id_help_2_image": "",
+    "id_help_2_categories": [],
+    "id_help_3_image": "",
+    "id_help_3_categories": [],
+    "id_help_4_image": "",
+    "id_help_4_categories": [],
+    "cr_number": ""
+  },
   "layout": [
     {
       "id": "b-065a67281e4f",
@@ -35,10 +134,22 @@
         "show_filters": true,
         "crop_art": true,
         "tabs": [
-          { "group": "ألعاب", "icon": "game" },
-          { "group": "بطاقات", "icon": "card" },
-          { "group": "تسوق", "icon": "bag" },
-          { "group": "تقسيط", "icon": "pie" }
+          {
+            "group": "ألعاب",
+            "icon": "game"
+          },
+          {
+            "group": "بطاقات",
+            "icon": "card"
+          },
+          {
+            "group": "تسوق",
+            "icon": "bag"
+          },
+          {
+            "group": "تقسيط",
+            "icon": "pie"
+          }
         ],
         "items": [
           {
@@ -195,6 +306,35 @@
             "image": "https://cdn.salla.sa/eEmzO/jC5Feqlo6krOWq7s11T8z4HqFo2sH3FdBmjb2Ldn.png",
             "title": "تقسيط يلا لودو",
             "url": "/تقسيط-يلا-لودو/c1860106488"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-preview-reviews",
+      "path": "custom-testimonials",
+      "fields": {
+        "title": "آراء العملاء",
+        "items": [
+          {
+            "name": "عميل تجريبي ١",
+            "stars": 5,
+            "text": "تجربة معاينة لشكل التقييم"
+          },
+          {
+            "name": "عميل تجريبي ٢",
+            "stars": 5,
+            "text": "نص معاينة أطول شوي عشان نشوف كيف يلتف السطر داخل البطاقة"
+          },
+          {
+            "name": "عميل تجريبي ٣",
+            "stars": 4,
+            "text": "ممتاز"
+          },
+          {
+            "name": "عميل تجريبي ٤",
+            "stars": 5,
+            "text": "معاينة"
           }
         ]
       }
