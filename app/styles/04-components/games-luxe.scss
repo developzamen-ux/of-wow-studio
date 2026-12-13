@@ -312,6 +312,8 @@
   }
 
   /* Reviews: on the page's own space, set off by a thread. */
+  .ow-pack-reviews,
+  .ow-pack-reviews > *,
   .s-block--full-bg {
     background:
       linear-gradient(90deg, transparent, color-mix(in srgb, var(--px-glow) 35%, transparent) 50%, transparent) top / 100% 1px no-repeat,

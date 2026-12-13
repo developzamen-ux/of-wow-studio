@@ -400,14 +400,10 @@ function CategoryTestimonialsBlock({ enabled }: { enabled: boolean }) {
 
 export function ProductListPage(props: ProductListLoaderData) {
   const { theme } = useTwilight();
-  const store = useStore();
   if (!isQuickBuyListing(theme?.settings, props)) return <NativeProductList {...props} />;
-  return (
-    <>
-      <QuickBuy {...props} />
-      <CategoryTestimonialsBlock enabled={!!store?.settings?.category?.testimonial_enabled} />
-    </>
-  );
+  // No store-reviews block here: the quick buy already closes with the store's
+  // reviews (PackPageReviews), and a second «آراء العملاء» would repeat them.
+  return <QuickBuy {...props} />;
 }
 
 function NativeProductList({
