@@ -513,6 +513,14 @@
     }
   }
 
+  /* Each group on its own glass panel. */
+  .ow-search__group {
+    padding: 16px;
+    border: 1px solid var(--px-hair);
+    border-radius: 20px;
+    background: var(--px-glass);
+  }
+
   .ow-search__icon {
     border: 1px solid transparent !important;
     background:

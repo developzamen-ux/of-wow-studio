@@ -415,20 +415,18 @@
   opacity: 0.6;
 }
 
-/* Groups flow side by side: a short group shares its row with the next one. */
+/* One group per row, its tiles on an even grid: every row lines up, whatever the
+   group's size or whether it has a heading. */
 .ow-search__groups {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px 28px;
+  flex-direction: column;
+  gap: 22px;
   margin-block-start: 12px;
 }
 
 .ow-search__group {
-  flex: 0 1 auto;
-  max-inline-size: 100%;
-
   h3 {
-    margin-block-end: 10px;
+    margin-block-end: 12px;
     padding-inline-start: 8px;
     border-inline-start: 3px solid var(--gx-accent, #f5c400);
     font-size: 14px;
@@ -437,9 +435,18 @@
   }
 
   ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px 10px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 10px;
+
+    @media (min-width: 480px) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(auto-fill, 96px);
+      gap: 18px 14px;
+    }
   }
 }
 
@@ -447,13 +454,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  inline-size: 76px;
+  gap: 8px;
+  inline-size: 100%;
   text-align: center;
-
-  @media (min-width: 768px) {
-    inline-size: 88px;
-  }
 }
 
 .ow-search__icon {
@@ -482,6 +485,8 @@
   line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  /* Two lines kept for every name, so one-line names do not lift their tile. */
+  min-block-size: calc(2 * 1.35em);
 }
 
 .ow-search__browse {

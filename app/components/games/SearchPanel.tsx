@@ -159,7 +159,11 @@ export function SearchPanel({ term }: { term: string }) {
           <div className="ow-search__groups">
             {groups.map((group) => (
               <div key={group.name ?? '__loose'} className="ow-search__group">
-                {group.name && <h3>{group.name}</h3>}
+                {/* Sections with no parent get a heading too when others have one, so every
+                    row starts the same way. */}
+                {(group.name || groups.length > 1) && (
+                  <h3>{group.name ?? t('games.search_more_sections', 'أقسام أخرى')}</h3>
+                )}
                 <ul>
                   {group.tiles.map((tile) => (
                     <li key={tile.url}>
