@@ -1,6 +1,5 @@
 import { QuickBuy, isQuickBuyListing } from '../games/QuickBuy';
 import { SearchCategories } from '../games/SearchCategories';
-import { StoreSearchForm } from '../games/StoreSearchForm';
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
@@ -505,7 +504,6 @@ function NativeProductList({
   const listKey = source.value ?? source.type;
   const isSearch = source.type === 'search';
   const searchTerm = isSearch ? (new URLSearchParams(location.searchStr).get('q') ?? '').trim() : '';
-  const isBlankSearch = isSearch && !searchTerm;
   // Merchant blocks go on category pages only, as in Twig; offers, search and brands get none.
   const blockScope = useMemo(
     () =>
@@ -521,7 +519,7 @@ function NativeProductList({
 
   return (
     <div
-      key={isSearch ? 'search' : listKey}
+      key={listKey}
       className="container px-2.5 mb-10"
       data-source={isReorder ? 'reorder' : undefined}
     >
@@ -546,50 +544,40 @@ function NativeProductList({
         {isBrand ? t('common.titles.products') : page.title}
       </h1>
 
-      {isSearch && <StoreSearchForm query={searchTerm} />}
-      {isSearch && (
-        <SearchCategories
-          query={searchTerm}
-          showBrowse={isBlankSearch || (!shownProducts.length && filterStatus !== 'loading' && filterStatus !== 'error')}
-        />
-      )}
+      {isSearch && <SearchCategories query={searchTerm} />}
 
       {/* Toolbar — one bar: filter show/hide at the start, options at the end */}
-      {!isBlankSearch && (
-        <MobileStickyToolbar>
-          <CatalogToolbar
-            showFilters={showFilters}
-            filtersHidden={filtersHidden}
-            onToggleFiltersHidden={() => setFiltersHidden(filtersHidden === '1' ? '0' : '1')}
-            onOpenMobileFilters={() => setFiltersOpen(true)}
-            view={view}
-            onViewChange={setView}
-            selectedSort={selectedSort}
-            sortOptionsWithTrans={sortOptionsWithTrans}
-            currentSortLabel={currentSortLabel}
-            onSortChange={handleSortChange}
-          />
-        </MobileStickyToolbar>
-      )}
-
-      {!isBlankSearch && (
-        <CatalogGrid
-          filtersVisible={filtersVisible}
-          filters={filters}
-          listKey={`${listKey}${filteredKey}`}
-          filterStatus={filterStatus}
-          onRetry={retryFilters}
-          isBrand={isBrand}
-          searchTerm={isSearch ? searchTerm : undefined}
-          selectedSort={selectedSort}
+      <MobileStickyToolbar>
+        <CatalogToolbar
+          showFilters={showFilters}
+          filtersHidden={filtersHidden}
+          onToggleFiltersHidden={() => setFiltersHidden(filtersHidden === '1' ? '0' : '1')}
+          onOpenMobileFilters={() => setFiltersOpen(true)}
           view={view}
-          products={shownProducts}
-          pagination={{ next: shownNext ?? null }}
-          loader={loader}
-          listLayoutClass={listLayoutClass}
-          wideGridClass={wideGridClass}
+          onViewChange={setView}
+          selectedSort={selectedSort}
+          sortOptionsWithTrans={sortOptionsWithTrans}
+          currentSortLabel={currentSortLabel}
+          onSortChange={handleSortChange}
         />
-      )}
+      </MobileStickyToolbar>
+
+      <CatalogGrid
+        filtersVisible={filtersVisible}
+        filters={filters}
+        listKey={`${listKey}${filteredKey}`}
+        filterStatus={filterStatus}
+        onRetry={retryFilters}
+        isBrand={isBrand}
+        searchTerm={isSearch ? searchTerm : undefined}
+        selectedSort={selectedSort}
+        view={view}
+        products={shownProducts}
+        pagination={{ next: shownNext ?? null }}
+        loader={loader}
+        listLayoutClass={listLayoutClass}
+        wideGridClass={wideGridClass}
+      />
 
       {/* App-block hook `product.index.after_products_group_with_filter` — below the listing */}
       <BlockHookSlot
