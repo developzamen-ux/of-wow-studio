@@ -17,7 +17,10 @@ export function useBottomAlertInset(): void {
 
     const write = () => {
       const el = watched?.isConnected ? watched : null;
-      const height = el ? Math.round(el.getBoundingClientRect().height) : 0;
+      // The space the alert claims from the viewport's bottom edge, not just its
+      // height: it can float above the edge (safe area, margins), and bars that
+      // sit on it must clear its top, wherever that top actually is.
+      const height = el ? Math.max(0, Math.round(window.innerHeight - el.getBoundingClientRect().top)) : 0;
       const visible = !!el && getComputedStyle(el).display !== 'none';
       const next = `${visible ? height : 0}px`;
       if (root.style.getPropertyValue(BOTTOM_ALERT_VAR) === next) return;

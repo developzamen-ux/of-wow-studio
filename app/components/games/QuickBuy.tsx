@@ -572,6 +572,7 @@ export function QuickBuy({
             </details>
           )}
           {allSoldOut && !explicitlyPicked ? null : details.data ? (
+            <>
             <div
               ref={formHost}
               className={`owq-form${updating ? ' is-updating' : ''}`}
@@ -579,10 +580,13 @@ export function QuickBuy({
               inert={updating || undefined}
             >
               <AddToCartForm key={String(details.data.id)} product={details.data} />
-              {/* Salla's own buy now (store setting) already checks the required fields and
-                  goes to checkout; ours stands in only where the store has it off. */}
-              {/* On the quick-buy page a pinned summary bar takes over from Salla's. */}
-              {!isSoldOut(selected) && !updating && (embedded || !(details.data.can_quick_buy ?? !!store?.settings?.buy_now)) && (
+            </div>
+            {/* Salla's own buy now (store setting) already checks the required fields and
+                goes to checkout; ours stands in only where the store has it off. */}
+            {/* On the quick-buy page a pinned summary bar takes over from Salla's.
+                It renders outside the form host so the sticky bar's containing
+                block is the whole panel, leaving room to clear the store notice. */}
+            {!isSoldOut(selected) && !updating && (embedded || !(details.data.can_quick_buy ?? !!store?.settings?.buy_now)) && (
                 <BuyNowButton
                   key={`buy-${details.data.id}`}
                   product={details.data}
@@ -612,7 +616,7 @@ export function QuickBuy({
                     : {})}
                 />
               )}
-            </div>
+            </>
           ) : details.isError ? (
             <a className="owq-fallback" href={selected.url}>
               {t('games.qb_open_product', 'افتح صفحة المنتج')}
