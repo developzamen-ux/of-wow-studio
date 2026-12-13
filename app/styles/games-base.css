@@ -142,3 +142,22 @@
 @media(max-width:767px){.owr-app:has(.mobile-page-title) main h1.font-bold.mb-6{display:none}}
 /* Empty states: one calm look, the icon in a soft violet disc. */
 .owr-app .no-content-placeholder p{color:#5d5470;font-size:15px;font-weight:700}
+
+/* These desktop controls retain light surfaces in dark mode. Use the original
+   brand for their ink instead of the adaptive primary, which may be near white. */
+@media (min-width: 768px) {
+  .dark .owr-app .site-header__actions {
+    --owr-header-action-ink: color-mix(in oklab, var(--theme-brand, #004956) 64%, black);
+  }
+  .dark .owr-app .site-header__actions :is(.header-action:not(.owr-bell), .s-cart-summary-wrapper, .s-cart-summary-count, .s-user-menu-trigger-slot, .s-user-menu-login-btn) {
+    color: var(--owr-header-action-ink) !important;
+  }
+  .dark .owr-app .site-header__actions .header-action:focus-visible {
+    outline: 2px solid var(--gx-accent);
+    outline-offset: 3px;
+  }
+  .dark .owr-app .site-header__actions .owr-bell {
+    background: var(--owr-header-action-ink);
+    border-color: color-mix(in oklab, var(--theme-brand, #004956) 65%, white);
+  }
+}
