@@ -293,8 +293,11 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 }
 
 @media (max-width: 767px) {
-  .owq-layout:has(.sticky-product-bar) {
-    padding-bottom: calc(132px + var(--ow-bottom-alert, 0px));
+  /* Room for the fixed buy bar at the very end of the page (after the reviews),
+     not under the packs, where it read as a strange blank gap mid-page. */
+  .owq:has(.owq-layout .sticky-product-bar) {
+    /* The page end already clears the dock and Salla's alert; add the bar only. */
+    padding-bottom: 64px;
   }
 }
 
