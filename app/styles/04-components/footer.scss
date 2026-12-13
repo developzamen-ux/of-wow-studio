@@ -100,3 +100,99 @@ body.footer-is-dark .store-footer {
     @apply border-white/10 text-white;
   }
 }
+
+
+/* Columns layout: one compact row ---------------------------------------- */
+.store-footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+
+/* The store's mark, its social links and its registrations, in a line. */
+.store-footer__id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+
+  .store-footer__trust {
+    gap: 16px 24px;
+  }
+}
+
+.store-footer__name {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The footer links inline: the merchant's menu, or the shopper's pages. */
+.store-footer__menu--row .s-menu-footer-list,
+.store-footer__basic-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+}
+
+.store-footer__menu--row .s-menu-footer-item,
+.store-footer__basic-links a {
+  font-size: 14.5px;
+  font-weight: 600;
+  opacity: 0.88;
+  transition: opacity 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+    color: var(--gx-accent);
+  }
+}
+
+.store-footer__contacts-row,
+.store-footer__apps-row {
+  margin-block-start: 22px;
+}
+
+/* Social icons as quiet round buttons. */
+.store-footer--ofwow .store-footer__social .social-link,
+.store-footer--ofwow .store-footer__social a {
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+/* The bottom line: copyright on one side, the store's payment methods as white pills
+   on the other. */
+.store-footer--ofwow {
+  .store-footer__inner {
+    padding-block: 36px;
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  .store-footer__bottom {
+    border: 0;
+    padding-block: 18px;
+    font-size: 13px;
+  }
+
+  .s-payments-list-item {
+    inline-size: auto;
+    min-inline-size: 64px;
+    block-size: 36px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #fff;
+  }
+}
+
+/* Salla's own fixed bottom alert (demo stores, store notices) sits over the page's
+   end: leave its measured height (`useBottomAlertInset`) so the copyright line is not
+   hidden under it. Phones reserve it on the whole page instead (mobile-bottom-bar.scss). */
+@media (min-width: 768px) {
+  .store-footer {
+    padding-block-end: var(--ow-bottom-alert, 0px);
+  }
+}

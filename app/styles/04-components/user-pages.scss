@@ -275,3 +275,14 @@ body.thank-you #main-content:not(:has(salla-thank-you-page)) {
     }
   }
 }
+
+/* The band only carries the breadcrumb: as tall as that, not a fixed 192px of empty
+   gradient above the account page. */
+.owr-app .profile-header {
+  block-size: auto;
+
+  > .container {
+    block-size: auto;
+    padding-block: 6px;
+  }
+}

@@ -23,6 +23,8 @@ export function StoreLogo(props: StoreLogoProps) {
   // merchant chose, and the server can't see the choice: let CSS pick.
   const shopperCanSwitch = shopperToggleEnabled(theme?.settings);
 
+  // No logo uploaded: draw nothing rather than an empty image; the store name shows beside it.
+  if (!store?.logo?.trim()) return null;
   if (!darkLogo) return <Image src={store?.logo} {...props} />;
   if (!shopperCanSwitch && scheme === 'light') return <Image src={store?.logo} {...props} />;
   if (!shopperCanSwitch && scheme === 'dark') return <Image src={darkLogo} {...props} />;

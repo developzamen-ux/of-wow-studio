@@ -53,7 +53,7 @@
   line-height: 1;
 
   &:hover {
-    background: rgb(36 19 63 / 0.1);
+    background: color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 10%, transparent);
   }
 }
 
@@ -91,8 +91,8 @@
 /* Purple footer ------------------------------------------------------------ */
 .store-footer--ofwow {
   background:
-    radial-gradient(80% 120% at 100% 0%, rgb(107 63 192 / 0.35), transparent 60%),
-    color-mix(in oklab, var(--color-primary) 61%, black);
+    radial-gradient(70% 120% at 100% 0%, color-mix(in oklab, var(--color-primary) 40%, transparent), transparent 60%),
+    color-mix(in oklab, var(--color-primary) 45%, #0b0d12);
   color: color-mix(in oklab, var(--color-primary) 12%, white);
 
   a {
@@ -155,7 +155,7 @@
   inline-size: 40px;
   block-size: 40px;
   border-radius: 12px;
-  background: rgb(246 197 68 / 0.15);
+  background: color-mix(in oklab, var(--gx-accent) 15%, transparent);
   color: var(--gx-accent);
 }
 

@@ -9,7 +9,7 @@
   --owq-gold-2: color-mix(in oklab, var(--gx-accent) 67%, white);
   --owq-line: color-mix(in oklab, var(--color-primary) 11%, white);
   --owq-wash: color-mix(in oklab, var(--color-primary) 5%, white);
-  --owq-muted: #6a6177;
+  --owq-muted: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
 
   padding-block: 8px 36px;
 }
@@ -25,15 +25,15 @@
   border-radius: 24px;
   color: #fff;
   background:
-    radial-gradient(120% 140% at 100% 0%, rgb(246 197 68 / 0.22), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--gx-accent) 22%, transparent), transparent 55%),
     linear-gradient(120deg, color-mix(in oklab, var(--color-primary) 61%, black), var(--owq-violet) 55%, var(--owq-violet-2));
-  box-shadow: 0 18px 40px rgb(36 19 63 / 0.22);
+  box-shadow: 0 18px 40px color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 22%, transparent);
 
   &__img {
     flex: none;
     inline-size: clamp(64px, 9vw, 88px);
     block-size: clamp(64px, 9vw, 88px);
-    border: 2px solid rgb(246 197 68 / 0.7);
+    border: 2px solid color-mix(in srgb, var(--gx-accent) 70%, transparent);
     border-radius: 22px;
     object-fit: cover;
     box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
@@ -81,7 +81,7 @@
   border: 1px solid var(--owq-line);
   border-radius: 22px;
   background: #fff;
-  box-shadow: 0 10px 28px rgb(36 19 63 / 0.06);
+  box-shadow: 0 10px 28px color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 6%, transparent);
 }
 
 .owq-panel {
@@ -100,7 +100,7 @@
   font-weight: 800;
 
   span {
-    color: #9a8fb0;
+    color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
     font-weight: 700;
   }
 }
@@ -293,8 +293,11 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 }
 
 @media (max-width: 767px) {
-  .owq-layout:has(.sticky-product-bar) {
-    padding-bottom: calc(132px + var(--ow-bottom-alert, 0px));
+  /* Room for the fixed buy bar at the very end of the page (after the reviews),
+     not under the packs, where it read as a strange blank gap mid-page. */
+  .owq:has(.owq-layout .sticky-product-bar) {
+    /* The page end already clears the dock and Salla's alert; add the bar only. */
+    padding-bottom: 64px;
   }
 }
 
@@ -411,7 +414,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     place-items: center;
     min-block-size: 42px;
     border-radius: 12px;
-    color: #6a6177;
+    color: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
@@ -419,7 +422,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     &.is-active {
       background: #fff;
       color: var(--owq-ink);
-      box-shadow: 0 2px 8px rgb(38 23 68 / 0.1);
+      box-shadow: 0 2px 8px color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 10%, transparent);
     }
   }
 }
@@ -534,7 +537,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   .owq .sticky-product-bar {
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--owq-line);
-    box-shadow: 0 -8px 24px rgb(38 23 68 / 0.08);
+    box-shadow: 0 -8px 24px color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 8%, transparent);
 
     salla-add-product-button {
       display: flex;
@@ -653,7 +656,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 
     svg {
       flex: none;
-      color: #9a8fb0;
+      color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
     }
   }
 }
@@ -696,7 +699,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     border: 2px solid #fff;
     border-radius: 50%;
     background: color-mix(in oklab, var(--color-primary) 70%, black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat;
-    box-shadow: 0 3px 8px rgb(38 23 68 / 0.3);
+    box-shadow: 0 3px 8px color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 30%, transparent);
   }
 }
 
@@ -792,7 +795,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 
   .owq-option__price {
-    color: #8a7fa0;
+    color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
     font-size: 11.5px;
     font-weight: 700;
 
@@ -825,7 +828,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     justify-content: center;
     gap: 10px;
     margin: 12px 0 0;
-    color: #8a7fa0;
+    color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
     font-size: 12px;
     font-weight: 600;
 
@@ -1110,7 +1113,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 
 .owq-buynow__hint {
   margin-block-start: 8px;
-  color: #8a7fa0;
+  color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
   font-size: 13px;
   text-align: center;
 
@@ -1516,27 +1519,27 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 }
 
 .dark .owr-app:has(.qbp) .mobile-page-title {
-  background: #1b1f22;
-  border-color: #3d484e;
+  background: color-mix(in oklab, var(--color-primary) 10%, #15171b);
+  border-color: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
 
   .mobile-page-title__back,
   .mobile-page-title__text {
-    color: #eff4f5;
+    color: color-mix(in oklab, var(--color-primary) 4%, #f1f3f5);
   }
 }
 
 .dark .qbp {
-  --owq-ink: #eff4f5;
-  --owq-wash: #272e31;
-  --owq-line: #465259;
-  --owq-muted: #b6c4c9;
+  --owq-ink: color-mix(in oklab, var(--color-primary) 4%, #f1f3f5);
+  --owq-wash: color-mix(in oklab, var(--color-primary) 12%, #22252b);
+  --owq-line: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
+  --owq-muted: color-mix(in oklab, var(--color-primary) 12%, #b8bec6);
   color: var(--owq-ink);
 
   .owq {
-    --owq-ink: #eff4f5;
-    --owq-wash: #272e31;
-    --owq-line: #465259;
-    --owq-muted: #b6c4c9;
+    --owq-ink: color-mix(in oklab, var(--color-primary) 4%, #f1f3f5);
+    --owq-wash: color-mix(in oklab, var(--color-primary) 12%, #22252b);
+    --owq-line: color-mix(in oklab, var(--color-primary) 14%, #3f444c);
+    --owq-muted: color-mix(in oklab, var(--color-primary) 12%, #b8bec6);
     color: var(--owq-ink);
   }
 
@@ -1551,20 +1554,20 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   .owq-pay__item,
   .owq-buynow--sticky,
   .owq-buynow__btn--cart {
-    background: #272e31;
+    background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
     border-color: var(--owq-line);
     color: var(--owq-ink);
   }
 
   .qbp__grid,
   .owq-confirm {
-    background: #1b1f22;
+    background: color-mix(in oklab, var(--color-primary) 10%, #15171b);
   }
 
   /* On phones the whole layout column is one rounded surface; keep it dark too. */
   @media (max-width: 767px) {
     .owq-layout {
-      background: #272e31;
+      background: color-mix(in oklab, var(--color-primary) 12%, #22252b);
     }
   }
 
@@ -1577,13 +1580,13 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   .owq-option[aria-pressed='true'],
   .owq-pay__item.is-active,
   .owq-tabs__item.is-active {
-    background: #3c5359;
-    border-color: #a4c6ce;
+    background: color-mix(in oklab, var(--color-primary) 30%, #2f343b);
+    border-color: color-mix(in oklab, var(--color-primary) 35%, #cbd5e1);
     color: var(--owq-ink);
   }
 
   .owq-hero {
-    background: linear-gradient(120deg, #1b1f22, #294248);
+    background: linear-gradient(120deg, color-mix(in oklab, var(--color-primary) 10%, #15171b), color-mix(in oklab, var(--color-primary) 30%, #22252b));
   }
 }
 
@@ -1669,5 +1672,424 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     opacity: 0.65;
 
     &:first-child { flex: 1; background: var(--owq-wash); }
+  }
+}
+
+/* =========================================================================
+   Pack picker, final look (web and phone)
+   Every card the same height in its row: the name on top (two lines at most),
+   the price at the foot in the brand ink, a real-discount tag in the corner,
+   and a clear chosen state. Last in the file so it settles the earlier layers.
+   ========================================================================= */
+.owq {
+  --owq-card: #fff;
+}
+
+@mixin owq-pack-dark {
+  .owq {
+    --owq-card: color-mix(in oklab, var(--color-primary) 58%, black);
+  }
+}
+
+[data-color-scheme='dark'] {
+  @include owq-pack-dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-scheme='system'] {
+    @include owq-pack-dark;
+  }
+}
+
+.owq .owq-options--names {
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+
+  > li {
+    display: flex;
+  }
+
+  .owq-option {
+    justify-content: space-between;
+    gap: 10px;
+    block-size: 100%;
+    min-block-size: 92px;
+    padding: 14px 10px 12px;
+    border: 1.5px solid var(--owq-line);
+    border-radius: 18px;
+    background: var(--owq-card);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-primary) 6%, transparent);
+
+    &:hover:not(:disabled) {
+      border-color: color-mix(in oklab, var(--color-primary) 38%, white);
+      box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--color-primary) 40%, transparent);
+      transform: translateY(-2px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in oklab, var(--color-primary) 70%, black);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  .owq-option__name {
+    min-block-size: 2.7em;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    align-content: center;
+    overflow: hidden;
+    color: var(--owq-ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .owq-option__price {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px 6px;
+    inline-size: 100%;
+    padding-block-start: 8px;
+    border-block-start: 1px dashed var(--owq-line);
+    font-size: 14px;
+
+    s {
+      color: var(--owq-muted, #9ca3af);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+  }
+
+  .owq-option__now {
+    color: color-mix(in oklab, var(--color-primary) 80%, black);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .owq-option[aria-pressed='true'] {
+    border: 2px solid color-mix(in oklab, var(--color-primary) 72%, black);
+    background: color-mix(in oklab, var(--color-primary) 6%, var(--owq-card));
+    box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--color-primary) 70%, transparent);
+
+    .owq-option__price {
+      border-block-start-color: color-mix(in oklab, var(--color-primary) 22%, white);
+    }
+  }
+}
+
+.owq-option__off {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-start: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  box-shadow: 0 2px 6px rgb(225 29 72 / 0.3);
+}
+
+[data-color-scheme='dark'] .owq .owq-options--names .owq-option__now {
+  color: var(--gx-accent);
+}
+
+.owq .owq-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 14px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--color-primary) 6%, var(--owq-card, #fff));
+  color: color-mix(in oklab, var(--color-primary) 80%, black);
+  font-size: 13.5px;
+  font-weight: 800;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: color-mix(in oklab, var(--color-primary) 11%, var(--owq-card, #fff));
+  }
+
+  &[aria-expanded='true'] .owq-more__chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.owq-more__count {
+  min-inline-size: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-primary) 80%, black);
+  color: #fff;
+  font-size: 11.5px;
+  line-height: 20px;
+}
+
+.owq-more__chevron {
+  transition: transform 0.2s ease;
+}
+
+@media (max-width: 767px) {
+  .owq .owq-options--names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    .owq-option {
+      min-block-size: 86px;
+      padding: 12px 8px 10px;
+      border-radius: 16px;
+    }
+
+    .owq-option__name {
+      font-size: 13px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owq .owq-options--names .owq-option,
+  .owq-more__chevron {
+    transition: none;
+  }
+
+  .owq .owq-options--names .owq-option:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Twelve packs show first: columns that divide twelve, so no row hangs half-empty. */
+@media (min-width: 768px) {
+  .owq .owq-options--names {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .owq .owq-options--names {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Packs as compact chips, as the leading games stores lay them out: the amount
+   big and bold, the price quiet under it, six to a row on desktop, and the chosen
+   one filled with the store's accent. */
+.owq .owq-options--names {
+  gap: 10px;
+
+  .owq-option {
+    justify-content: center;
+    gap: 2px;
+    min-block-size: 60px;
+    padding: 9px 8px;
+    border: 1.5px solid var(--owq-line);
+    border-radius: 14px;
+    box-shadow: none;
+
+    &:hover:not(:disabled) {
+      border-color: color-mix(in oklab, var(--color-primary) 45%, white);
+      box-shadow: none;
+      transform: none;
+    }
+  }
+
+  .owq-option__name {
+    min-block-size: 0;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  .owq-option__price {
+    padding: 0;
+    border: 0;
+    font-size: 11.5px;
+
+    s {
+      font-size: 10.5px;
+    }
+  }
+
+  .owq-option__now {
+    color: var(--owq-muted, #6b7280);
+    font-weight: 700;
+  }
+
+  .owq-option[aria-pressed='true'] {
+    border: 1.5px solid color-mix(in oklab, var(--gx-accent) 70%, var(--color-primary));
+    background: var(--gx-accent);
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--color-primary) 60%, transparent);
+
+    .owq-option__name,
+    .owq-option__now {
+      color: color-mix(in oklab, var(--color-primary) 85%, black);
+    }
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .owq .owq-options--names {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .owq .owq-options--names {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .owq .owq-options--names {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+
+    .owq-option {
+      min-block-size: 56px;
+      padding: 8px 4px;
+      border-radius: 12px;
+    }
+
+    .owq-option__name {
+      font-size: 13.5px;
+    }
+  }
+}
+
+.ow-pack-reviews {
+  padding-block: 28px 8px;
+}
+
+/* Phones: the packs as a two-row carousel, swiped sideways, three columns in
+   view and a sliver of the fourth so it reads as swipeable; columns snap. The
+   page stays short and the buy panel is a thumb away. */
+@media (max-width: 767px) {
+  .owq .owq-options--names {
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 16px) / 3.3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-inline: -16px;
+    padding: 10px 16px 6px;
+    scroll-padding-inline: 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > li {
+      scroll-snap-align: start;
+    }
+  }
+}
+
+/* Arrows and a hint under the phone carousel; the grid on wider screens needs none. */
+.owq-strip-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .owq-strip-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-start: 8px;
+  }
+
+  .owq-strip-nav__hint {
+    color: var(--owq-muted, #6b7280);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .owq-strip-nav__btn {
+    display: grid;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border: 1.5px solid var(--owq-line);
+    border-radius: 50%;
+    background: var(--owq-card, #fff);
+    color: color-mix(in oklab, var(--color-primary) 80%, black);
+  }
+
+  .owq .owq-options--names {
+    cursor: grab;
+
+    &.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      user-select: none;
+    }
+  }
+}
+
+/* Salla's extras for the chosen pack (offers, cashback, loyalty points) under the
+   buy form; each hides itself when the store has nothing to say. */
+.owq-extras {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 12px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.owq-offers {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px dashed color-mix(in oklab, #e11d48 35%, white);
+    border-radius: 14px;
+    background: color-mix(in oklab, #e11d48 5%, white);
+    color: #9f1239;
+
+    svg {
+      flex: none;
+      margin-block-start: 2px;
+    }
+
+    strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 2px 0 0;
+      color: color-mix(in oklab, #9f1239 70%, #6b7280);
+      font-size: 12px;
+      line-height: 1.5;
+    }
   }
 }

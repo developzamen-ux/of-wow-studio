@@ -165,7 +165,7 @@
   .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon {
     color: color-mix(in oklab, var(--gx-accent) 16%, black);
     box-shadow:
-      0 0 0 6px #1b1f22,
+      0 0 0 6px color-mix(in oklab, var(--color-primary) 10%, #15171b),
       0 10px 20px -6px rgb(201 160 0 / 0.75),
       inset 0 0 0 1px color-mix(in oklab, var(--gx-accent) 86%, black);
   }
@@ -175,10 +175,9 @@
    alert regardless of the store's primary colour. */
 .mobile-bottom-bar__badge {
   @apply absolute flex items-center justify-center rounded-full font-bold;
-  /* Bottom-centred on the icon, matching the header cart badge. */
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
+  /* On the icon's top corner, clear of the bag itself. */
+  inset-block-start: -6px;
+  inset-inline-end: -9px;
   min-width: 16px;
   height: 16px;
   padding: 0 3px;
@@ -197,11 +196,11 @@
 
 @keyframes mbb-badge-pop {
   from {
-    transform: translateX(-50%) scale(0.4);
+    transform: scale(0.4);
     opacity: 0;
   }
   to {
-    transform: translateX(-50%) scale(1);
+    transform: scale(1);
     opacity: 1;
   }
 }
@@ -227,8 +226,9 @@
 @media (max-width: 767px) {
   .app-inner {
     /* bar (52) + its bottom gap (12) + breathing room (12); body padding
-       already covers the app's inset */
-    padding-bottom: calc(76px + var(--flow-safe-bottom));
+       already covers the app's inset. The bar sits on Salla's own bottom alert
+       when one shows (`--ow-bottom-alert`), so reserve that height too. */
+    padding-bottom: calc(76px + var(--flow-safe-bottom) + var(--ow-bottom-alert, 0px));
   }
 }
 
@@ -243,6 +243,13 @@
 @media (max-width: 767px) {
   body.product-single.is-sticky-product-bar {
     padding-bottom: calc(76px + 112px + var(--safe-bottom)) #{!important};
+  }
+
+  /* The page's own end must clear the whole stack: the buy bar (~124px) on the
+     dock (76px) on Salla's bottom alert when one shows. `.app-inner` is what
+     scrolls to the end, so the room goes there. */
+  body.product-single.is-sticky-product-bar .app-inner {
+    padding-bottom: calc(76px + 152px + var(--flow-safe-bottom) + var(--ow-bottom-alert, 0px));
   }
 
   body.product-single .sticky-product-bar {
@@ -304,7 +311,7 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
   padding: 0;
   border-radius: 0;
   background: none;
-  color: #5d5470;
+  color: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
 }
 
 .mobile-bottom-bar__icon {
@@ -372,4 +379,10 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
   .mobile-bottom-bar__item:not(.is-active):not(.mobile-bottom-bar__item--quick):hover .mobile-bottom-bar__icon {
     background: color-mix(in oklab, var(--color-primary) 7%, white);
   }
+}
+
+/* A Salla Icons font glyph in a tab, sized like the drawn icons beside it. */
+.mobile-bottom-bar__font-icon {
+  font-size: 22px;
+  line-height: 1;
 }

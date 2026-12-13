@@ -1,0 +1,10 @@
+
+/* A store with no blog categories: the engine still prints the sidebar heading over
+   an empty list. Hide the whole sidebar then, so the articles take the row. */
+nav[aria-label='Sidebar']:has(> ul:empty) {
+  display: none !important;
+}
+
+.grid:has(> nav[aria-label='Sidebar'] > ul:empty) > :not(nav) {
+  grid-column: 1 / -1;
+}

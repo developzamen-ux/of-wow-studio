@@ -20,6 +20,8 @@ export interface BuyWay {
   fulfilment?: 'code' | 'direct';
   /** The merchant's own delivery promise, in the shopper's language. Never made up. */
   note?: string;
+  /** The merchant's name for this way to buy (its tab), in the shopper's language. */
+  label?: string;
 }
 
 export interface QuickBuyGroup {
@@ -122,6 +124,7 @@ export function buyWayFor(
     return {
       fulfilment: fulfilmentValue(field(r, 'fulfilment')),
       note: localText(field(r, 'note'), locale) || undefined,
+      label: localText(field(r, 'label'), locale) || undefined,
     };
   }
   return {};

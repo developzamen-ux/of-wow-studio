@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { Header } from '../../../app/components/layout/Header';
 import { HOME_ROUTE_ID } from '../../../app/lib/routeIds';
 
+const navigate = vi.fn();
 const state = {
   store: {
     url: '/',
@@ -32,6 +33,7 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: state.store, theme: state.theme }),
   useIsHome: () => state.isHome,
+  useNavigate: () => navigate,
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
@@ -366,11 +368,19 @@ describe('Header', () => {
     expect(getByTestId('header-nav').getAttribute('data-open')).toBe('true');
   });
 
-  it('dispatches the search event when the search button is clicked', () => {
+  it('opens the search page from the search button, or Salla\'s popup when the merchant picks it', () => {
     const dispatch = vi.fn();
     (window as unknown as { salla: unknown }).salla = { event: { dispatch } };
-    const { getByLabelText } = render(<Header />);
-    fireEvent.click(getByLabelText('Search'));
+    navigate.mockClear();
+    const view = render(<Header />);
+    fireEvent.click(view.getByLabelText('Search'));
+    expect(navigate).toHaveBeenCalledWith('/search');
+    expect(dispatch).not.toHaveBeenCalled();
+    view.unmount();
+
+    state.theme = { settings: { ...(state.theme.settings as object), search_mode: 'modal' } };
+    const modal = render(<Header />);
+    fireEvent.click(modal.getByLabelText('Search'));
     expect(dispatch).toHaveBeenCalledWith('search::open');
   });
 

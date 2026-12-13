@@ -15,6 +15,40 @@ import { ImageModal } from '@salla.sa/twilight-theme-engine/modal';
 import { MadeWithSalla } from '@salla.sa/twilight-theme-engine/layout';
 import { menu } from '@salla.sa/twilight-theme-engine/api/menu';
 
+/**
+ * The footer's row of links: the merchant's footer menu (pages, policies, blog…) laid out
+ * inline. A store that has not built a footer menu gets the shopper's own pages instead,
+ * which every Salla store has, so the row is never empty. Loyalty shows only when the
+ * store runs it.
+ */
+function FooterInlineLinks() {
+  const { store } = useTwilight();
+  const { t, locale } = useTranslation();
+  const { data: items, isSuccess } = useQuery({
+    queryKey: ['menus', 'footer', locale],
+    queryFn: () => menu.footer(),
+    staleTime: 5 * 60 * 1000,
+  });
+  if (!isSuccess || items?.length) {
+    return <SallaMenu source="footer" className="store-footer__menu store-footer__menu--row" suppressHydrationWarning />;
+  }
+  const links = [
+    { to: '/account/orders', label: t('games.footer_orders', 'طلباتي') },
+    { to: '/account/wishlist', label: t('games.footer_wishlist', 'المفضلة') },
+    ...(store.settings?.is_loyalty_enabled ? [{ to: '/loyalty', label: t('games.footer_loyalty', 'نقاط الولاء') }] : []),
+    { to: '/account/profile', label: t('common.titles.my_account', 'حسابي') },
+  ];
+  return (
+    <ul className="store-footer__basic-links" data-testid="footer-basic-links">
+      {links.map((l) => (
+        <li key={l.to}>
+          <Link to={l.to}>{l.label}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Salla's value-added-tax badge icon (70×70, CDN-resized) — a platform
  *  asset shared by every store, not specific to any one theme. */
 const TAX_ICON_URL =
@@ -127,26 +161,55 @@ function FooterSbc({ dark }: { dark: boolean }) {
   );
 }
 
-/** The commercial registration number (theme setting `cr_number`). Nothing when unset. */
-function FooterCr({ dark }: { dark: boolean }) {
-  const { theme } = useTwilight();
-  const { t } = useTranslation();
-  const number = (theme.settings as { cr_number?: string } | undefined)?.cr_number?.trim();
-  if (!number) return null;
+/** A registration number: the icon, its label and the number. */
+function FooterRegistration({ dark, label, number, kind }: { dark: boolean; label: string; number: string; kind: string }) {
   return (
-    <div className="store-footer__cr flex items-end gap-2">
+    <div className={`store-footer__cr store-footer__cr--${kind} flex items-end gap-2`}>
       <span className="store-footer__cr-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />
         </svg>
       </span>
       <div>
-        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>{t('games.cr_number', 'السجل التجاري')}</p>
+        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>{label}</p>
         <b className="text-sm" dir="ltr">
           {number}
         </b>
       </div>
     </div>
+  );
+}
+
+/** The first non-empty text among the values. */
+function firstText(...values: unknown[]): string | undefined {
+  for (const v of values) {
+    const text = typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '';
+    if (text) return text;
+  }
+  return undefined;
+}
+
+/**
+ * The commercial registration and the freelance licence the merchant registered with
+ * Salla (`store.settings.commercial_number` / `freelance_number`), so they show the
+ * moment the theme is on. The `cr_number` theme setting only fills in for a store that
+ * has no registration on record with Salla. Each hides when there is no number.
+ */
+function FooterCr({ dark }: { dark: boolean }) {
+  const { store, theme } = useTwilight();
+  const { t } = useTranslation();
+  const cr = firstText(
+    store.settings?.commercial_number,
+    (theme.settings as { cr_number?: unknown } | undefined)?.cr_number,
+  );
+  const freelance = firstText(store.settings?.freelance_number);
+  return (
+    <>
+      {cr && <FooterRegistration dark={dark} kind="commercial" label={t('games.cr_number', 'السجل التجاري')} number={cr} />}
+      {freelance && (
+        <FooterRegistration dark={dark} kind="freelance" label={t('games.freelance_number', 'وثيقة العمل الحر')} number={freelance} />
+      )}
+    </>
   );
 }
 
@@ -199,8 +262,8 @@ function FooterLinksMenu({
   if (!heading) return links;
 
   return (
-    <div className="store-footer__links">
-      <h3 className={`mb-3 text-lg font-bold lg:mb-5 ${dark ? 'text-white' : 'text-gray-900'}`}>
+    <div className="store-footer__links store-footer__col">
+      <h3 className={`store-footer__col-title mb-4 text-base font-extrabold ${dark ? 'text-white' : 'text-gray-900'}`}>
         {heading}
       </h3>
       {links}
@@ -232,7 +295,8 @@ function FooterApps({ className }: { className: string }) {
   );
 }
 
-/** The logo link, same shape in both layouts -- only its own spacing differs. */
+/** The logo link, same shape in both layouts -- only its own spacing differs. A store
+ *  with no logo uploaded shows its name instead, so the footer still says whose it is. */
 function FooterLogo({ className }: { className: string }) {
   const { store } = useTwilight();
   return (
@@ -240,6 +304,9 @@ function FooterLogo({ className }: { className: string }) {
       to="/"
       className={`store-footer__logo inline-flex items-center m-0 transition-opacity hover:opacity-75 ${className}`}
     >
+      {!store.logo?.trim() && store.name && (
+        <span className="store-footer__name text-xl font-extrabold">{store.name}</span>
+      )}
       <StoreLogo
         alt={store.name || 'Store'}
         // ~3x the box below (180x44), so the CDN copy stays sharp on 2x/3x screens.
@@ -287,28 +354,6 @@ function FooterContacts({ className }: { className: string }) {
   );
 }
 
-/** The store's contacts (WhatsApp, mobile, phone, email, Telegram) as their own
- *  labeled column, one row per channel, as in Twig Raed's footer. Renders nothing
- *  when the store has none, or in the account sheet, which lists them itself. */
-function FooterContactsColumn({ inSheet, dark }: { inSheet: boolean; dark: boolean }) {
-  const { store } = useTwilight();
-  const { t } = useTranslation();
-  // See FooterContacts: the web component would fill its light DOM before hydration.
-  const isClient = useIsClient();
-  const contacts = store.contacts;
-  const hasAny = Object.values(contacts ?? {}).some(Boolean);
-  if (inSheet || !hasAny) return null;
-
-  return (
-    <div className="store-footer__contact-list">
-      <h3 className={`mb-3 text-lg font-bold lg:mb-5 ${dark ? 'text-white' : 'text-gray-900'}`}>
-        {t('blocks.footer.social', 'Contact us')}
-      </h3>
-      {isClient && <SallaContacts contacts={contacts} hideTitle />}
-    </div>
-  );
-}
-
 /** Centered layout: logo, description, contacts, social, footer menu, trust
  *  badges and app buttons stacked as one centered column. */
 function FooterCenteredBody({ inSheet, isDark }: { inSheet: boolean; isDark: boolean }) {
@@ -332,31 +377,23 @@ function FooterCenteredBody({ inSheet, isDark }: { inSheet: boolean; isDark: boo
   );
 }
 
-/** Columns layout: brand (logo / description / social / trust), the footer menu
- *  and the store's contacts as labeled columns, and the app buttons, side by side.
- *  At `lg` they share one row: the brand two shares, each other column one. */
+/** Columns layout, one compact row as on the leading games stores: the store's mark,
+ *  social links and official registrations on one side, its footer links inline on the
+ *  other, then the app badges. Payments and the copyright share the bottom line. Every
+ *  piece is the store's own data and hides when it has none. */
 function FooterColumnsBody({ inSheet, isDark }: { inSheet: boolean; isDark: boolean }) {
-  const { t } = useTranslation();
-
   return (
-    <div className="container grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:gap-16">
-      <div className="store-footer__brand rtl:lg:pl-16 ltr:lg:pr-16 sm:col-span-2">
-        <FooterLogo className="mb-5" />
-        <FooterDescription className="max-w-sm leading-6 my-5" />
-        <SallaSocial className="block mb-6" />
-        <FooterTrust dark={isDark} centered={false} />
+    <div className="container">
+      <div className="store-footer__row">
+        <div className="store-footer__id">
+          <FooterLogo className="" />
+          <SallaSocial className="store-footer__social" />
+          <FooterTrust dark={isDark} centered={false} />
+        </div>
+        {!inSheet && <FooterInlineLinks />}
       </div>
-
-      <FooterLinksMenu
-        inSheet={inSheet}
-        className="store-footer__menu store-footer__menu--stacked"
-        heading={t('blocks.footer.important_links', 'Important links')}
-        dark={isDark}
-      />
-
-      <FooterContactsColumn inSheet={inSheet} dark={isDark} />
-
-      <FooterApps className="" />
+      <FooterContacts className="store-footer__contacts-row" />
+      <FooterApps className="store-footer__apps-row" />
     </div>
   );
 }

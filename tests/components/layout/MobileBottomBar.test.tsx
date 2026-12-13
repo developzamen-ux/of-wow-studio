@@ -45,9 +45,11 @@ vi.mock('@tanstack/react-router', () => ({
 
 // The merchant's bar settings. Most tests run the search + quick-browse layout; the
 // default (orders + quick-buy page) has its own tests below.
+const navigate = vi.fn();
 const bar: { settings: Record<string, unknown> } = { settings: {} };
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ theme: { settings: bar.settings } }),
+  useNavigate: () => navigate,
 }));
 
 const nav = { hasContent: true };
@@ -84,7 +86,8 @@ beforeEach(() => {
   route.pathname = '/';
   route.locale = 'en';
   nav.hasContent = true;
-  bar.settings = { bottom_bar_second: 'search', bottom_bar_quick: 'sheet' };
+  bar.settings = { bottom_bar_second: 'search', bottom_bar_quick: 'sheet', search_mode: 'modal' };
+  navigate.mockClear();
   delete (window as unknown as { salla?: unknown }).salla;
 });
 
@@ -507,5 +510,17 @@ describe('MobileBottomBar', () => {
 
     expect(screen.getByTestId('mobile-bottom-bar-orders').className).toContain('is-active');
     expect(screen.getByTestId('mobile-bottom-bar-account').className).not.toContain('is-active');
+  });
+
+  it('takes the shopper to the search page by default, and lights Search there', () => {
+    bar.settings = { bottom_bar_second: 'search' };
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} />);
+    fireEvent.click(screen.getByTestId('mobile-bottom-bar-search'));
+    expect(navigate).toHaveBeenCalledWith('/search');
+
+    cleanup();
+    route.pathname = '/search';
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} />);
+    expect(screen.getByTestId('mobile-bottom-bar-search').className).toContain('is-active');
   });
 });

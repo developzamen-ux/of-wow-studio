@@ -96,6 +96,17 @@
             "required": false
         },
         {
+            "id": "home_store_reviews",
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-star",
+            "label": "آراء العملاء في الرئيسية",
+            "description": "تقييمات عملائك الحقيقية من سلة تظهر تلقائيًا آخر الصفحة الرئيسية، ولا يظهر شي لين يوصلك أول تقييم. إذا أضفت بلوك آراء العملاء بنفسك يختفي هذا تلقائيًا.",
+            "value": true,
+            "selected": true,
+            "required": false
+        },
+        {
             "id": "product_card_layout",
             "type": "items",
             "format": "dropdown-list",
@@ -494,6 +505,38 @@
             ]
         },
         {
+            "id": "search_mode",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-search",
+            "label": "طريقة البحث",
+            "description": "صفحة البحث: حقل كبير مع آخر ما بحث عنه العميل والأقسام مقسّمة حسب القسم الرئيسي، والنتائج تتحدّث وهو يكتب. نافذة سلة: نافذة البحث المنبثقة من سلة.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "صفحة البحث",
+                    "value": "page",
+                    "key": "search-mode-page"
+                }
+            ],
+            "options": [
+                {
+                    "label": "صفحة البحث",
+                    "value": "page",
+                    "key": "search-mode-page"
+                },
+                {
+                    "label": "نافذة سلة المنبثقة",
+                    "value": "modal",
+                    "key": "search-mode-modal"
+                }
+            ],
+            "groups": [
+                "footer"
+            ]
+        },
+        {
             "type": "static",
             "id": "static-line5",
             "format": "line"
@@ -639,8 +682,8 @@
             "icon": "sicon-color-palette",
             "id": "accent_color",
             "label": "لون التمييز",
-            "description": "لون الأزرار البارزة مثل «اشترِ الآن» والفئة المختارة. الألوان البنفسجية في الثيم تتبع اللون الأساسي للمتجر.",
-            "value": "#f6c544",
+            "description": "لون الأزرار البارزة مثل «اشترِ الآن» والفئة المختارة. اتركه فاضي ويطلع تلقائيًا من لون متجرك الأساسي.",
+            "value": "",
             "required": false,
             "groups": [
                 "header"
@@ -666,10 +709,10 @@
             "icon": "sicon-megaphone",
             "id": "announcement_text",
             "label": "نص شريط الإعلان",
-            "description": "سطر ذهبي فوق رأس الصفحة. اتركه فارغًا لإخفائه.",
-            "value": "معكم 24/7 على الواتساب، إحنا هنا لخدمتكم دائمًا",
+            "description": "سطر فوق رأس الصفحة لإعلان أو عرض من عندك. فاضي بشكل افتراضي فما يطلع شي لين تكتبه.",
+            "value": "",
             "required": false,
-            "placeholder": "",
+            "placeholder": "مثال: خصم 10% على أول طلب",
             "groups": [
                 "header"
             ],
@@ -1056,7 +1099,7 @@
             "icon": "sicon-file",
             "id": "cr_number",
             "label": "رقم السجل التجاري",
-            "description": "يظهر في التذييل. اتركه فارغًا لإخفائه.",
+            "description": "يظهر تلقائيًا من رقم السجل المسجّل في سلة. عبّه هنا فقط لو متجرك ما سجّل رقمه في سلة.",
             "value": null,
             "required": false,
             "placeholder": "",
@@ -3513,83 +3556,6 @@
                                     "value": "custom"
                                 }
                             ]
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "key": "f0b9e105-741c-4449-8aa1-c5d1c88559c8",
-            "title": {
-                "ar": "ألعاب: مميزات المتجر",
-                "en": "Games: Trust strip"
-            },
-            "icon": "sicon-shield-check",
-            "path": "home.games-trust",
-            "fields": [
-                {
-                    "id": "items",
-                    "type": "collection",
-                    "format": "collection",
-                    "required": true,
-                    "minLength": 1,
-                    "maxLength": 4,
-                    "label": "المميزات",
-                    "item_label": "ميزة",
-                    "value": [
-                        {
-                            "items.title": "أسرع شحن",
-                            "items.text": "بطاقتك توصلك على بريدك مباشرة"
-                        },
-                        {
-                            "items.title": "دعم 24/7",
-                            "items.text": "معكم على الواتساب دايمًا"
-                        },
-                        {
-                            "items.title": "دفع آمن",
-                            "items.text": "مدى، البطاقات، STC Pay، Apple Pay"
-                        },
-                        {
-                            "items.title": "جميع أنواع التقسيط",
-                            "items.text": "تابي، تمارا، مدفوع"
-                        }
-                    ],
-                    "fields": [
-                        {
-                            "type": "string",
-                            "icon": "sicon-format-text-alt",
-                            "id": "items.title",
-                            "label": "العنوان",
-                            "format": "text",
-                            "multilanguage": true,
-                            "required": false,
-                            "value": null,
-                            "placeholder": "",
-                            "minLength": 0,
-                            "maxLength": 100
-                        },
-                        {
-                            "type": "string",
-                            "icon": "sicon-format-text-alt",
-                            "id": "items.text",
-                            "label": "الوصف",
-                            "format": "text",
-                            "multilanguage": true,
-                            "required": false,
-                            "value": null,
-                            "placeholder": "",
-                            "minLength": 0,
-                            "maxLength": 80
-                        },
-                        {
-                            "type": "string",
-                            "icon": "sicon-star2",
-                            "id": "items.icon",
-                            "label": "الأيقونة",
-                            "format": "icon",
-                            "required": false,
-                            "value": null,
-                            "description": "اختر أي أيقونة من مكتبة سلة. اتركها فاضية لأيقونة مكانها: شحن، دعم، دفع آمن، تقسيط."
                         }
                     ]
                 }

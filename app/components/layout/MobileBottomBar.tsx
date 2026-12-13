@@ -4,6 +4,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { pickerValue } from '../../lib/pickerValue';
+import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useBottomInset } from '@salla.sa/twilight-theme-engine/hooks/useBottomInset';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
@@ -74,11 +75,6 @@ const userMenu = (): (HTMLElement & { opened?: boolean }) | null =>
   (document.querySelector('salla-user-menu.header-action') ??
     document.querySelector('salla-user-menu')) as (HTMLElement & { opened?: boolean }) | null;
 
-/** Open the Salla search modal — the same event the header's search button fires. */
-function openSearch() {
-  window.salla?.event?.dispatch('search::open');
-}
-
 /** Close the search modal if it's up — drops the `visible` attribute it toggles on. */
 function closeSearch() {
   searchModal()?.removeAttribute('visible');
@@ -129,6 +125,7 @@ function activeTab(
   if (path === '/') return 'home';
   if (path === '/cart') return 'cart';
   if (path === '/quick-buy') return 'quick';
+  if (path === '/search') return 'search';
   if (withOrders && (path === '/account/orders' || path.startsWith('/account/orders/'))) return 'orders';
   if (path === '/account' || path.startsWith('/account/')) return 'account';
   return null;
@@ -267,13 +264,8 @@ function useCartCount(): number {
   return count;
 }
 
-/** The customer's orders: a receipt, in the bar's line-icon style. */
-const OrdersIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
-    <path d="M9 8h6M9 12h6M9 16h3" />
-  </svg>
-);
+/** The customer's orders: Salla's own orders icon (`sicon-packed-box`, as on its orders page). */
+const OrdersIcon = () => <i className="sicon-packed-box mobile-bottom-bar__font-icon" aria-hidden="true" />;
 
 interface BarItemProps {
   label: string;
@@ -345,6 +337,7 @@ export function MobileBottomBar({
   // the centre button opens the quick-buy page (default) or the quick-browse sheet.
   const withOrders = (pickerValue(settings?.bottom_bar_second) ?? 'orders') !== 'search';
   const quickPage = (pickerValue(settings?.bottom_bar_quick) ?? 'page') !== 'sheet';
+  const openSearch = useOpenSearch();
   const cartCount = useCartCount();
   const isMobile = useMobileViewport();
   const searchOpen = useSearchOpen(isMobile);

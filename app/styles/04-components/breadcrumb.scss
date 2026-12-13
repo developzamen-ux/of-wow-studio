@@ -48,3 +48,23 @@
 .s-breadcrumb-item {
   @apply inline-flex items-center;
 }
+
+/* On the dark profile band the light breadcrumb pills (games-base `.breadcrumbs a`)
+   held near-white text on a near-white pill: unreadable. Glass pills, white text. */
+.owr-app .profile-header .breadcrumbs a {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+
+  span {
+    color: #fff;
+  }
+
+  &:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+}
+
+.owr-app .profile-header .breadcrumbs .s-breadcrumb-item,
+.owr-app .profile-header .breadcrumbs .s-breadcrumb-arrow {
+  color: rgb(255 255 255 / 0.85);
+}

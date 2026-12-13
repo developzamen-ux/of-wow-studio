@@ -114,34 +114,66 @@ describe('Footer', () => {
     expect(screen.queryByTestId('store-footer-sbc')).toBeNull();
   });
 
-  it('lists the store contacts in their own column, not under the description', () => {
+  it('shows the registration numbers the store holds with Salla, with no theme setting', () => {
+    state.store = { ...state.store, settings: { commercial_number: '1010101010', freelance_number: 'FL-123' } };
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__cr--commercial')?.textContent).toContain('1010101010');
+    expect(container.querySelector('.store-footer__cr--freelance')?.textContent).toContain('FL-123');
+  });
+
+  it('prefers the Salla record over the manual cr_number, which only fills a gap', () => {
+    state.store = { ...state.store, settings: { commercial_number: '1010101010' } };
+    state.theme = { settings: { cr_number: '999' } };
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__cr--commercial')?.textContent).toContain('1010101010');
+    state.store = { ...state.store, settings: { commercial_number: null } };
+    const again = renderFooter();
+    expect(again.container.querySelectorAll('.store-footer__cr--commercial')[0]?.textContent).toContain('999');
+  });
+
+  it('shows the store name where the logo goes when the store has no logo', () => {
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__name')?.textContent).toBe('Acme');
+    state.store = { ...state.store, logo: 'https://cdn.test/logo.png' };
+    expect(renderFooter().container.querySelector('.store-footer__name')).toBeNull();
+  });
+
+  it('shows no registration row when the store has none', () => {
+    state.store = { ...state.store, settings: { commercial_number: null, freelance_number: '' } };
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__cr')).toBeNull();
+  });
+
+  it('shows the store contacts as one compact row under the footer row', () => {
     renderFooter();
-    expect(screen.getByText('Contact us')).toBeTruthy();
-    expect(screen.getByTestId('contacts-list')).toBeTruthy();
+    expect(screen.getByTestId('contacts-row')).toBeTruthy();
+  });
+
+  it('drops the contacts row when the store has no phone or email', () => {
+    state.store = { name: 'Acme', contacts: {} };
+    renderFooter();
     expect(screen.queryByTestId('contacts-row')).toBeNull();
   });
 
-  it('drops the contacts column when the store has no contacts', () => {
-    state.store = { name: 'Acme', contacts: {} };
+  it('lays the merchant footer menu inline when it has links', async () => {
     renderFooter();
-    expect(screen.queryByText('Contact us')).toBeNull();
+    await waitFor(() => expect(screen.getByTestId('footer-menu')).toBeTruthy());
+    expect(screen.queryByTestId('footer-basic-links')).toBeNull();
   });
 
-  it('leaves the contacts column out of the account sheet', () => {
-    renderFooter(true);
-    expect(screen.queryByTestId('contacts-list')).toBeNull();
-  });
-
-  it('keeps the important links column when the footer menu has links', async () => {
-    renderFooter();
-    await waitFor(() => expect(screen.getByText('Important links')).toBeTruthy());
-    expect(screen.getByTestId('footer-menu')).toBeTruthy();
-  });
-
-  it('drops the important links heading when the footer menu is empty', async () => {
+  it("falls back to the shopper's pages when the store has no footer menu", async () => {
     state.footerMenu = [];
     renderFooter();
-    await waitFor(() => expect(screen.queryByText('Important links')).toBeNull());
+    await waitFor(() => expect(screen.getByTestId('footer-basic-links')).toBeTruthy());
+    expect(screen.getByText('طلباتي')).toBeTruthy();
+    expect(screen.queryByText('نقاط الولاء')).toBeNull();
+  });
+
+  it('adds loyalty to those pages only when the store runs it', async () => {
+    state.footerMenu = [];
+    state.store = { ...state.store, settings: { is_loyalty_enabled: true } };
+    renderFooter();
+    await waitFor(() => expect(screen.getByText('نقاط الولاء')).toBeTruthy());
   });
 
   it('keeps the compact contacts row in the centered layout', () => {
