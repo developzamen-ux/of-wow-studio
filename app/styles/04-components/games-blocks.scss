@@ -12,7 +12,7 @@
   --ow-gold-2: color-mix(in oklab, var(--gx-accent) 67%, white);
   --ow-wash: color-mix(in oklab, var(--color-primary) 6%, white);
   --ow-line: color-mix(in oklab, var(--color-primary) 11%, white);
-  --ow-muted: #6a6177;
+  --ow-muted: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
 }
 
 .ow-heading {
@@ -427,13 +427,13 @@
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
 
   &--ink {
-    background: #24213a;
+    background: color-mix(in oklab, var(--color-primary) 35%, #111827);
     color: #fff;
   }
 
   &--light {
     background: #fff;
-    color: #24213a;
+    color: color-mix(in oklab, var(--color-primary) 35%, #111827);
   }
 }
 

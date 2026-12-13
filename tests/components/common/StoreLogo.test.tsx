@@ -3,9 +3,10 @@ import { render, cleanup } from '@testing-library/react';
 import { StoreLogo } from '../../../app/components/common/StoreLogo';
 
 let settings: Record<string, unknown> = {};
+let logo = 'https://cdn.test/logo.png';
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
-  useTwilight: () => ({ store: { logo: 'https://cdn.test/logo.png' }, theme: { settings } }),
+  useTwilight: () => ({ store: { logo }, theme: { settings } }),
 }));
 
 // The engine Image adds CDN sizing; a plain <img> is enough to see which logo renders.
@@ -16,6 +17,7 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 afterEach(() => {
   cleanup();
   settings = {};
+  logo = 'https://cdn.test/logo.png';
 });
 
 function logos(container: HTMLElement) {
@@ -26,6 +28,12 @@ function logos(container: HTMLElement) {
 }
 
 describe('StoreLogo', () => {
+  it('draws nothing when the merchant uploaded no logo, not an empty image', () => {
+    logo = '  ';
+    const { container } = render(<StoreLogo alt="" />);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
   it('shows the store logo when there is no dark logo, whatever the mode', () => {
     settings = { dark_mode: 'dark' };
     const { container } = render(<StoreLogo alt="" />);

@@ -165,7 +165,7 @@
   .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon {
     color: color-mix(in oklab, var(--gx-accent) 16%, black);
     box-shadow:
-      0 0 0 6px #1b1f22,
+      0 0 0 6px color-mix(in oklab, var(--color-primary) 10%, #15171b),
       0 10px 20px -6px rgb(201 160 0 / 0.75),
       inset 0 0 0 1px color-mix(in oklab, var(--gx-accent) 86%, black);
   }
@@ -303,7 +303,7 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
   padding: 0;
   border-radius: 0;
   background: none;
-  color: #5d5470;
+  color: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
 }
 
 .mobile-bottom-bar__icon {

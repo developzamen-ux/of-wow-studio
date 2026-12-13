@@ -318,7 +318,7 @@
   border: 1px solid color-mix(in oklab, var(--color-primary) 14%, #e5e7eb);
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 6px 18px rgb(17 12 46 / 0.06);
+  box-shadow: 0 6px 18px color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 6%, transparent);
 
   &:focus-within {
     border-color: var(--color-primary);

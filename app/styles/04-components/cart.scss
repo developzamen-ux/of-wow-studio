@@ -113,7 +113,7 @@ salla-list-tile.s-gifting-widget .s-list-tile-item-content::before{
   border: 1px solid color-mix(in oklab, var(--color-primary) 10%, #e5e7eb);
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 4px 16px rgb(17 12 46 / 0.04);
+  box-shadow: 0 4px 16px color-mix(in srgb, color-mix(in srgb, var(--color-primary) 45%, black) 4%, transparent);
 
   @media (min-width: 768px) {
     padding: 16px 18px;
