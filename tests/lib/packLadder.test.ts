@@ -37,6 +37,15 @@ describe('buildLadder', () => {
     expect(ladder.map((p) => p.amount)).toEqual([60, 325, 660, 1800, 3850]);
   });
 
+  it('takes the words every name shares as the unit (real store names)', () => {
+    const ladder = buildLadder([
+      pack('a', '60 شدات ببجي', 4.99),
+      pack('b', '660 شحن شدات ببجي', 37.99),
+      pack('c', '1800 شحن شدات', 89.99),
+    ])!;
+    expect(ladder.map((p) => p.unit)).toEqual(['شدات', 'شدات', 'شدات']);
+  });
+
   it('keeps the grid for fewer than 3 packs, mixed units, a name without one size or a repeated size', () => {
     expect(buildLadder(uc.slice(0, 2))).toBeUndefined();
     expect(buildLadder([...uc, pack('f', '100 جوهرة', 9)])).toBeUndefined();

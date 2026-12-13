@@ -17,7 +17,7 @@ export interface LadderPack {
   id: string;
   /** The pack's size as written in its name: 660 in «660 شدة». */
   amount: number;
-  /** The words around the number, the same on every pack: «شدة». */
+  /** The words every pack's name shares, shown after the size: «شدة». */
   unit: string;
   price: number;
   /** The regular price when the pack is on sale. */
@@ -76,9 +76,24 @@ export function buildLadder(packs: readonly PackInput[]): LadderPack[] | undefin
       out: p.out,
     });
   }
-  if (new Set(rows.map((r) => r.unit)).size !== 1) return undefined;
+  // One kind of thing: the words every name shares («شدات» in «60 شدات ببجي» and
+  // «1800 شحن شدات») are the unit shown. Names with no word in common (gems and UC
+  // in one list) are not one ladder.
+  const unit = sharedWords(rows.map((r) => r.unit));
+  if (unit === undefined) return undefined;
   if (new Set(rows.map((r) => r.amount)).size !== rows.length) return undefined;
-  return rows.sort((a, b) => a.amount - b.amount);
+  return rows.map((r) => ({ ...r, unit })).sort((a, b) => a.amount - b.amount);
+}
+
+/**
+ * The words found in every text, in the order of the first one; "" when every text is
+ * empty (bare numbers like «50K»), nothing when they share no word.
+ */
+function sharedWords(texts: readonly string[]): string | undefined {
+  const words = texts.map((t) => t.split(/\s+/).filter(Boolean));
+  if (words.every((w) => !w.length)) return '';
+  const shared = words[0].filter((word) => words.every((w) => w.includes(word)));
+  return shared.length ? shared.join(' ') : undefined;
 }
 
 const unitPrice = (p: LadderPack) => p.price / p.amount;

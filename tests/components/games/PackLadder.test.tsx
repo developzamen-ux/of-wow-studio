@@ -1,10 +1,14 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
-import { PackLadder } from '../../../app/components/games/PackLadder';
+import { PackLadder, amountText } from '../../../app/components/games/PackLadder';
 import { buildLadder } from '../../../app/lib/packLadder';
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fallback: string) => fallback, locale: 'ar' }),
+}));
+let arabic = false;
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({ store: { settings: { arabic_numbers_enabled: arabic } } }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
   useMoney: () => ({ format: (n: number) => `${n.toFixed(2)} ر.س` }),
@@ -12,6 +16,7 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
 
 afterEach(() => {
   cleanup();
+  arabic = false;
   vi.useRealTimers();
 });
 
@@ -47,5 +52,13 @@ describe('PackLadder', () => {
     fireEvent.click(view.getAllByText('أكبر')[0].closest('button')!);
     act(() => vi.advanceTimersByTime(300));
     expect(onPick).toHaveBeenLastCalledWith('e');
+  });
+
+  it("writes the sizes in the store's digits, like its prices", () => {
+    expect(amountText(1800, false)).toBe('1,800');
+    expect(amountText(1800, true)).toBe('١٬٨٠٠');
+    arabic = true;
+    const view = render(<PackLadder ladder={ladder} selectedId="c" onPick={() => {}} onPrefetch={() => {}} />);
+    expect(view.container.querySelector('.owl-screen__amount')!.textContent).toContain('٦٦٠');
   });
 });

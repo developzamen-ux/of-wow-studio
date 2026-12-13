@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { packSaving, topDeals, upgradeFor, type LadderPack } from '../../lib/packLadder';
 
@@ -8,8 +9,13 @@ const MAX_TICKS = 6;
 /** Sliding fires a pick only once the thumb rests this long. */
 const SETTLE_MS = 250;
 
-const amountText = (n: number, locale: string) =>
-  new Intl.NumberFormat(locale === 'ar' ? 'en' : locale, { maximumFractionDigits: 2 }).format(n);
+/** 1800 → «1,800», or «١٬٨٠٠» when the store writes Arabic numerals, as its prices do. */
+export const amountText = (n: number, arabic: boolean) => {
+  const text = new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(n);
+  return arabic
+    ? text.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace(/,/g, '٬').replace('.', '٫')
+    : text;
+};
 
 /**
  * The ladder picker: the best three deals on top, the chosen pack big in the middle with
@@ -28,7 +34,11 @@ export function PackLadder({
   onPrefetch: (id: string) => void;
 }) {
   const { format } = useMoney();
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
+  const { store } = useTwilight();
+  // The store's "Arabic numerals" option, the one its prices follow.
+  const arabic = Boolean(store?.settings?.arabic_numbers_enabled);
+  const amount = (n: number) => amountText(n, arabic);
   const picked = Math.max(0, ladder.findIndex((p) => p.id === selectedId));
   // The ruler moves at once; the pick (and its details request) waits for it to rest.
   const [index, setIndex] = useState(picked);
@@ -82,9 +92,9 @@ export function PackLadder({
                 onPointerEnter={() => onPrefetch(deal.id)}
               >
                 <span className="owl-deal__tag">
-                  {t('games.ladder_save', 'أوفر')} <bdi dir="ltr">{packSaving(ladder, deal)}%</bdi>
+                  {t('games.ladder_save', 'أوفر')} <bdi dir="ltr">{amount(packSaving(ladder, deal))}%</bdi>
                 </span>
-                <strong className="owl-deal__amount">{amountText(deal.amount, locale)}</strong>
+                <strong className="owl-deal__amount">{amount(deal.amount)}</strong>
                 <span className="owl-deal__unit">{unit}</span>
                 <bdi className="owl-deal__price">{format(deal.price)}</bdi>
                 {deal.was && <s className="owl-deal__was">{format(deal.was)}</s>}
@@ -107,7 +117,7 @@ export function PackLadder({
         </button>
         <div className="owl-screen__value" aria-live="polite">
           <span className="owl-screen__amount">
-            <strong>{amountText(pack.amount, locale)}</strong> {unit}
+            <strong>{amount(pack.amount)}</strong> {unit}
           </span>
           <span className="owl-screen__price">
             <bdi>{format(pack.price)}</bdi>
@@ -137,7 +147,7 @@ export function PackLadder({
           value={index}
           onChange={(event) => setIndex(Number(event.target.value))}
           aria-label={t('games.qb_pick', 'اختر الفئة')}
-          aria-valuetext={`${amountText(pack.amount, locale)} ${unit}`}
+          aria-valuetext={`${amount(pack.amount)} ${unit}`}
         />
         <ol className="owl-ruler__ticks" aria-hidden="true">
           {ticks.map((i) => (
@@ -146,7 +156,7 @@ export function PackLadder({
               className={i === index ? 'is-on' : undefined}
               style={{ insetInlineStart: `${last ? (i / last) * 100 : 0}%` }}
             >
-              {amountText(ladder[i].amount, locale)}
+              {amount(ladder[i].amount)}
             </li>
           ))}
         </ol>
@@ -157,10 +167,10 @@ export function PackLadder({
           <p>
             <strong>
               {t('games.ladder_add', 'زد')} <bdi>{format(upgrade.extra)}</bdi> {t('games.ladder_take', 'وخذ')}{' '}
-              {amountText(upgrade.pack.amount, locale)} {unit}
+              {amount(upgrade.pack.amount)} {unit}
             </strong>
             <span>
-              {t('games.ladder_cheaper', 'كل وحدة أرخص عليك')} <bdi dir="ltr">{upgrade.cheaper}%</bdi>
+              {t('games.ladder_cheaper', 'كل وحدة أرخص عليك')} <bdi dir="ltr">{amount(upgrade.cheaper)}%</bdi>
             </span>
           </p>
           <button type="button" className="owl-upgrade__btn" onClick={() => setIndex(ladder.indexOf(upgrade.pack))}>
