@@ -7,24 +7,20 @@ import { categoryTiles, matchingTiles } from '../../lib/categoryTiles';
 import { searchKey } from '../../lib/quickBuyGroups';
 import { useStorePath } from '../../hooks/useStorePath';
 
-/**
- * Search results page: the store's categories that match the words, above the products,
- * so a shopper who typed a game's name lands on its page in one tap. Renders nothing
- * when no category matches.
- */
-export function SearchCategories({ query }: { query: string }) {
+/** Real category links, from matching results or as shortcuts for a fresh search. */
+export function SearchCategories({ query, showBrowse = false }: { query: string; showBrowse?: boolean }) {
   const { t } = useTranslation();
   const storePath = useStorePath();
   const categories = useQuery(categoryApi.queries.list());
-  const tiles = useMemo(
-    () => matchingTiles(categoryTiles(categories.data ?? [], storePath), query, searchKey),
-    [categories.data, storePath, query]
-  );
+  const all = useMemo(() => categoryTiles(categories.data ?? [], storePath), [categories.data, storePath]);
+  const matches = useMemo(() => matchingTiles(all, query, searchKey), [all, query]);
+  const browse = !matches.length && showBrowse;
+  const tiles = browse ? all.slice(0, 6) : matches;
   if (!tiles.length) return null;
   return (
     <section className="search-categories" aria-labelledby="search-categories-title">
       <h2 id="search-categories-title" className="search-categories__title">
-        {t('games.search_categories', 'أقسام تناسب بحثك')}
+        {browse ? t('games.search_browse', 'Browse categories') : t('games.search_categories', 'Categories matching your search')}
       </h2>
       <ul className="search-categories__list">
         {tiles.map((tile) => (
