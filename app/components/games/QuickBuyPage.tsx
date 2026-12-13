@@ -36,6 +36,14 @@ export function QuickBuyPage() {
     navigate(`${location.pathname}${id ? `?c=${id}` : ''}`);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  // Clearing the section returns to browsing; hand keyboard users the search field
+  // instead of dropping focus onto whatever Salla widget follows in the DOM.
+  const clearPick = () => {
+    pick('');
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLInputElement>('.qbp .qbp__search')?.focus({ preventScroll: true })
+    );
+  };
 
   const categories = useQuery(categoryApi.queries.list());
   const tiles = useMemo(() => categoryTiles(categories.data ?? [], storePath), [categories.data, storePath]);
@@ -113,7 +121,7 @@ export function QuickBuyPage() {
             <p className="qbp__chosen">
               <span className="qbp__chosen-label">{t('games.qbp_section', 'القسم')}</span>
               <strong>{entity?.name ?? ''}</strong>
-              <button type="button" className="qbp__change" onClick={() => pick('')}>
+              <button type="button" className="qbp__change" onClick={clearPick}>
                 {t('games.qb_change', 'تغيير')}
               </button>
             </p>
@@ -132,7 +140,7 @@ export function QuickBuyPage() {
               products={items}
               pagination={{ next }}
               query={{ sort: '' }}
-              embedded={{ onCategory: pick, onClearCategory: () => pick('') }}
+              embedded={{ onCategory: pick, onClearCategory: clearPick }}
             />
           ) : (
             <p className="qbp__other">

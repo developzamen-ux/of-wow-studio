@@ -272,9 +272,18 @@ export function QuickBuy({
     // A no-options pack already has the visible sticky summary and payment bar.
     if (!shouldRevealPanel.current || !productDetails) return;
     shouldRevealPanel.current = false;
+    const behavior = window.matchMedia('prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     if (productDetails.options?.length && window.matchMedia?.('(max-width: 1023px)').matches) {
-      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       panel.current?.scrollIntoView?.({ behavior, block: 'start' });
+    } else if (window.matchMedia?.('(min-width: 1024px)').matches) {
+      // No layout jump on desktop; only scroll the few pixels that keep the
+      // purchase button clear of Salla's bottom alert when it is masked.
+      const alert = document.querySelector('salla-bottom-alert');
+      const btn = panel.current?.querySelector('.owq-buynow__btn');
+      if (alert && btn) {
+        const over = btn.getBoundingClientRect().bottom - alert.getBoundingClientRect().top;
+        if (over > 0) window.scrollBy({ top: over + 12, behavior });
+      }
     }
   }, [productDetails]);
 
