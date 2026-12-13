@@ -201,3 +201,24 @@
 @supports (color: oklch(from red l c h)){
   .owr-app .site-header__bar,.owr-app .site-header__bar.is-scrolled{background:oklch(from var(--theme-brand, var(--color-primary)) min(l, 0.36) c h)!important}
 }
+
+/* Dark mode: the header turns near-black with only a breath of the brand colour, and a
+   hairline in the brand underlines it. A deep shade of the brand (above) suits purple or
+   teal, but a warm light colour (gold, yellow, orange) darkens into brown or olive. On a
+   dark page a black bar reads as one surface with the page and lets the brand colour
+   show on the buttons. The round header buttons draw their icon in the brand's reverse
+   (the text colour the store picked for it), not always white, which vanishes on gold. */
+html[data-color-scheme='dark'] .owr-app .site-header,
+html[data-color-scheme='dark'] .owr-app .site-header__main,
+html[data-color-scheme='dark'] .owr-app .site-header__bar,
+html[data-color-scheme='dark'] .owr-app .site-header__bar.is-scrolled{background:color-mix(in oklab, var(--theme-brand, var(--color-primary)) 7%, #0a0a0c)!important;box-shadow:inset 0 -1px 0 color-mix(in oklab, var(--theme-brand, var(--color-primary)) 38%, transparent)}
+html[data-color-scheme='dark'] .owr-app .site-header__nav-toggle button,
+html[data-color-scheme='dark'] .owr-app .site-header__actions .owr-bell{border-color:transparent;background:var(--color-primary);color:var(--color-primary-reverse)!important}
+@media (prefers-color-scheme: dark){
+  html[data-color-scheme='system'] .owr-app .site-header,
+  html[data-color-scheme='system'] .owr-app .site-header__main,
+  html[data-color-scheme='system'] .owr-app .site-header__bar,
+  html[data-color-scheme='system'] .owr-app .site-header__bar.is-scrolled{background:color-mix(in oklab, var(--theme-brand, var(--color-primary)) 7%, #0a0a0c)!important;box-shadow:inset 0 -1px 0 color-mix(in oklab, var(--theme-brand, var(--color-primary)) 38%, transparent)}
+  html[data-color-scheme='system'] .owr-app .site-header__nav-toggle button,
+  html[data-color-scheme='system'] .owr-app .site-header__actions .owr-bell{border-color:transparent;background:var(--color-primary);color:var(--color-primary-reverse)!important}
+}
