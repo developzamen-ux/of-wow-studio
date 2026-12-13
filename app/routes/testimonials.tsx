@@ -21,5 +21,10 @@ export const Route = createFileRoute('/{-$locale}/testimonials')({
  */
 function TestimonialsComponent() {
   const data: TestimonialsPageProps = Route.useLoaderData();
-  return <Testimonials.Component {...data} />;
+  // The wrapper scopes this page's styles (`reviews.scss`): the engine page has no hook of its own.
+  return (
+    <div className="ow-testimonials-page">
+      <Testimonials.Component {...data} />
+    </div>
+  );
 }

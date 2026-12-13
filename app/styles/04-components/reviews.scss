@@ -449,3 +449,35 @@
   border-block: 0;
   padding-block: 0;
 }
+
+/* The store's reviews page (`/testimonials`): Salla's list inside the engine's card.
+   A review that is stars only keeps a short row: no empty text block, no gap under
+   the stars, and rows set apart by a hairline instead of 64px of air. */
+.ow-testimonials-page {
+  div.bg-white.rounded:has(salla-comments) {
+    border-radius: 20px;
+  }
+
+  select.form-input {
+    border-radius: 12px;
+  }
+
+  salla-comment-item.s-comments-item {
+    padding-block-end: 18px;
+    margin-block-end: 18px;
+  }
+
+  .s-comments-item .mt-2.mb-4 {
+    margin-block: 6px 0;
+  }
+
+  .s-comments-item-content:has(.s-comments-item-content-container > p:empty) {
+    display: none;
+  }
+
+  .s-infinite-scroll-btn {
+    border-radius: 999px;
+    padding-inline: 28px;
+    font-weight: 800;
+  }
+}

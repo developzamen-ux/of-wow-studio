@@ -771,6 +771,61 @@
     color: var(--px-ink) !important;
   }
 
+  /* ---- Store reviews page and the product's empty reviews card ------------------ */
+  .ow-testimonials-page div.bg-white.rounded:has(salla-comments) {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(rgb(16 14 26 / 0.92), rgb(16 14 26 / 0.92)) padding-box,
+      var(--px-edge) border-box !important;
+    box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.9);
+  }
+
+  .ow-testimonials-page {
+    h1 {
+      color: var(--px-ink);
+    }
+
+    label,
+    .s-comments-header {
+      color: var(--px-muted);
+    }
+
+    select.form-input {
+      border: 1px solid var(--px-hair) !important;
+      background-color: var(--px-glass) !important;
+      color: var(--px-text) !important;
+    }
+
+    salla-comment-item.s-comments-item {
+      border-color: var(--px-hair) !important;
+    }
+
+    .s-comments-item-time {
+      color: var(--px-muted);
+    }
+
+    .s-infinite-scroll-btn {
+      background: var(--px-fill) !important;
+      color: var(--px-ink) !important;
+      border: 0 !important;
+    }
+  }
+
+  .ow-product-reviews__title {
+    color: var(--px-ink);
+  }
+
+  .s-comments-product:has(.s-comments-placeholder) .s-comments-placeholder {
+    border-color: var(--px-hair);
+    background: var(--px-glass);
+    color: var(--px-text);
+
+    > span {
+      background: rgb(255 255 255 / 0.06) !important;
+      color: var(--px-glow);
+    }
+  }
+
   /* ---- Added-to-cart toast ---------------------------------------------------- */
   .s-add-product-toast {
     border: 1px solid transparent;
