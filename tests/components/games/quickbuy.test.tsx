@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { QuickBuy, isQuickBuyListing } from '../../../app/components/games/QuickBuy';
@@ -11,6 +11,8 @@ const detailMock = vi.fn((id: string) => Promise.resolve({ id: Number(id), name:
 
 // The reviews under the packs have their own tests.
 vi.mock('../../../app/components/product/ProductReviews', () => ({ PackPageReviews: () => null }));
+// The back button's router hook needs a router; this page is rendered without one.
+vi.mock('../../../app/hooks/useGoBack', () => ({ useGoBack: () => () => {} }));
 
 vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
   parseNextPageToken: (next: string) => ({ cursor: next }),
@@ -196,6 +198,36 @@ describe('QuickBuy', () => {
     await view.findByText('details 2');
     const picked = amounts(view).find((b) => b.getAttribute('aria-pressed') === 'true');
     expect(picked?.textContent).toContain('20 شدة');
+  });
+
+  // PUBG on the preview store, 2026-12-13: the first page's cheapest (325 UC) showed
+  // selected for two seconds, then the later pages put 60 UC first and took the pick.
+  it('shows no pack of a long category until all its pages are in, then picks once', async () => {
+    let finish: (page: { items: unknown[]; next: null }) => void = () => {};
+    listMock.mockImplementation(({ cursor }) =>
+      cursor
+        ? new Promise((resolve) => (finish = resolve))
+        : Promise.resolve({ items: [item(5)], next: 'page-2' })
+    );
+    const view = renderQuickBuy([item(5)], 'page-2');
+    await waitFor(() => expect(listMock).toHaveBeenCalledWith(expect.objectContaining({ cursor: 'page-2' })));
+    expect(amounts(view)).toEqual([]);
+    expect(view.container.querySelector('.owq-loading')).not.toBeNull();
+    expect(view.container.querySelector('.owq-panel')).toBeNull();
+
+    finish({ items: [item(2)], next: null });
+    await view.findByText('details 2');
+    expect(shown(view)).toEqual(['20 شدة 2 SAR', '50 شدة 5 SAR']);
+    expect(view.container.querySelector('.owq-loading')).toBeNull();
+  });
+
+  it('shows the first page when the later pages fail', async () => {
+    listMock.mockImplementation(({ cursor }) =>
+      cursor ? Promise.reject(new Error('offline')) : Promise.resolve({ items: [item(5)], next: 'page-2' })
+    );
+    const view = renderQuickBuy([item(5)], 'page-2');
+    await waitFor(() => expect(view.container.querySelector('.owq-loading')).toBeNull());
+    expect(shown(view)).toEqual(['50 شدة 5 SAR']);
   });
 
   it("calls a Salla code a code, promises no time, and takes no field for a top-up", async () => {

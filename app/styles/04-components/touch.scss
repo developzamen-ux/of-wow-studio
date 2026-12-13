@@ -1,0 +1,46 @@
+/* ─── Touch screens: answer a tap the way an app does ───────────────────────────
+   Only on a finger-driven screen (no hover, coarse pointer): a mouse keeps the
+   browser's own behaviour.
+
+   · A pressed control shrinks a little while the finger is down, so the tap is
+     seen at once, before the next page or sheet arrives. It is the `scale`
+     property, not `transform`: it composes with a transform a component already
+     sets (the raised centre button, carousels), and a component's own
+     `transition` (higher specificity than these :where rules) still wins.
+   · A long press on a control or a card does not select its text or open the
+     link menu, and a quick double tap on one does not zoom the page. Plain text
+     links (no class) and form fields keep both. */
+@media (hover: none) and (pointer: coarse) {
+  :where(button, [role='button'], summary, salla-button, a[class]) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    transition: scale 0.12s ease;
+  }
+
+  :where(button, [role='button'], summary, salla-button, a[class]):active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.97;
+  }
+
+  /* Wide blocks (a banner, a full-width bar) would move their edges too far at 0.97. */
+  :where(.owh__slide, .mobile-bottom-bar__item, .s-block a[class]:has(> img:only-child)):active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.985;
+  }
+
+  /* Pressed already by their own rule (the icon inside shrinks): not twice. */
+  :where(.owg__tile):active:not(:disabled, [aria-disabled='true']) {
+    scale: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
+  :where(button, [role='button'], summary, salla-button, a[class]) {
+    transition: none;
+  }
+
+  :where(button, [role='button'], summary, salla-button, a[class]):active:not(:disabled, [aria-disabled='true']) {
+    scale: none;
+    opacity: 0.75;
+  }
+}

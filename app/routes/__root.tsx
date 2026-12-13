@@ -17,6 +17,7 @@ import {
   shopperSchemeScript,
   shopperToggleEnabled,
 } from '../lib/colorScheme';
+import { appShell, type AppShellStore } from '../lib/appShell';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
 import { withStoreOrganizationName, type AdaptedHeadResult } from '../lib/seoHead';
 import appCssUrl from '../styles/app.css?url';
@@ -103,10 +104,20 @@ function readThemeSettings(ctx: ReturnType<typeof getTwilightContext>): object |
   return dev ? { ...settings, ...dev } : settings;
 }
 
+/** The store record, or nothing while the store context is empty (as `readThemeSettings`). */
+function readStore(ctx: ReturnType<typeof getTwilightContext>): AppShellStore | undefined {
+  try {
+    return ctx.settings.store as AppShellStore | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function RootComponent() {
   const ctx = getTwilightContext();
   const settings = readThemeSettings(ctx);
   const scheme = settingsColorScheme(settings);
+  const shell = appShell(readStore(ctx), settings, { lang: ctx.locale, dir: ctx.dir });
   return (
     <html lang={ctx.locale} dir={ctx.dir} data-color-scheme={scheme} suppressHydrationWarning>
       <head>
@@ -121,6 +132,18 @@ function RootComponent() {
         )}
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* The store on the phone's home screen: its name and icon, and full screen when
+            the merchant turns on `home_screen_app` (see lib/appShell.ts). */}
+        {shell.name && <meta name="apple-mobile-web-app-title" content={shell.name} />}
+        {shell.icon && <link rel="apple-touch-icon" href={shell.icon} />}
+        {shell.standalone && (
+          <>
+            <meta name="mobile-web-app-capable" content="yes" />
+            <meta name="apple-mobile-web-app-capable" content="yes" />
+            <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+          </>
+        )}
+        {shell.manifest && <link rel="manifest" href={shell.manifest} />}
         {/* Home and product paint from inline critical CSS; `bootClient` adds the full sheet once
             their first screen has painted. Other routes: the full sheet blocks, as before. */}
         <ThemeStylesheet href={appCssUrl} critical={CRITICAL_CSS} />

@@ -17,6 +17,7 @@ import { shortPackNames } from '../../lib/packNames';
 import { isRegionSet, regionFlag } from '../../lib/regions';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
+import { useGoBack } from '../../hooks/useGoBack';
 import { scrollStrip, useStripDrag } from '../../hooks/useStripDrag';
 import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
@@ -213,12 +214,17 @@ export function QuickBuy({
     staleTime: 60_000,
   });
   const loadingRegion = regionStep && !regional.data;
+  const loadingRest = !!pagination?.next && !!source.value && !regionStep;
   const rest = useQuery({
     queryKey: ['games', 'quick-buy', 'all', source.value],
     queryFn: () => loadAll(source.value),
-    enabled: !!pagination?.next && !!source.value && !regionStep,
+    enabled: loadingRest,
     staleTime: 60_000,
   });
+  // A long category waits for all its packs before showing any: sorted on the first page
+  // only, a cheaper pack from a later page then jumped in front and took the selection.
+  // If the later pages fail, the first page shows as it is.
+  const loadingPacks = loadingRegion || (loadingRest && !rest.data && !rest.isError);
   // Cheapest first, as a top-up store lists its packs; sold-out ones after the rest.
   const items = (regionStep && regional.data ? regional.data.items : rest.data?.items?.length ? rest.data.items : products)
     .filter((p) => p.status !== 'hidden')
@@ -244,6 +250,7 @@ export function QuickBuy({
   // them, so most picks have nothing left to wait for.
   // The merchant's buy ways (theme setting `buy_ways`) give the tabs and the installment switch.
   const storePath = useStorePath();
+  const goBack = useGoBack();
   const categories = useQuery(categoryApi.queries.list());
   const groups = useMemo(
     () =>
@@ -264,7 +271,7 @@ export function QuickBuy({
   const emptyWays = useEmptyWays(quickBuyGroup(groups, currentId), currentId);
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
-    enabled: !!selected && explicitlyPicked && !loadingRegion,
+    enabled: !!selected && explicitlyPicked && !loadingPacks,
     placeholderData: (previous) => previous,
   });
   const queryClient = useQueryClient();
@@ -489,10 +496,7 @@ export function QuickBuy({
           type="button"
           className="owq-topbar__btn"
           aria-label={t('games.back', 'رجوع')}
-          onClick={() => {
-            if (window.history.length > 1) window.history.back();
-            else window.location.assign('/');
-          }}
+          onClick={goBack}
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
@@ -528,14 +532,17 @@ export function QuickBuy({
             </span>
           )}
           <p className="owq-hero__desc">
-            {blurb || (
+            {blurb || (loadingPacks ? (
+              // The lowest price is only known once every pack is in.
+              <span className="owq-hero__wait" aria-hidden="true" />
+            ) : (
               <>
                 {t('games.qb_from', 'من')} <bdi>{format(from)}</bdi>
                 {heroLine && <>، {heroLine}</>}
               </>
-            )}
+            ))}
           </p>
-          {!subs.length && !multi && explicitlyPicked && !folded && !allSoldOut && !isSoldOut(selected) && (
+          {!subs.length && !multi && explicitlyPicked && !folded && !allSoldOut && !loadingPacks && !isSoldOut(selected) && (
             <p className="owq-hero__pick" aria-live="polite">
               <span className="owq-hero__pick-what">{what}</span>
               {packPrice != null && <bdi className="owq-hero__pick-price">{format(packPrice)}</bdi>}
@@ -594,7 +601,7 @@ export function QuickBuy({
               </button>
             </p>
           ) : (
-          loadingRegion ? (
+          loadingPacks ? (
             <div className="owq-loading" aria-busy="true" aria-live="polite">
               <span />
               <span />
@@ -703,7 +710,7 @@ export function QuickBuy({
             />
           </section>
         )}
-        {showPanel && !multi && !loadingRegion && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
+        {showPanel && !multi && !loadingPacks && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
           <h2 id="owq-buy" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">
               {(group?.installment && cashTab ? 3 : 2) + step}

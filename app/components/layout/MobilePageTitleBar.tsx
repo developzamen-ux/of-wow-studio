@@ -3,6 +3,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ArrowRightIcon, SearchIcon } from '../icons';
 import { useOpenSearch } from '../../hooks/useOpenSearch';
+import { useGoBack } from '../../hooks/useGoBack';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID, QUICK_BUY_ROUTE_ID } from '../../lib/routeIds';
 
 type MaybePage = { page?: { title?: string } };
@@ -57,6 +58,7 @@ function cleanDocumentTitle(): string {
 export function MobilePageTitleBar() {
   const { t } = useTranslation();
   const openSearch = useOpenSearch();
+  const goBack = useGoBack();
   const {
     title: routeTitle,
     isProductPage,
@@ -79,10 +81,7 @@ export function MobilePageTitleBar() {
       <button
         type="button"
         className="mobile-page-title__back"
-        onClick={() => {
-          if (window.history.length > 1) window.history.back();
-          else window.location.assign('/');
-        }}
+        onClick={goBack}
         aria-label={t('blocks.header.back', 'Back')}
       >
         <ArrowRightIcon aria-hidden="true" />

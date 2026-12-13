@@ -43,6 +43,7 @@ body.product-single .mobile-page-title {
        class on the /account/* routes (see user-pages.scss). */
 @media (max-width: 767px) {
   #page-main-title,
+  .qbp__title,
   body:has(.profile-header) .main-content > h1 {
     @apply sr-only;
   }

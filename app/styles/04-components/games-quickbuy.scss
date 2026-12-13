@@ -223,6 +223,22 @@
   }
 }
 
+/* «من …» while the packs load: the lowest price isn't known yet. On the dark hero. */
+.owq-hero__wait {
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: 7em;
+  block-size: 0.9em;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.12));
+  background-size: 200% 100%;
+  animation: owq-shimmer 1.2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @keyframes owq-shimmer {
   to {
     background-position: -200% 0;

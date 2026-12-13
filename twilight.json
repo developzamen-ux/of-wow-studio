@@ -473,6 +473,20 @@
             ]
         },
         {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-mobile",
+            "id": "home_screen_app",
+            "label": "يفتح كتطبيق من الشاشة الرئيسية",
+            "description": "إذا أضاف العميل المتجر لشاشة جواله، يفتح بملء الشاشة بدون شريط المتصفح. جرّب دفعة حقيقية من الأيقونة قبل تفعيله: بعض بوابات الدفع على الآيفون تفتح في نافذة منفصلة.",
+            "value": false,
+            "selected": false,
+            "required": false,
+            "groups": [
+                "footer"
+            ]
+        },
+        {
             "id": "bottom_bar_second",
             "type": "items",
             "format": "dropdown-list",

@@ -5,7 +5,10 @@ import { MobilePageTitleBar } from '../../../app/components/layout/MobilePageTit
 const state = {
   routeIds: [] as string[],
   title: 'Cart' as string | undefined,
+  canGoBack: true,
 };
+const back = vi.fn();
+const navigate = vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
   useRouterState: ({
@@ -19,12 +22,14 @@ vi.mock('@tanstack/react-router', () => ({
         loaderData: { page: { title: state.title } },
       })),
     }),
+  useRouter: () => ({ history: { back } }),
+  useCanGoBack: () => state.canGoBack,
 }));
 
 // Salla's popup, as the merchant may pick; the default (the search page) is tested with the header.
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ theme: { settings: { search_mode: 'modal' } } }),
-  useNavigate: () => () => {},
+  useNavigate: () => navigate,
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
@@ -34,6 +39,9 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
 beforeEach(() => {
   state.routeIds = [];
   state.title = 'Cart';
+  state.canGoBack = true;
+  back.mockReset();
+  navigate.mockReset();
 });
 
 describe('MobilePageTitleBar', () => {
@@ -78,5 +86,31 @@ describe('MobilePageTitleBar', () => {
     state.routeIds = ['/{-$locale}/$slug/p{$id}'];
     const { container } = render(<MobilePageTitleBar />);
     expect(container.querySelector('.mobile-page-title')).toBeNull();
+  });
+
+  it('goes back to the previous page in the store', () => {
+    state.routeIds = ['/{-$locale}/cart'];
+    const { getByRole } = render(<MobilePageTitleBar />);
+    fireEvent.click(getByRole('button', { name: 'Back' }));
+    expect(back).toHaveBeenCalledOnce();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  // Opened straight from a shared link: no page of the store to go back to. It used to
+  // reload `/`, which dropped the store's path and the language.
+  it('with no previous page in the store, opens the home page inside the app', () => {
+    state.routeIds = ['/{-$locale}/cart'];
+    state.canGoBack = false;
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    try {
+      const { getByRole } = render(<MobilePageTitleBar />);
+      fireEvent.click(getByRole('button', { name: 'Back' }));
+      expect(navigate).toHaveBeenCalledWith('/');
+      expect(back).not.toHaveBeenCalled();
+      expect(assign).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
