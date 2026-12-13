@@ -459,6 +459,189 @@
     color: #f5c451 !important;
   }
 
+  /* ---- Search page ------------------------------------------------------------ */
+  /* The pinned field: frosted dark glass, so tiles scrolling under it blur away
+     instead of showing through. */
+  .ow-search__field {
+    border: 1px solid var(--px-hair) !important;
+    background: rgb(16 14 26 / 0.86) !important;
+    backdrop-filter: saturate(140%) blur(16px);
+    box-shadow: 0 12px 30px -16px rgb(0 0 0 / 0.8) !important;
+    color: var(--px-text) !important;
+
+    &:focus-within {
+      border-color: color-mix(in srgb, var(--px-glow) 60%, transparent) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--px-glow) 18%, transparent), var(--px-halo) !important;
+    }
+
+    > .sicon-search,
+    .ow-search__icon-btn {
+      background: var(--px-fill) !important;
+      color: var(--px-ink) !important;
+    }
+
+    input::placeholder {
+      color: var(--px-muted);
+    }
+  }
+
+  .ow-search__browse > h2 {
+    background: linear-gradient(100deg, #ffffff 0%, #ffffff 40%, var(--px-glow) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ow-search__group h3 {
+    border-inline-start: 0 !important;
+    padding-inline-start: 12px !important;
+    position: relative;
+    color: var(--px-text);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 1px;
+      inline-size: 3px;
+      border-radius: 3px;
+      background: var(--px-aurora);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--px-glow) 60%, transparent);
+    }
+  }
+
+  .ow-search__icon {
+    border: 1px solid transparent !important;
+    background:
+      linear-gradient(#12101d, #12101d) padding-box,
+      var(--px-edge) border-box !important;
+    color: var(--px-glow) !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .ow-search__tile:hover .ow-search__icon {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--px-glow) 80%, transparent);
+  }
+
+  .ow-search__name {
+    color: var(--px-text) !important;
+  }
+
+  /* ---- Footer: links, registrations and payments ---------------------------- */
+  .store-footer--ofwow {
+    .store-footer__inner {
+      border-color: var(--px-hair) !important;
+    }
+
+    .store-footer__name {
+      background: linear-gradient(100deg, #ffffff, var(--px-glow));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Links in one calm line, each kept whole, a dot between them. */
+    .store-footer__menu--row .s-menu-footer-list,
+    .store-footer__basic-links,
+    .s-menu-footer-list {
+      align-items: center;
+      gap: 10px 0 !important;
+    }
+
+    .s-menu-footer-item,
+    .store-footer__basic-links a {
+      position: relative;
+      padding-inline: 14px !important;
+      color: #b9b7cc !important;
+      white-space: nowrap;
+      opacity: 1 !important;
+
+      &:hover {
+        color: var(--px-glow) !important;
+      }
+
+      & + .s-menu-footer-item::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: -2px;
+        inset-block-start: 50%;
+        inline-size: 4px;
+        block-size: 4px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--px-glow) 55%, transparent);
+        translate: 0 -50%;
+      }
+    }
+
+    .store-footer__basic-links li + li a::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: -2px;
+      inset-block-start: 50%;
+      inline-size: 4px;
+      block-size: 4px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--px-glow) 55%, transparent);
+      translate: 0 -50%;
+    }
+
+    /* Registration badges: icons with a faint glow. */
+    .store-footer__trust :is(img, svg) {
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--px-glow) 25%, transparent));
+    }
+
+    .store-footer__bottom {
+      border-top: 1px solid var(--px-hair) !important;
+    }
+
+    .copyright-text {
+      color: var(--px-muted) !important;
+    }
+
+    /* Payment marks: even, soft pills; every logo fits inside its pill. */
+    .s-payments-list {
+      gap: 8px !important;
+    }
+
+    .s-payments-list-item {
+      display: inline-grid !important;
+      place-items: center;
+      inline-size: 64px !important;
+      min-inline-size: 64px !important;
+      block-size: 34px !important;
+      padding: 6px 10px !important;
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 0.5);
+      border-radius: 10px !important;
+      background: rgb(255 255 255 / 0.94) !important;
+      box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.9);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--px-glow) 70%, transparent);
+      }
+
+      :is(img, svg) {
+        max-inline-size: 100% !important;
+        max-block-size: 20px !important;
+        inline-size: auto !important;
+        block-size: auto !important;
+        object-fit: contain;
+      }
+
+      i,
+      [class^='sicon-'] {
+        font-size: 18px !important;
+        line-height: 1;
+        color: #2b2540;
+      }
+    }
+  }
+
   /* ---- Footer ---------------------------------------------------------------- */
   .store-footer--ofwow {
     box-shadow: none !important;

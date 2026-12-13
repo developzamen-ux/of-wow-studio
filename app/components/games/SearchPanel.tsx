@@ -12,6 +12,7 @@ import {
   removeRecentSearch,
 } from '../../lib/recentSearches';
 import { useStorePath } from '../../hooks/useStorePath';
+import { useTileImage } from '../../hooks/useTileImage';
 
 /** How long the shopper pauses before the results follow what they typed. */
 export const SEARCH_DEBOUNCE_MS = 400;
@@ -163,13 +164,7 @@ export function SearchPanel({ term }: { term: string }) {
                   {group.tiles.map((tile) => (
                     <li key={tile.url}>
                       <Link to={tile.url} className="ow-search__tile">
-                        <span className="ow-search__icon">
-                          {tile.image ? (
-                            <Image src={tile.image} alt="" width={72} height={72} />
-                          ) : (
-                            <i className="sicon-folder" aria-hidden="true" />
-                          )}
-                        </span>
+                        <SearchTileIcon tile={tile} />
                         <span className="ow-search__name">{tile.name}</span>
                       </Link>
                     </li>
@@ -181,5 +176,15 @@ export function SearchPanel({ term }: { term: string }) {
         </section>
       )}
     </div>
+  );
+}
+
+/** A browse tile's picture (see useTileImage), or a folder while it loads or when there is none. */
+function SearchTileIcon({ tile }: { tile: CategoryTile }) {
+  const image = useTileImage(tile);
+  return (
+    <span className="ow-search__icon">
+      {image ? <Image src={image} alt="" width={72} height={72} /> : <i className="sicon-folder" aria-hidden="true" />}
+    </span>
   );
 }

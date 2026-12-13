@@ -10,6 +10,7 @@ import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { matchingTiles } from '../../lib/categoryTiles';
 import { useGameTiles } from '../../hooks/useGameTiles';
+import { useTileImage } from '../../hooks/useTileImage';
 import { categoryIndex, searchKey } from '../../lib/quickBuyGroups';
 import { localText } from '../../lib/localText';
 import { useStorePath } from '../../hooks/useStorePath';
@@ -17,22 +18,9 @@ import { QuickBuy, isQuickBuyListing } from './QuickBuy';
 
 const ALL = '__all';
 
-const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\/|\/placeholder\.[^/?]+(?:[?#]|$)/i.test(url);
-
-/**
- * A tile's picture: the category's own image, or when the merchant gave the category
- * none (Salla returns `image: null` for most stores), its first product's picture,
- * from the same request the page makes when the tile is picked, so picking it is then
- * instant. A letter shows only while that loads or when no product has a picture.
- */
+/** A tile's picture (see useTileImage); a letter while it loads or when there is none. */
 function TileIcon({ tile }: { tile: { image?: string; id?: string; name: string } }) {
-  const products = useQuery({
-    ...productApi.queries.list({ source: 'categories', sourceValue: tile.id ?? '' }),
-    enabled: !tile.image && !!tile.id,
-    staleTime: 5 * 60_000,
-  });
-  const image =
-    tile.image ?? products.data?.items?.map((p) => p.image?.url).find((url) => !isPlaceholder(url)) ?? undefined;
+  const image = useTileImage(tile);
   return (
     <span className={`qbp__icon${image ? '' : ' qbp__icon--fallback'}`} aria-hidden="true">
       {image
