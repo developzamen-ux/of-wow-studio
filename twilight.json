@@ -698,10 +698,10 @@
             "icon": "sicon-megaphone",
             "id": "announcement_text",
             "label": "نص شريط الإعلان",
-            "description": "سطر ذهبي فوق رأس الصفحة. اتركه فارغًا لإخفائه.",
-            "value": "معكم 24/7 على الواتساب، إحنا هنا لخدمتكم دائمًا",
+            "description": "سطر فوق رأس الصفحة لإعلان أو عرض من عندك. فاضي بشكل افتراضي فما يطلع شي لين تكتبه.",
+            "value": "",
             "required": false,
-            "placeholder": "",
+            "placeholder": "مثال: خصم 10% على أول طلب",
             "groups": [
                 "header"
             ],
@@ -1088,7 +1088,7 @@
             "icon": "sicon-file",
             "id": "cr_number",
             "label": "رقم السجل التجاري",
-            "description": "يظهر في التذييل. اتركه فارغًا لإخفائه.",
+            "description": "يظهر تلقائيًا من رقم السجل المسجّل في سلة. عبّه هنا فقط لو متجرك ما سجّل رقمه في سلة.",
             "value": null,
             "required": false,
             "placeholder": "",

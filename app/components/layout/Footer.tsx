@@ -127,26 +127,55 @@ function FooterSbc({ dark }: { dark: boolean }) {
   );
 }
 
-/** The commercial registration number (theme setting `cr_number`). Nothing when unset. */
-function FooterCr({ dark }: { dark: boolean }) {
-  const { theme } = useTwilight();
-  const { t } = useTranslation();
-  const number = (theme.settings as { cr_number?: string } | undefined)?.cr_number?.trim();
-  if (!number) return null;
+/** A registration number: the icon, its label and the number. */
+function FooterRegistration({ dark, label, number, kind }: { dark: boolean; label: string; number: string; kind: string }) {
   return (
-    <div className="store-footer__cr flex items-end gap-2">
+    <div className={`store-footer__cr store-footer__cr--${kind} flex items-end gap-2`}>
       <span className="store-footer__cr-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />
         </svg>
       </span>
       <div>
-        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>{t('games.cr_number', 'السجل التجاري')}</p>
+        <p className={`mb-1 text-sm opacity-70 ${dark ? 'text-white' : ''}`}>{label}</p>
         <b className="text-sm" dir="ltr">
           {number}
         </b>
       </div>
     </div>
+  );
+}
+
+/** The first non-empty text among the values. */
+function firstText(...values: unknown[]): string | undefined {
+  for (const v of values) {
+    const text = typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '';
+    if (text) return text;
+  }
+  return undefined;
+}
+
+/**
+ * The commercial registration and the freelance licence the merchant registered with
+ * Salla (`store.settings.commercial_number` / `freelance_number`), so they show the
+ * moment the theme is on. The `cr_number` theme setting only fills in for a store that
+ * has no registration on record with Salla. Each hides when there is no number.
+ */
+function FooterCr({ dark }: { dark: boolean }) {
+  const { store, theme } = useTwilight();
+  const { t } = useTranslation();
+  const cr = firstText(
+    store.settings?.commercial_number,
+    (theme.settings as { cr_number?: unknown } | undefined)?.cr_number,
+  );
+  const freelance = firstText(store.settings?.freelance_number);
+  return (
+    <>
+      {cr && <FooterRegistration dark={dark} kind="commercial" label={t('games.cr_number', 'السجل التجاري')} number={cr} />}
+      {freelance && (
+        <FooterRegistration dark={dark} kind="freelance" label={t('games.freelance_number', 'وثيقة العمل الحر')} number={freelance} />
+      )}
+    </>
   );
 }
 
@@ -232,7 +261,8 @@ function FooterApps({ className }: { className: string }) {
   );
 }
 
-/** The logo link, same shape in both layouts -- only its own spacing differs. */
+/** The logo link, same shape in both layouts -- only its own spacing differs. A store
+ *  with no logo uploaded shows its name instead, so the footer still says whose it is. */
 function FooterLogo({ className }: { className: string }) {
   const { store } = useTwilight();
   return (
@@ -240,6 +270,9 @@ function FooterLogo({ className }: { className: string }) {
       to="/"
       className={`store-footer__logo inline-flex items-center m-0 transition-opacity hover:opacity-75 ${className}`}
     >
+      {!store.logo?.trim() && store.name && (
+        <span className="store-footer__name text-xl font-extrabold">{store.name}</span>
+      )}
       <StoreLogo
         alt={store.name || 'Store'}
         // ~3x the box below (180x44), so the CDN copy stays sharp on 2x/3x screens.

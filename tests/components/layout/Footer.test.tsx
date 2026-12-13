@@ -114,6 +114,36 @@ describe('Footer', () => {
     expect(screen.queryByTestId('store-footer-sbc')).toBeNull();
   });
 
+  it('shows the registration numbers the store holds with Salla, with no theme setting', () => {
+    state.store = { ...state.store, settings: { commercial_number: '1010101010', freelance_number: 'FL-123' } };
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__cr--commercial')?.textContent).toContain('1010101010');
+    expect(container.querySelector('.store-footer__cr--freelance')?.textContent).toContain('FL-123');
+  });
+
+  it('prefers the Salla record over the manual cr_number, which only fills a gap', () => {
+    state.store = { ...state.store, settings: { commercial_number: '1010101010' } };
+    state.theme = { settings: { cr_number: '999' } };
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__cr--commercial')?.textContent).toContain('1010101010');
+    state.store = { ...state.store, settings: { commercial_number: null } };
+    const again = renderFooter();
+    expect(again.container.querySelectorAll('.store-footer__cr--commercial')[0]?.textContent).toContain('999');
+  });
+
+  it('shows the store name where the logo goes when the store has no logo', () => {
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__name')?.textContent).toBe('Acme');
+    state.store = { ...state.store, logo: 'https://cdn.test/logo.png' };
+    expect(renderFooter().container.querySelector('.store-footer__name')).toBeNull();
+  });
+
+  it('shows no registration row when the store has none', () => {
+    state.store = { ...state.store, settings: { commercial_number: null, freelance_number: '' } };
+    const { container } = renderFooter();
+    expect(container.querySelector('.store-footer__cr')).toBeNull();
+  });
+
   it('lists the store contacts in their own column, not under the description', () => {
     renderFooter();
     expect(screen.getByText('Contact us')).toBeTruthy();
