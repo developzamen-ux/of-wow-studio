@@ -153,6 +153,24 @@
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
 }
 
+/* Dark mode: inactive tabs keep the light-mode gray, which nearly vanishes on
+   the dark dock; lift them to a readable gray. The quick button's halo is
+   hardcoded white for the light page, and its icon draws in the primary, which
+   dark mode swaps to a light colour that fades into the gold circle. */
+.dark {
+  .mobile-bottom-bar__item {
+    color: #a8b6bc;
+  }
+
+  .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon {
+    color: color-mix(in oklab, var(--gx-accent) 16%, black);
+    box-shadow:
+      0 0 0 6px #1b1f22,
+      0 10px 20px -6px rgb(201 160 0 / 0.75),
+      inset 0 0 0 1px color-mix(in oklab, var(--gx-accent) 86%, black);
+  }
+}
+
 /* Count badge on the cart icon. Brand-independent red so it always reads as an
    alert regardless of the store's primary colour. */
 .mobile-bottom-bar__badge {

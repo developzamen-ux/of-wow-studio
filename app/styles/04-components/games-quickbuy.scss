@@ -1442,6 +1442,10 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     background: #1b1f22;
   }
 
+  /* The numeral mixes the primary with black; in dark mode the primary swaps
+     to its light reverse, so the mix lands light on the gold disc. Pin it dark. */
+  .owq-step__n { color: color-mix(in oklab, var(--gx-accent) 12%, black); }
+
   .qbp__tile--text { color: var(--owq-ink); }
   .qbp__search::placeholder { color: var(--owq-muted); }
   .qbp__chips button[aria-pressed='true'],
