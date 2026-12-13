@@ -228,6 +228,20 @@ export function QuickBuy({
 
   const panel = useRef<HTMLDivElement>(null);
   const [folded, setFolded] = useState(false);
+  const amountList = useRef<HTMLUListElement>(null);
+  const changePackButton = useRef<HTMLButtonElement>(null);
+  const restorePackFocus = useRef(false);
+  useEffect(() => {
+    if (!restorePackFocus.current) return;
+    restorePackFocus.current = false;
+    if (folded) {
+      changePackButton.current?.focus({ preventScroll: true });
+    } else {
+      const target = amountList.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+        ?? amountList.current?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+      target?.focus();
+    }
+  }, [folded]);
   const formHost = useRef<HTMLDivElement>(null);
   const [nativePack, setNativePack] = useState<{ product: Product; value: string } | null>(null);
   const productDetails = updating ? undefined : details.data;
@@ -313,11 +327,14 @@ export function QuickBuy({
     ? undefined
     : variants.length ? (variant && !variant.out ? variant.price : undefined) : priceOf(selected);
 
-  const choose = (id: string) => {
+  const choose = (id: string, returnFocus: boolean) => {
     shouldRevealPanel.current = !explicitlyPicked || id !== String(selected.id);
     setSelectedId(id);
     // On the quick-buy page the picked pack folds into one line, as a step done.
-    if (embedded) setFolded(true);
+    if (embedded) {
+      restorePackFocus.current = returnFocus;
+      setFolded(true);
+    }
   };
 
   return (
@@ -420,13 +437,16 @@ export function QuickBuy({
             <p className="owq-picked">
               <span className="owq-picked__what">{what}</span>
               {packPrice != null && <bdi className="owq-picked__price">{format(packPrice)}</bdi>}
-              <button type="button" className="owq-picked__change" onClick={() => setFolded(false)}>
+              <button type="button" ref={changePackButton} className="owq-picked__change" onClick={() => {
+                restorePackFocus.current = true;
+                setFolded(false);
+              }}>
                 {t('games.qb_change', 'تغيير')}
               </button>
             </p>
           ) : (
           <>
-          <ul className="owq-options owq-options--names">
+          <ul ref={amountList} className="owq-options owq-options--names">
             {visible.map((item) => {
               const id = String(item.id);
               const out = isSoldOut(item);
@@ -437,7 +457,7 @@ export function QuickBuy({
                     className="owq-option"
                     aria-pressed={explicitlyPicked && !out && id === String(selected.id)}
                     disabled={out}
-                    onClick={() => choose(id)}
+                    onClick={(event) => choose(id, event.detail === 0)}
                     onPointerEnter={() => prefetch(id)}
                     onPointerDown={() => prefetch(id)}
                     onFocus={() => prefetch(id)}

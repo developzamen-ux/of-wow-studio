@@ -274,6 +274,7 @@ describe('QuickBuy', () => {
     fireEvent.click(amounts(view)[1]);
     const picked = view.container.querySelector('.owq-picked')!;
     expect(picked.textContent).toContain('20 شدة');
+    expect(document.activeElement).toBe(view.getByRole('button', { name: 'تغيير' }));
     expect(amounts(view)).toHaveLength(0);
     await view.findAllByTestId('buy-form');
     const bar = view.container.querySelector('.owq-buynow--sticky')!;
@@ -282,6 +283,7 @@ describe('QuickBuy', () => {
 
     fireEvent.click(view.getByRole('button', { name: 'تغيير' }));
     expect(amounts(view)).toHaveLength(2);
+    expect(document.activeElement).toBe(amounts(view)[1]);
   });
 
   it('promises nothing for a service whose details carry no field', async () => {
