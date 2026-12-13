@@ -5,6 +5,8 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { Testimonials } from '../home/Testimonials';
 import { useStoreReviews } from '../../hooks/useStoreReviews';
 import { reviewParams } from '../../lib/storeReviews';
+import { useProductReviews } from '../../hooks/useProductReviews';
+import { TestimonialsCarousel } from '../common/TestimonialsCarousel';
 
 /**
  * One product's customer reviews under a heading: the product page and the
@@ -14,20 +16,36 @@ import { reviewParams } from '../../lib/storeReviews';
  */
 export function ProductReviews({ productId, refreshKey }: { productId: number | string; refreshKey?: string | number }) {
   const { store } = useTwilight();
-  const { t } = useTranslation();
   if (!store?.settings?.rating?.show_on_product || !productId) return null;
   return (
     <RenderWhenVisible rootMargin="800px 0px" estimatedHeight="0px" className="s-block--full-bg">
-      <div className="container ow-product-reviews">
-        <h2 className="ow-product-reviews__title">{t('games.product_reviews', 'تقييمات العملاء')}</h2>
-        <SallaComments
-          key={`${productId}-${refreshKey ?? ''}`}
-          itemId={Number(productId)}
-          type={'product' as never}
-          hideTitle
-        />
-      </div>
+      <ProductReviewsBody productId={Number(productId)} refreshKey={refreshKey} />
     </RenderWhenVisible>
+  );
+}
+
+/**
+ * With reviews: the same carousel as the store's «آراء العملاء» (cards, arrows on
+ * desktop, one card and dots on phones). With none yet: Salla's own list, whose
+ * calm empty state also carries the add-a-review form.
+ */
+function ProductReviewsBody({ productId, refreshKey }: { productId: number; refreshKey?: string | number }) {
+  const { t } = useTranslation();
+  const { items, loaded } = useProductReviews(productId, refreshKey);
+  const title = t('games.product_reviews', 'آراء العملاء');
+  if (items.length) {
+    return (
+      <section className="s-block s-block--testimonial ow-product-reviews ow-product-reviews--carousel">
+        <TestimonialsCarousel items={items} title={title} />
+      </section>
+    );
+  }
+  if (!loaded) return null;
+  return (
+    <div className="container ow-product-reviews">
+      <h2 className="ow-product-reviews__title">{title}</h2>
+      <SallaComments key={`${productId}-${refreshKey ?? ''}`} itemId={productId} type={'product' as never} hideTitle />
+    </div>
   );
 }
 
