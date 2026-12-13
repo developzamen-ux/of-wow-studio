@@ -7,6 +7,7 @@ import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
 import { AddToCartForm } from '../product/AddToCartForm';
 import { BuyNowButton } from './BuyNowButton';
+import { PackExtras } from './PackExtras';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
@@ -626,6 +627,7 @@ export function QuickBuy({
             >
               <AddToCartForm key={String(details.data.id)} product={details.data} />
             </div>
+            {!isSoldOut(selected) && <PackExtras productId={details.data.id} />}
             {/* Salla's own buy now (store setting) already checks the required fields and
                 goes to checkout; ours stands in only where the store has it off. */}
             {/* On the quick-buy page a pinned summary bar takes over from Salla's.

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { SallaQuickOrder } from '@salla.sa/twilight-components-react/quick-order';
 import { SallaOffer } from '@salla.sa/twilight-components-react/offer';
 import { ProductReviews } from './ProductReviews';
+import { LoyaltyPointsForV2 } from '../games/PackExtras';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useProduct } from '@salla.sa/twilight-theme-engine/hooks/useProduct';
@@ -141,6 +142,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
             <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart} />
             <HookSlot name="product:single.form.end" />
             {/* Twig renders this hook and its merchant blocks after the form */}
+            <LoyaltyPointsForV2 productId={product.id} />
             <HookSlot name="product:single.description.end" context={{ product }} />
             <PageBlocks hook="product:single.description.end" scope={blockScope} />
 
