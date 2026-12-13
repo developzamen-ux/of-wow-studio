@@ -1324,10 +1324,73 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   padding-block: 0;
 }
 
-/* Narrow the desktop picker until there is an order panel to fill the second column. */
+/* On Quick Buy the selected category, Change and available methods are one card. */
+.qbp > .qbp__head,
+.owq--embedded > .owq-hero {
+  max-inline-size: 700px;
+  margin-inline: auto;
+}
+
+.owq--embedded > .owq-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  margin-block: 0 14px;
+  padding: 14px;
+  border-radius: 20px;
+  box-shadow: none;
+
+  .owq-hero__img {
+    inline-size: 60px;
+    block-size: 60px;
+    border-radius: 14px;
+  }
+
+  .owq-hero__title { font-size: clamp(18px, 2vw, 23px); }
+  .owq-hero__desc { margin-block-start: 3px; font-size: 12px; }
+
+  .owq-hero__change {
+    min-block-size: 44px;
+    padding-inline: 12px;
+    border: 1px solid rgb(255 255 255 / 0.46);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.24);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+
+    &:focus-visible { outline: 2px solid var(--gx-accent); outline-offset: 2px; }
+  }
+
+  .owq-tabs {
+    grid-column: 1 / -1;
+    grid-auto-flow: initial;
+    grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .owq-tabs__item {
+    min-block-size: 44px;
+    padding: 4px 6px;
+    border: 1px solid rgb(255 255 255 / 0.34);
+    background: rgb(0 0 0 / 0.22);
+    color: #fff;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .owq-tabs__item.is-active {
+    background: #fff;
+    color: color-mix(in oklab, var(--theme-brand, #004956) 65%, black);
+  }
+}
+
 @media (min-width: 1024px) {
   .owq--embedded:not(.owq--show-panel) .owq-layout {
-    max-inline-size: 860px;
+    max-inline-size: 700px;
     margin-inline: auto;
     grid-template-columns: minmax(0, 1fr);
   }

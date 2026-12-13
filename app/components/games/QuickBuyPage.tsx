@@ -109,13 +109,15 @@ export function QuickBuyPage() {
 
       {picked ? (
         <>
-          <p className="qbp__chosen">
-            <span className="qbp__chosen-label">{t('games.qbp_section', 'القسم')}</span>
-            <strong>{entity?.name ?? ''}</strong>
-            <button type="button" className="qbp__change" onClick={() => pick('')}>
-              {t('games.qb_change', 'تغيير')}
-            </button>
-          </p>
+          {!quick && (
+            <p className="qbp__chosen">
+              <span className="qbp__chosen-label">{t('games.qbp_section', 'القسم')}</span>
+              <strong>{entity?.name ?? ''}</strong>
+              <button type="button" className="qbp__change" onClick={() => pick('')}>
+                {t('games.qb_change', 'تغيير')}
+              </button>
+            </p>
+          )}
           {list.isPending ? (
             <div className="owq-loading" aria-busy="true" aria-live="polite">
               <span />
@@ -130,7 +132,7 @@ export function QuickBuyPage() {
               products={items}
               pagination={{ next }}
               query={{ sort: '' }}
-              embedded={{ onCategory: pick }}
+              embedded={{ onCategory: pick, onClearCategory: () => pick('') }}
             />
           ) : (
             <p className="qbp__other">

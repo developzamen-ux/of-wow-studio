@@ -112,6 +112,7 @@ const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.tes
 export interface EmbeddedQuickBuy {
   /** A tab, section or payment way was picked: its category number. */
   onCategory: (id: string) => void;
+  onClearCategory?: () => void;
 }
 
 /** Picks the button (in place) or the link (a page of its own) for a category. */
@@ -337,6 +338,22 @@ export function QuickBuy({
     }
   };
 
+  const methodTabs = (group && group.tabs.length > 1 && !onInstallment) && (
+    <nav className="owq-tabs" aria-label={t('games.qb_ways', 'طريقة الشحن')}>
+      {group.tabs.map((tab) =>
+        tab.id === currentId ? (
+          <span key={tab.id} className="owq-tabs__item is-active" aria-current="page">
+            {tab.label}
+          </span>
+        ) : (
+          <CategoryLink key={tab.id} embedded={embedded} id={tab.id} to={tab.url} className="owq-tabs__item">
+            {tab.label}
+          </CategoryLink>
+        )
+      )}
+    </nav>
+  );
+
   return (
     <div className={`owq${embedded ? ' owq--embedded' : ' container'}${showPanel ? ' owq--show-panel' : ''}`}>
       {!embedded && <Breadcrumb page={page} />}
@@ -379,7 +396,7 @@ export function QuickBuy({
           </span>
         )}
         <div className="owq-hero__copy">
-          <h1 className="owq-hero__title">{title}</h1>
+          {embedded ? <h2 className="owq-hero__title">{title}</h2> : <h1 className="owq-hero__title">{title}</h1>}
           <p className="owq-hero__desc">
             {blurb || (
               <>
@@ -395,6 +412,12 @@ export function QuickBuy({
             </p>
           )}
         </div>
+        {embedded?.onClearCategory && (
+          <button type="button" className="owq-hero__change" onClick={embedded.onClearCategory}>
+            {t('games.qb_change', 'تغيير')}
+          </button>
+        )}
+        {embedded && !subs.length && methodTabs}
       </header>
 
       {subs.length > 0 ? (
@@ -412,21 +435,7 @@ export function QuickBuy({
         </nav>
       ) : (
       <div className="owq-layout">
-        {(group && group.tabs.length > 1 && !onInstallment) && (
-          <nav className="owq-tabs" aria-label={t('games.qb_ways', 'طريقة الشحن')}>
-            {group.tabs.map((tab) =>
-              tab.id === currentId ? (
-                <span key={tab.id} className="owq-tabs__item is-active" aria-current="page">
-                  {tab.label}
-                </span>
-              ) : (
-                <CategoryLink key={tab.id} embedded={embedded} id={tab.id} to={tab.url} className="owq-tabs__item">
-                  {tab.label}
-                </CategoryLink>
-              )
-            )}
-          </nav>
-        )}
+        {!embedded && methodTabs}
 
         <section className="owq-card" aria-labelledby="owq-pick">
           <h2 id="owq-pick" className="owq-step">
