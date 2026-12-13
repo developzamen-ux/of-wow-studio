@@ -155,6 +155,8 @@
   "games.search_empty_hint": "Try another word or browse the sections.",
   "games.qbp_title": "Quick buy",
   "games.qbp_lead": "Pick a section and a pack, fill in what is asked, and pay.",
+  "games.qbp_no_selection": "No section selected yet",
+  "games.qbp_choose_section": "Choose a section to continue.",
   "games.qbp_section": "Section",
   "games.qb_change": "Change",
   "games.qbp_empty_section": "No products are available in this section right now.",

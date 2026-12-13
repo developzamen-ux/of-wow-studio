@@ -1543,3 +1543,65 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     margin-block-start: 12px;
   }
 }
+
+/* Desktop's empty-state purchase guide is separate from the live order form.
+   On phones the category dock already identifies the active shopping task. */
+.qbp__guide { display: none; }
+
+@media (min-width: 1024px) and (min-height: 560px) {
+  .qbp--browse:has(.qbp__guide) {
+    padding-block-end: calc(156px + var(--ow-bottom-alert, 0px));
+  }
+
+  .qbp__guide {
+    position: fixed;
+    z-index: 25;
+    inset-inline: 12px;
+    inset-block-end: calc(var(--ow-bottom-alert, 0px) + 16px);
+    display: grid;
+    gap: 8px;
+    max-inline-size: 724px;
+    margin-inline: auto;
+    padding: 10px 12px;
+    border: 1px solid var(--owq-line);
+    border-radius: 20px;
+    background: rgb(var(--theme-surface));
+    color: var(--owq-ink);
+    box-shadow: 0 8px 26px rgb(0 0 0 / 0.12);
+    pointer-events: none;
+  }
+
+  .qbp__guide-copy, .qbp__guide-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qbp__guide-copy {
+    font-size: 14px;
+    line-height: 1.35;
+
+    > svg {
+      box-sizing: content-box;
+      flex: none;
+      padding: 9px;
+      border-radius: 12px;
+      background: var(--owq-wash);
+    }
+
+    p { margin: 0; font-size: 12px; opacity: 0.85; }
+  }
+
+  .qbp__guide-actions > button {
+    min-block-size: 44px;
+    padding-inline: 16px;
+    border: 1px solid var(--owq-line);
+    border-radius: 999px;
+    color: var(--owq-ink);
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.65;
+
+    &:first-child { flex: 1; background: var(--owq-wash); }
+  }
+}
