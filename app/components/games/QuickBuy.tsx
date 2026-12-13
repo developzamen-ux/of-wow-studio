@@ -8,6 +8,7 @@ import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/rout
 import { AddToCartForm } from '../product/AddToCartForm';
 import { BuyNowButton } from './BuyNowButton';
 import { PackExtras } from './PackExtras';
+import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
@@ -211,8 +212,12 @@ export function QuickBuy({
   const [selectedId, setSelectedId] = useState<string>('');
   const chosenProduct = items.find((p) => String(p.id) === selectedId);
   const selected = chosenProduct ?? firstAvailable;
+  // Several packs at once (theme setting `quick_buy_multi`, on unless the merchant turns it off).
+  const allowMulti = (theme?.settings as { quick_buy_multi?: unknown } | undefined)?.quick_buy_multi !== false;
+  const [multi, setMulti] = useState(false);
+  const [picks, setPicks] = useState<PickedPack[]>([]);
   const explicitlyPicked = !embedded || !!chosenProduct;
-  const showPanel = explicitlyPicked || items.every(isSoldOut);
+  const showPanel = multi || explicitlyPicked || items.every(isSoldOut);
 
   // The list item has no options; the details carry them (the player ID field and so on).
   // Switching amounts keeps the current form on screen (dimmed, inert) until the
@@ -357,6 +362,23 @@ export function QuickBuy({
     ? undefined
     : variants.length ? (variant && !variant.out ? variant.price : undefined) : priceOf(selected);
 
+  const togglePick = (item: Product) => {
+    const id = String(item.id);
+    setPicks((current) => current.some((p) => String(p.product.id) === id)
+      ? current.filter((p) => String(p.product.id) !== id)
+      : [...current, { product: item, quantity: 1 }]);
+  };
+  const switchMulti = () => {
+    setFolded(false);
+    setMulti((on) => {
+      // Turning it on starts from the pack already chosen, so nothing is lost.
+      if (!on) setPicks(explicitlyPicked && !isSoldOut(selected) ? [{ product: selected, quantity: 1 }] : []);
+      return !on;
+    });
+  };
+  const pickedIds = new Set(picks.map((p) => String(p.product.id)));
+  const canMulti = allowMulti && onSale.length > 1;
+
   const choose = (id: string, returnFocus: boolean) => {
     shouldRevealPanel.current = !explicitlyPicked || id !== String(selected.id);
     setSelectedId(id);
@@ -434,7 +456,7 @@ export function QuickBuy({
               </>
             )}
           </p>
-          {!subs.length && explicitlyPicked && !folded && !allSoldOut && !isSoldOut(selected) && (
+          {!subs.length && !multi && explicitlyPicked && !folded && !allSoldOut && !isSoldOut(selected) && (
             <p className="owq-hero__pick" aria-live="polite">
               <span className="owq-hero__pick-what">{what}</span>
               {packPrice != null && <bdi className="owq-hero__pick-price">{format(packPrice)}</bdi>}
@@ -467,11 +489,20 @@ export function QuickBuy({
         {!embedded && methodTabs}
 
         <section className="owq-card" aria-labelledby="owq-pick">
+          <div className="owq-step-row">
           <h2 id="owq-pick" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">1</i>
-            {t('games.qb_pick', 'اختر الفئة')}
+            {multi ? t('games.qb_pick_many', 'اختر الفئات') : t('games.qb_pick', 'اختر الفئة')}
           </h2>
-          {folded && embedded ? (
+            {canMulti && (
+              <button type="button" className="owq-multi-toggle" aria-pressed={multi} onClick={switchMulti}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><path d="M14 17.5h7M17.5 14v7" /></svg>
+                {t('games.qb_multi', 'اختيار متعدد')}
+              </button>
+            )}
+          </div>
+          {multi && <p className="owq-multi__lead">{t('games.qb_multi_lead', 'اختر أكثر من فئة وأضفها للسلة مرة وحدة.')}</p>}
+          {folded && embedded && !multi ? (
             <p className="owq-picked">
               <span className="owq-picked__what">{what}</span>
               <button type="button" ref={changePackButton} className="owq-picked__change" onClick={() => {
@@ -492,14 +523,15 @@ export function QuickBuy({
                   <button
                     type="button"
                     className="owq-option"
-                    aria-pressed={explicitlyPicked && !out && id === String(selected.id)}
+                    aria-pressed={multi ? pickedIds.has(id) : explicitlyPicked && !out && id === String(selected.id)}
                     disabled={out}
-                    onClick={(event) => choose(id, event.detail === 0)}
+                    onClick={(event) => (multi ? togglePick(item) : choose(id, event.detail === 0))}
                     onPointerEnter={() => prefetch(id)}
                     onPointerDown={() => prefetch(id)}
                     onFocus={() => prefetch(id)}
                   >
                     {!out && <OptionOff item={item} />}
+                    {multi && !out && <span className="owq-option__check" aria-hidden="true" />}
                     <span className="owq-option__name">{item.name}</span>
                     {out ? (
                       <span className="owq-option__out">{t('games.sold_out', 'نفذت الكمية')}</span>
@@ -566,7 +598,25 @@ export function QuickBuy({
           </section>
         )}
 
-        {showPanel && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
+        {multi && (
+          <section className="owq-card owq-panel" aria-labelledby="owq-buy">
+            <h2 id="owq-buy" className="owq-step">
+              <i className="owq-step__n" aria-hidden="true">
+                {group?.installment && cashTab ? 3 : 2}
+              </i>
+              {t('games.qb_checkout', 'أكمل الشراء')}
+            </h2>
+            <MultiPickPanel
+              picks={picks}
+              priceOf={priceOf}
+              sticky={!!embedded}
+              onQuantity={(id, quantity) => setPicks((current) => current.map((p) => String(p.product.id) === id ? { ...p, quantity } : p))}
+              onRemove={(id) => setPicks((current) => current.filter((p) => String(p.product.id) !== id))}
+              onAdded={(ids) => setPicks((current) => current.filter((p) => !ids.includes(String(p.product.id))))}
+            />
+          </section>
+        )}
+        {showPanel && !multi && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
           <h2 id="owq-buy" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">
               {group?.installment && cashTab ? 3 : 2}
@@ -678,7 +728,7 @@ export function QuickBuy({
         </section>}
       </div>
       )}
-      {embedded && !explicitlyPicked && !allSoldOut && items.length > 0 && (
+      {embedded && !multi && !explicitlyPicked && !allSoldOut && items.length > 0 && (
         <aside className="qbp__guide" aria-labelledby="qbp-pack-guide-title">
           <div className="qbp__guide-copy">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">

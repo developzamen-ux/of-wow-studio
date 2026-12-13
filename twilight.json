@@ -811,6 +811,24 @@
             "required": false
         },
         {
+            "type": "boolean",
+            "format": "switch",
+            "icon": "sicon-shopping-bag",
+            "id": "quick_buy_multi",
+            "label": "اختيار أكثر من فئة",
+            "description": "يقدر العميل يختار أكثر من فئة في صفحة الباقات، يكتب الآيدي مرة وحدة، ويضيفها كلها للسلة بضغطة.",
+            "value": true,
+            "selected": true,
+            "required": false,
+            "conditions": [
+                {
+                    "id": "quick_buy",
+                    "operation": "=",
+                    "value": true
+                }
+            ]
+        },
+        {
             "id": "quick_buy_exclude",
             "type": "items",
             "format": "dropdown-list",

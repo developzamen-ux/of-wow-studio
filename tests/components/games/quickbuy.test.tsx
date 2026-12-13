@@ -402,3 +402,57 @@ describe('QuickBuy', () => {
     expect(view.container.querySelector('.owq-option[aria-pressed="true"]')).toBeNull();
   });
 });
+
+describe('QuickBuy multi-pick', () => {
+  const withId = (id: string) =>
+    Promise.resolve({ id: Number(id), name: `details ${id}`, options: [{ id: Number(id) * 100, name: 'آيدي اللاعب', type: 'text', required: true }] });
+
+  it('picks several packs, asks the shared ID once and adds each with it', async () => {
+    detailMock.mockImplementation(withId as never);
+    const submit = vi.fn(() => Promise.resolve());
+    (window as unknown as { salla: unknown }).salla = { form: { submit }, cart: { submit: vi.fn() } };
+    const view = renderQuickBuy([item(1), item(2), item(3)]);
+    fireEvent.click(view.getByRole('button', { name: /اختيار متعدد/ }));
+    // The pack already chosen starts the selection.
+    expect(amounts(view)[0].getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(amounts(view)[2]);
+    expect(amounts(view)[2].getAttribute('aria-pressed')).toBe('true');
+
+    const field = await view.findByLabelText(/آيدي اللاعب/);
+    expect(view.getAllByLabelText(/آيدي اللاعب/)).toHaveLength(1);
+    const addAll = view.getByRole('button', { name: 'أضف الكل للسلة' });
+    expect(addAll).toHaveProperty('disabled', true);
+    expect(view.container.querySelector('.owq-buynow__price')?.textContent).toBe('4 SAR');
+
+    fireEvent.click(view.getAllByRole('button', { name: 'أكثر' })[1]);
+    fireEvent.change(field, { target: { value: '5123' } });
+    expect(addAll).toHaveProperty('disabled', false);
+    fireEvent.click(addAll);
+
+    expect(await view.findByText('انضافت الفئات للسلة.')).toBeTruthy();
+    const sent = (submit.mock.calls as unknown as [string, FormData][]).map(([, data]) => Object.fromEntries(data.entries()));
+    expect(sent).toEqual([
+      { id: '1', quantity: '1', 'options[100]': '5123' },
+      { id: '3', quantity: '2', 'options[300]': '5123' },
+    ]);
+    detailMock.mockImplementation((id: string) => Promise.resolve({ id: Number(id), name: `details ${id}` }));
+  });
+
+  it('keeps a pack Salla refuses picked, and names it', async () => {
+    detailMock.mockImplementation(withId as never);
+    const submit = vi.fn((_: string, data: FormData) => (data.get('id') === '2' ? Promise.reject(new Error('no')) : Promise.resolve()));
+    (window as unknown as { salla: unknown }).salla = { form: { submit }, cart: { submit: vi.fn() } };
+    const view = renderQuickBuy([item(1), item(2)]);
+    fireEvent.click(view.getByRole('button', { name: /اختيار متعدد/ }));
+    fireEvent.click(amounts(view)[1]);
+    fireEvent.change(await view.findByLabelText(/آيدي اللاعب/), { target: { value: '9' } });
+    fireEvent.click(view.getByRole('button', { name: 'أضف الكل للسلة' }));
+    expect(await view.findByText('ما انضافت، جرّب مرة ثانية.')).toBeTruthy();
+    expect(view.container.querySelectorAll('.owq-multi__line')).toHaveLength(1);
+    detailMock.mockImplementation((id: string) => Promise.resolve({ id: Number(id), name: `details ${id}` }));
+  });
+
+  it('is not offered when the merchant turns it off or only one pack is on sale', () => {
+    expect(renderQuickBuy([item(1), item(2, { status: 'out' })]).queryByRole('button', { name: /اختيار متعدد/ })).toBeNull();
+  });
+});

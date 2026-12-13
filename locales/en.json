@@ -189,5 +189,18 @@
   "games.qb_next": "Next",
   "games.qb_swipe": "Swipe for more packs",
   "games.pack_offers": "Offers on this pack",
-  "games.offer_ends": "Offer ends in"
+  "games.offer_ends": "Offer ends in",
+  "games.qb_multi": "Pick several",
+  "games.qb_pick_many": "Choose the packs",
+  "games.qb_multi_lead": "Pick more than one pack and add them to the cart at once.",
+  "games.qb_multi_empty": "Pick one or more packs from the list.",
+  "games.qb_multi_added": "The packs are in your cart.",
+  "games.qb_multi_alone": "This pack has its own options; buy it on its own.",
+  "games.qb_multi_failed": "Not added, please try again.",
+  "games.qb_quantity": "Quantity",
+  "games.qb_less": "Less",
+  "games.qb_more": "More",
+  "games.qb_multi_shared": "The same details go with every chosen pack.",
+  "games.qb_multi_count": "Packs",
+  "games.qb_multi_add_all": "Add all to cart"
 }
