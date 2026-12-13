@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B3DFF"/>
+      <stop offset="0.55" stop-color="#5B2EE8"/>
+      <stop offset="1" stop-color="#2A4BF0"/>
+    </linearGradient>
+    <radialGradient id="glowC" cx="860" cy="880" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowP" cx="150" cy="120" r="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF4FD8" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#FF4FD8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="10"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#tile)"/>
+  <rect width="1024" height="1024" rx="224" fill="url(#glowC)"/>
+  <rect width="1024" height="1024" rx="224" fill="url(#glowP)"/>
+  <text x="512" y="680" text-anchor="middle" font-family="Tahoma" font-weight="700" font-size="400" fill="#FFFFFF" filter="url(#soft)">أزهل</text>
+  <path d="M290 190 L312 248 L370 270 L312 292 L290 350 L268 292 L210 270 L268 248 Z" fill="#7CF3FF"/>
+  <circle cx="200" cy="180" r="15" fill="#FFB8F2"/>
+</svg>
