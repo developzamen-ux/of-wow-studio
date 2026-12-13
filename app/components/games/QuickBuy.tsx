@@ -12,6 +12,7 @@ import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/cat
 import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
+import { scrollStrip, useStripDrag } from '../../hooks/useStripDrag';
 import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -247,6 +248,7 @@ export function QuickBuy({
   const panel = useRef<HTMLDivElement>(null);
   const [folded, setFolded] = useState(false);
   const amountList = useRef<HTMLUListElement>(null);
+  useStripDrag(amountList);
   const changePackButton = useRef<HTMLButtonElement>(null);
   const restorePackFocus = useRef(false);
   useEffect(() => {
@@ -508,6 +510,17 @@ export function QuickBuy({
               );
             })}
           </ul>
+          {visible.length > 6 && (
+            <div className="owq-strip-nav">
+              <button type="button" className="owq-strip-nav__btn" aria-label={t('games.qb_prev', 'السابق')} onClick={() => scrollStrip(amountList.current, -1)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+              </button>
+              <span className="owq-strip-nav__hint">{t('games.qb_swipe', 'اسحب لباقي الفئات')}</span>
+              <button type="button" className="owq-strip-nav__btn" aria-label={t('games.qb_next', 'التالي')} onClick={() => scrollStrip(amountList.current, 1)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+              </button>
+            </div>
+          )}
           {items.length > NAMES_SHOWN && (
             <button type="button" className="owq-more" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
               <span>

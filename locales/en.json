@@ -184,5 +184,8 @@
   "games.footer_loyalty": "Loyalty points",
   "games.footer_shop": "Start shopping",
   "games.footer_track": "Track your order",
-  "games.product_reviews": "Customer reviews"
+  "games.product_reviews": "Customer reviews",
+  "games.qb_prev": "Previous",
+  "games.qb_next": "Next",
+  "games.qb_swipe": "Swipe for more packs"
 }

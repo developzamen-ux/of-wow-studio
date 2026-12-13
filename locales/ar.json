@@ -184,5 +184,8 @@
   "games.footer_loyalty": "نقاط الولاء",
   "games.footer_shop": "ابدأ التسوّق",
   "games.footer_track": "تتبّع طلبك",
-  "games.product_reviews": "تقييمات العملاء"
+  "games.product_reviews": "تقييمات العملاء",
+  "games.qb_prev": "السابق",
+  "games.qb_next": "التالي",
+  "games.qb_swipe": "اسحب لباقي الفئات"
 }

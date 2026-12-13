@@ -1999,3 +1999,45 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     }
   }
 }
+
+/* Arrows and a hint under the phone carousel; the grid on wider screens needs none. */
+.owq-strip-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .owq-strip-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-start: 8px;
+  }
+
+  .owq-strip-nav__hint {
+    color: var(--owq-muted, #6b7280);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .owq-strip-nav__btn {
+    display: grid;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border: 1.5px solid var(--owq-line);
+    border-radius: 50%;
+    background: var(--owq-card, #fff);
+    color: color-mix(in oklab, var(--color-primary) 80%, black);
+  }
+
+  .owq .owq-options--names {
+    cursor: grab;
+
+    &.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      user-select: none;
+    }
+  }
+}
