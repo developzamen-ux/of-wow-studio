@@ -361,10 +361,12 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   .owq-layout {
     position: relative;
     gap: 0;
-    margin: -26px -16px 0;
-    padding: 22px 16px 8px;
+    /* The page container's side padding on a phone is 10px: a wider pull scrolls
+       the whole page sideways. */
+    margin: -26px -10px 0;
+    padding: 22px 14px 8px;
     border-radius: 26px 26px 0 0;
-    background: #fff;
+    background: var(--owq-card, #fff);
   }
 
   .owq-card {
@@ -682,8 +684,8 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 @media (max-width: 767px) {
   .owq-subs {
     position: relative;
-    margin: -26px -16px 0;
-    padding: 22px 16px 24px;
+    margin: -26px -10px 0;
+    padding: 22px 14px 24px;
     border-radius: 26px 26px 0 0;
     background: var(--owq-card, #fff);
 

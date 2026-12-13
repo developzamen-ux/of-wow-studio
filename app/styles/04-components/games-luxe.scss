@@ -256,6 +256,13 @@
     backdrop-filter: blur(10px);
   }
 
+  /* The buy box holds Salla's fixed buy bar on a phone. A backdrop filter here makes
+     that bar fixed to the box instead of the screen, so it sat over the player-ID
+     field. The box is near-opaque anyway. */
+  .owq-panel {
+    backdrop-filter: none !important;
+  }
+
   .owq-option:not([aria-pressed='true']),
   .owq-summary,
   .qbp__search {
@@ -838,6 +845,15 @@
     > span {
       background: rgb(255 255 255 / 0.06) !important;
       color: var(--px-glow);
+    }
+  }
+
+  /* ---- Packs page on a phone: the sheet that slides over the header is dark glass,
+     not a white card. */
+  @media (max-width: 767px) {
+    .owq-layout {
+      background: rgb(12 10 20 / 0.96) !important;
+      box-shadow: 0 -1px 0 var(--px-hair), 0 -18px 40px -20px color-mix(in srgb, var(--px-glow) 55%, transparent);
     }
   }
 
