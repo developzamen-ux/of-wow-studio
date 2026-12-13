@@ -70,8 +70,12 @@ describe('quickBuyGroup', () => {
 
 describe('buyWayFor', () => {
   it("gives the merchant's fulfilment and promise for a category, and nothing it did not set", () => {
-    expect(buyWayFor(tree, ways, ['1044187667'])).toEqual({ fulfilment: 'code', note: 'يوصلك خلال دقائق' });
-    expect(buyWayFor(tree, ways, [undefined, 'h1'])).toEqual({ fulfilment: 'direct', note: undefined });
+    expect(buyWayFor(tree, ways, ['1044187667'])).toEqual({
+      fulfilment: 'code',
+      note: 'يوصلك خلال دقائق',
+      label: 'أكواد',
+    });
+    expect(buyWayFor(tree, ways, [undefined, 'h1'])).toEqual({ fulfilment: 'direct', note: undefined, label: 'نشحنها لك' });
     expect(buyWayFor(tree, ways, ['951781369'])).toEqual({ fulfilment: undefined, note: undefined });
     expect(buyWayFor(tree, ways, ['42'])).toEqual({});
   });

@@ -167,5 +167,12 @@
   "games.qbp_tab": "شراء سريع",
   "games.my_orders": "طلباتي",
   "games.qb_add_and_pay": "أضف وادفع",
-  "games.qb_add_to_cart": "أضف للسلة"
+  "games.qb_add_to_cart": "أضف للسلة",
+  "games.search_clear": "امسح البحث",
+  "games.search_recent": "آخر ما بحثت عنه",
+  "games.search_recent_clear": "مسح الكل",
+  "games.search_recent_remove": "احذف",
+  "games.search_browse": "تصفّح الأقسام",
+  "games.search_results": "نتائج",
+  "games.search_categories_all": "عرض كل الأقسام"
 }

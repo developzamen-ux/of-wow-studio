@@ -6,6 +6,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import type { MenuItem } from '@salla.sa/twilight-theme-engine/types';
 import { pruneUntitled } from '../../lib/menuOverflow';
 import { useStorePath } from '../../hooks/useStorePath';
+import { useOpenSearch } from '../../hooks/useOpenSearch';
 
 const SHOWN = 6;
 const NO_ITEMS: MenuItem[] = [];
@@ -26,7 +27,7 @@ export function NotFoundShortcuts() {
         .slice(0, SHOWN),
     [raw]
   );
-  const openSearch = () => window.salla?.event?.dispatch('search::open');
+  const openSearch = useOpenSearch();
 
   return (
     <div className="ow-404">

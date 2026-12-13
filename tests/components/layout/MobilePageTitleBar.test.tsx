@@ -21,6 +21,12 @@ vi.mock('@tanstack/react-router', () => ({
     }),
 }));
 
+// Salla's popup, as the merchant may pick; the default (the search page) is tested with the header.
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({ theme: { settings: { search_mode: 'modal' } } }),
+  useNavigate: () => () => {},
+}));
+
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k }),
 }));

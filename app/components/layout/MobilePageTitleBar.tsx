@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ArrowRightIcon, SearchIcon } from '../icons';
+import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID, QUICK_BUY_ROUTE_ID } from '../../lib/routeIds';
 
 type MaybePage = { page?: { title?: string } };
@@ -55,6 +56,7 @@ function cleanDocumentTitle(): string {
  */
 export function MobilePageTitleBar() {
   const { t } = useTranslation();
+  const openSearch = useOpenSearch();
   const {
     title: routeTitle,
     isProductPage,
@@ -91,7 +93,7 @@ export function MobilePageTitleBar() {
       {isQuickBuyPage && (
         <button type="button" className="mobile-page-title__search"
           aria-label={t('blocks.header.search', 'Search')}
-          onClick={() => window.salla?.event?.dispatch('search::open')}>
+          onClick={openSearch}>
           <SearchIcon aria-hidden="true" />
         </button>
       )}

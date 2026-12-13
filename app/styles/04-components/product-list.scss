@@ -232,6 +232,7 @@
 }
 
 .search-categories__icon {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -271,4 +272,247 @@
 
 .search-categories__arrow {
   opacity: 0.5;
+}
+
+/* The merchant's buy-way label on a matching section, like a sticker on its icon. */
+.search-categories__badge {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-reverse, #fff);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 16px;
+}
+
+/* ---------------------------------------------------------------------------
+   Search page (`/search`): one large field, recent searches and the store's
+   sections grouped under their parent section before any words.
+   --------------------------------------------------------------------------- */
+/* No box of its own: the field's sticky range is then the whole page, not this panel. */
+.ow-search {
+  display: contents;
+}
+
+.ow-search__field {
+  /* Stays in reach while the shopper scrolls the results, under the mobile title bar. */
+  position: sticky;
+  z-index: 5;
+  /* 48px: the mobile title bar (`h-12`, phone only); the desktop header does not stick. */
+  inset-block-start: calc(var(--app-safe-area-top, 0px) + 56px);
+  margin-block: 4px 0;
+
+  @media (min-width: 768px) {
+    inset-block-start: 12px;
+  }
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 54px;
+  padding-inline: 8px 16px;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 14%, #e5e7eb);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(17 12 46 / 0.06);
+
+  &:focus-within {
+    border-color: var(--color-primary);
+  }
+
+  > .sicon-search {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-primary) 8%, #f3f4f6);
+    font-size: 17px;
+  }
+
+  input {
+    flex: 1;
+    min-inline-size: 0;
+    border: 0;
+    background: transparent;
+    font-size: 15px;
+    outline: none;
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+}
+
+.ow-search__clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  font-size: 12px;
+}
+
+.ow-search__recent,
+.ow-search__browse {
+  margin-block-start: 22px;
+
+  h2 {
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+.ow-search__recent {
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 10px;
+
+    button {
+      font-size: 13px;
+      opacity: 0.7;
+    }
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-primary) 6%, #f3f4f6);
+  }
+}
+
+.ow-search__chip {
+  padding: 7px 4px 7px 0;
+  padding-inline: 14px 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ow-search__chip-x {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+/* Groups flow side by side: a short group shares its row with the next one. */
+.ow-search__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-block-start: 12px;
+}
+
+.ow-search__group {
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+
+  h3 {
+    margin-block-end: 10px;
+    padding-inline-start: 8px;
+    border-inline-start: 3px solid var(--gx-accent, #f5c400);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 10px;
+  }
+}
+
+.ow-search__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  inline-size: 76px;
+  text-align: center;
+
+  @media (min-width: 768px) {
+    inline-size: 88px;
+  }
+}
+
+.ow-search__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--color-primary) 8%, #f3f4f6);
+  color: var(--color-primary);
+  font-size: 24px;
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
+
+.ow-search__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ow-search__browse {
+  margin-block-end: 20px;
+}
+
+.ow-search__results-title {
+  margin-block: 18px 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.dark {
+  .ow-search__field,
+  .ow-search__clear,
+  .ow-search__recent li,
+  .ow-search__icon,
+  .ow-search__field > .sicon-search {
+    border-color: rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.06);
+  }
+}
+
+.search-categories__more {
+  margin-block-start: 10px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 18%, #e5e7eb);
+  border-radius: 999px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ow-search ~ .search-categories {
+  margin-block-start: 20px;
 }

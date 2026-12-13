@@ -1,5 +1,6 @@
 import { QuickBuy, isQuickBuyListing } from '../games/QuickBuy';
 import { SearchCategories } from '../games/SearchCategories';
+import { SearchPanel } from '../games/SearchPanel';
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { useStore } from '@salla.sa/twilight-theme-engine/hooks/useStore';
@@ -540,13 +541,25 @@ function NativeProductList({
         scope={blockScope}
       />
 
-      <h1 className="font-bold text-xl mb-4" id="page-main-title">
+      <h1 className={isSearch ? 'sr-only' : 'font-bold text-xl mb-4'} id="page-main-title">
         {isBrand ? t('common.titles.products') : page.title}
       </h1>
 
-      {isSearch && <SearchCategories query={searchTerm} />}
+      {isSearch && <SearchPanel term={searchTerm} />}
+      {isSearch && searchTerm && <SearchCategories query={searchTerm} />}
+      {isSearch && searchTerm && (
+        <h2 className="ow-search__results-title">
+          {t('games.search_results', 'نتائج')} «{searchTerm}»
+        </h2>
+      )}
 
-      {/* Toolbar — one bar: filter show/hide at the start, options at the end */}
+      {/* Before any words the search page is the panel alone: no toolbar, no empty grid. */}
+      {!(isSearch && !searchTerm) && (
+      <>
+
+      {/* Toolbar — one bar: filter show/hide at the start, options at the end. None on
+          search: the results follow the words, like the rest of the search page. */}
+      {!isSearch && (
       <MobileStickyToolbar>
         <CatalogToolbar
           showFilters={showFilters}
@@ -561,6 +574,7 @@ function NativeProductList({
           onSortChange={handleSortChange}
         />
       </MobileStickyToolbar>
+      )}
 
       <CatalogGrid
         filtersVisible={filtersVisible}
@@ -578,6 +592,9 @@ function NativeProductList({
         listLayoutClass={listLayoutClass}
         wideGridClass={wideGridClass}
       />
+
+      </>
+      )}
 
       {/* App-block hook `product.index.after_products_group_with_filter` — below the listing */}
       <BlockHookSlot

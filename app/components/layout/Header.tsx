@@ -7,6 +7,7 @@ import { SallaSocial } from '@salla.sa/twilight-components-react/social';
 import { SallaUserMenu } from '@salla.sa/twilight-components-react/user-menu';
 import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summary';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { localText } from '../../lib/localText';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
@@ -24,8 +25,6 @@ import { HeaderNav } from './HeaderNav';
 import { HeaderTopnav } from './HeaderTopnav';
 import { PageAdvertisements } from './PageAdvertisements';
 
-/** Opens the Salla search modal (the `<SallaSearch />` at the end of the header). */
-const openSearch = () => window.salla?.event?.dispatch('search::open');
 
 const openScopes = () => window.salla?.event?.dispatch('scopes::open');
 
@@ -33,8 +32,9 @@ const openScopes = () => window.salla?.event?.dispatch('scopes::open');
 const hasSocialLinks = (social?: object) =>
   Object.entries(social ?? {}).some(([key, value]) => Boolean(value) && key !== 'whatsapp');
 
-/** Search trigger — opens the Salla search modal via the `search::open` event. */
+/** Search trigger — the search page, or the Salla search modal (merchant's `search_mode`). */
 function SearchButton({ label }: { label: string }) {
+  const openSearch = useOpenSearch();
   return (
     <button
       type="button"
@@ -153,6 +153,7 @@ interface HeaderProps {
 export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = {}) {
   const { store, theme } = useTwilight();
   const { t, locale } = useTranslation();
+  const openSearch = useOpenSearch();
   const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
   const showTopnav =
     isDefaultLayout &&

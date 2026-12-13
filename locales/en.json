@@ -167,5 +167,12 @@
   "games.qbp_tab": "Quick buy",
   "games.my_orders": "My orders",
   "games.qb_add_and_pay": "Add and pay",
-  "games.qb_add_to_cart": "Add to cart"
+  "games.qb_add_to_cart": "Add to cart",
+  "games.search_clear": "Clear the search",
+  "games.search_recent": "Your recent searches",
+  "games.search_recent_clear": "Clear all",
+  "games.search_recent_remove": "Remove",
+  "games.search_browse": "Browse sections",
+  "games.search_results": "Results for",
+  "games.search_categories_all": "Show all sections"
 }

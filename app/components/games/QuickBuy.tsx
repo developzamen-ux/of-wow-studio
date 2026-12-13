@@ -11,6 +11,7 @@ import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/cat
 import { buildQuickBuyGroups, buyWayFor, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
+import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
@@ -153,6 +154,7 @@ export function QuickBuy({
   const { format } = useMoney();
   const { theme, store } = useTwilight();
   const { t, locale } = useTranslation();
+  const openSearch = useOpenSearch();
   const category = source.entity as Category | undefined;
   const title = category?.name || page.title;
 
@@ -387,7 +389,7 @@ export function QuickBuy({
           type="button"
           className="owq-topbar__btn"
           aria-label={t('games.search', 'بحث')}
-          onClick={() => window.salla?.event?.dispatch('search::open')}
+          onClick={openSearch}
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
         </button>

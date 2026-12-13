@@ -36,6 +36,7 @@ vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: { url: 'https://store.test' } }),
+  useNavigate: () => () => {},
 }));
 
 vi.mock('@salla.sa/twilight-components-react/installment', () => ({

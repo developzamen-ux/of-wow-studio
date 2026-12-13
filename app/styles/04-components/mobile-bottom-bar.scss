@@ -175,10 +175,9 @@
    alert regardless of the store's primary colour. */
 .mobile-bottom-bar__badge {
   @apply absolute flex items-center justify-center rounded-full font-bold;
-  /* Bottom-centred on the icon, matching the header cart badge. */
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
+  /* On the icon's top corner, clear of the bag itself. */
+  inset-block-start: -6px;
+  inset-inline-end: -9px;
   min-width: 16px;
   height: 16px;
   padding: 0 3px;
@@ -197,11 +196,11 @@
 
 @keyframes mbb-badge-pop {
   from {
-    transform: translateX(-50%) scale(0.4);
+    transform: scale(0.4);
     opacity: 0;
   }
   to {
-    transform: translateX(-50%) scale(1);
+    transform: scale(1);
     opacity: 1;
   }
 }

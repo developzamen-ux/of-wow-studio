@@ -494,6 +494,38 @@
             ]
         },
         {
+            "id": "search_mode",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-search",
+            "label": "طريقة البحث",
+            "description": "صفحة البحث: حقل كبير مع آخر ما بحث عنه العميل والأقسام مقسّمة حسب القسم الرئيسي، والنتائج تتحدّث وهو يكتب. نافذة سلة: نافذة البحث المنبثقة من سلة.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "صفحة البحث",
+                    "value": "page",
+                    "key": "search-mode-page"
+                }
+            ],
+            "options": [
+                {
+                    "label": "صفحة البحث",
+                    "value": "page",
+                    "key": "search-mode-page"
+                },
+                {
+                    "label": "نافذة سلة المنبثقة",
+                    "value": "modal",
+                    "key": "search-mode-modal"
+                }
+            ],
+            "groups": [
+                "footer"
+            ]
+        },
+        {
             "type": "static",
             "id": "static-line5",
             "format": "line"
