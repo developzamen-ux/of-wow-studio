@@ -1534,7 +1534,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
    Sticky keeps the bar above the store notice when a longer form scrolls. */
 @media (max-width: 767px) {
   .owq--embedded .owq-panel {
-    scroll-margin-block-start: 145px;
+    scroll-margin-block-start: clamp(145px, calc(100dvb - 525px), 300px);
   }
 
   .owq--embedded .owq-buynow--sticky {
