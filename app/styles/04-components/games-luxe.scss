@@ -841,6 +841,54 @@
     }
   }
 
+  /* ---- Category pages: sections, the empty list and its toolbar ---------------- */
+  .owq-subs__item {
+    border-color: var(--px-hair) !important;
+    background:
+      linear-gradient(rgb(16 14 26 / 0.92), rgb(16 14 26 / 0.92)) padding-box,
+      var(--px-edge) border-box !important;
+    border: 1px solid transparent !important;
+    color: var(--px-text) !important;
+
+    &:hover {
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--px-glow) 45%, transparent);
+    }
+
+    svg {
+      color: var(--px-glow) !important;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .owq-subs {
+      background: transparent !important;
+    }
+  }
+
+  .s-catalog-toolbar {
+    border: 1px solid var(--px-hair);
+    background: var(--px-glass) !important;
+  }
+
+  .no-content-placeholder .icon {
+    background: var(--px-glass) !important;
+    color: var(--px-glow) !important;
+    box-shadow: 0 0 0 1px var(--px-hair);
+  }
+
+  /* A product description pasted with black text (inline colours from the editor)
+     reads as nothing on the dark page: the page's text colour wins. */
+  .product__description :is([style*='color'], font[color]) {
+    color: inherit !important;
+  }
+
+  /* Apple Pay is black on a black page: a faint edge keeps it a button. */
+  salla-quick-buy apple-pay-button,
+  salla-quick-buy .s-quick-buy-apple-pay {
+    border-radius: 0.75rem;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+  }
+
   /* ---- Added-to-cart toast ---------------------------------------------------- */
   .s-add-product-toast {
     border: 1px solid transparent;
