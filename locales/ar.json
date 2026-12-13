@@ -155,6 +155,8 @@
   "games.search_empty_hint": "جرّب كلمة ثانية أو تصفّح الأقسام.",
   "games.qbp_title": "الشراء السريع",
   "games.qbp_lead": "اختر القسم والفئة، عبّ المطلوب، وكمّل الدفع.",
+  "games.qbp_no_pack": "لا يوجد اختيار بعد",
+  "games.qbp_pick_pack": "اختر البطاقة للمتابعة.",
   "games.qbp_no_selection": "ما اخترت قسم بعد",
   "games.qbp_choose_section": "اختر القسم عشان تكمل.",
   "games.qbp_section": "القسم",

@@ -1521,6 +1521,13 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     background: #1b1f22;
   }
 
+  /* On phones the whole layout column is one rounded surface; keep it dark too. */
+  @media (max-width: 767px) {
+    .owq-layout {
+      background: #272e31;
+    }
+  }
+
   /* The numeral mixes the primary with black; in dark mode the primary swaps
      to its light reverse, so the mix lands light on the gold disc. Pin it dark. */
   .owq-step__n { color: color-mix(in oklab, var(--gx-accent) 12%, black); }
@@ -1559,7 +1566,8 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 .qbp__guide { display: none; }
 
 @media (min-width: 1024px) and (min-height: 560px) {
-  .qbp--browse:has(.qbp__guide) {
+  .qbp--browse:has(.qbp__guide),
+  .owq--embedded:has(.qbp__guide) {
     padding-block-end: calc(156px + var(--ow-bottom-alert, 0px));
   }
 

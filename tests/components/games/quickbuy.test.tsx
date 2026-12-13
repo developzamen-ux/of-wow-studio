@@ -270,8 +270,13 @@ describe('QuickBuy', () => {
     expect(view.queryByTestId('crumb')).toBeNull();
     expect(amounts(view).every((button) => button.getAttribute('aria-pressed') === 'false')).toBe(true);
     expect(view.queryByTestId('buy-form')).toBeNull();
-    expect(view.queryByRole('button', { name: 'أضف وادفع' })).toBeNull();
+    // Before a pack is picked, the only "أضف وادفع" is the guide's inert button.
+    const idlePay = view.queryAllByRole('button', { name: 'أضف وادفع' });
+    expect(idlePay).toHaveLength(1);
+    expect(idlePay[0].disabled).toBe(true);
+    expect(idlePay[0].closest('.qbp__guide')).not.toBeNull();
     fireEvent.click(amounts(view)[1]);
+    expect(view.container.querySelector('.qbp__guide')).toBeNull();
     const picked = view.container.querySelector('.owq-picked')!;
     expect(picked.textContent).toContain('20 شدة');
     expect(document.activeElement).toBe(view.getByRole('button', { name: 'تغيير' }));

@@ -618,6 +618,23 @@ export function QuickBuy({
         </section>}
       </div>
       )}
+      {embedded && !explicitlyPicked && !allSoldOut && items.length > 0 && (
+        <aside className="qbp__guide" aria-labelledby="qbp-pack-guide-title">
+          <div className="qbp__guide-copy">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z" />
+            </svg>
+            <div>
+              <strong id="qbp-pack-guide-title">{t('games.qbp_no_pack', 'لا يوجد اختيار بعد')}</strong>
+              <p>{t('games.qbp_pick_pack', 'اختر البطاقة للمتابعة.')}</p>
+            </div>
+          </div>
+          <div className="qbp__guide-actions">
+            <button type="button" disabled>{t('games.qb_add_and_pay', 'أضف وادفع')}</button>
+            <button type="button" disabled>{t('games.qb_add_to_cart', 'أضف للسلة')}</button>
+          </div>
+        </aside>
+      )}
     </div>
   );
 }
