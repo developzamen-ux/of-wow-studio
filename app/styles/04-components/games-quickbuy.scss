@@ -1529,3 +1529,17 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     background: linear-gradient(120deg, #1b1f22, #294248);
   }
 }
+
+/* Once a pack is selected, bring the actions directly after short forms.
+   Sticky keeps the bar above the store notice when a longer form scrolls. */
+@media (max-width: 767px) {
+  .owq--embedded .owq-panel {
+    scroll-margin-block-start: 145px;
+  }
+
+  .owq--embedded .owq-buynow--sticky {
+    position: sticky;
+    inset-inline: auto;
+    margin-block-start: 12px;
+  }
+}
