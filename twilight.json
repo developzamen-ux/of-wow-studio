@@ -871,9 +871,9 @@
             "required": true,
             "selected": [
                 {
-                    "label": "شبكة",
-                    "value": "grid",
-                    "key": "pack-picker-grid"
+                    "label": "مسطرة",
+                    "value": "ladder",
+                    "key": "pack-picker-ladder"
                 }
             ],
             "options": [
