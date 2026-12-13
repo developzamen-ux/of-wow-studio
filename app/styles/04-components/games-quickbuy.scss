@@ -960,6 +960,8 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 
 .owq-more {
   display: block;
+  /* Keep the control clear of the fixed guide when focus scrolls it into view. */
+  scroll-margin-block-end: calc(140px + var(--ow-bottom-alert, 0px));
   inline-size: 100%;
   margin-top: 12px;
   padding: 10px;
