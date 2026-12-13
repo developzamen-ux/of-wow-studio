@@ -518,3 +518,9 @@
 .ow-search ~ .search-categories {
   margin-block-start: 20px;
 }
+
+/* On the search page its own large field is the search: the header's search pill
+   would be a second box saying the same thing right above it. */
+.owr-app:has(.ow-search) .site-header .owr-search-trigger {
+  display: none !important;
+}
