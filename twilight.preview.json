@@ -51,6 +51,16 @@
       {
         "group": "ببجي",
         "category": [
+          "1610896819"
+        ],
+        "label": "أكواد",
+        "fulfilment": "code",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "ببجي",
+        "category": [
           "1233927298"
         ],
         "label": "تقسيط",
@@ -137,6 +147,86 @@
         "fulfilment": "auto",
         "note": "",
         "installment": true
+      },
+      {
+        "group": "شعبية ببجي",
+        "category": [
+          "90108088"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "شعبية ببجي",
+        "category": [
+          "728879551"
+        ],
+        "label": "تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      },
+      {
+        "group": "براين روت ببجي",
+        "category": [
+          "1502917310"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "براين روت ببجي",
+        "category": [
+          "265262013"
+        ],
+        "label": "تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      },
+      {
+        "group": "سيارات ببجي",
+        "category": [
+          "1038185660"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "سيارات ببجي",
+        "category": [
+          "1146230705"
+        ],
+        "label": "تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      },
+      {
+        "group": "بدلات ببجي",
+        "category": [
+          "373241522"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "بدلات ببجي",
+        "category": [
+          "1786054832"
+        ],
+        "label": "تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
       }
     ],
     "id_help_text": "افتح اللعبة واضغط على صورتك، تلقى رقم الآيدي تحت اسمك. انسخه والصقه هنا.",
@@ -189,6 +279,10 @@
             "icon": "game"
           },
           {
+            "group": "أكواد",
+            "icon": "card"
+          },
+          {
             "group": "تقسيط",
             "icon": "pie"
           }
@@ -230,6 +324,41 @@
             "url": "/هونكاي-ستار-ريل/c383806108"
           },
           {
+            "image": "",
+            "name": "أكواد ببجي",
+            "group": "أكواد",
+            "badge": "أكواد",
+            "url": "/اكواد-ببجي/c1610896819"
+          },
+          {
+            "image": "",
+            "name": "شعبية ببجي",
+            "group": "ألعاب",
+            "badge": "",
+            "url": "/شعبية-ببجي/c90108088"
+          },
+          {
+            "image": "",
+            "name": "براين روت",
+            "group": "ألعاب",
+            "badge": "",
+            "url": "/براين-روت-ببجي/c1502917310"
+          },
+          {
+            "image": "",
+            "name": "سيارات ببجي",
+            "group": "ألعاب",
+            "badge": "",
+            "url": "/سيارات-ببجي/c1038185660"
+          },
+          {
+            "image": "",
+            "name": "بدلات ببجي",
+            "group": "ألعاب",
+            "badge": "",
+            "url": "/بدلات-ببجي/c373241522"
+          },
+          {
             "image": "https://cdn.salla.sa/QBPdo/categories/Uq8etl8Xj8LvrU5BeJCuuH87n6dJbvh6qp01nLYu.png",
             "name": "تقسيط ببجي",
             "group": "تقسيط",
@@ -263,6 +392,34 @@
             "group": "تقسيط",
             "badge": "تقسيط",
             "url": "/هونكاي-ستار-ريل-تقسيط/c2108673943"
+          },
+          {
+            "image": "",
+            "name": "تقسيط شعبية ببجي",
+            "group": "تقسيط",
+            "badge": "تقسيط",
+            "url": "/شعبية-ببجي-تقسيط/c728879551"
+          },
+          {
+            "image": "",
+            "name": "تقسيط براين روت",
+            "group": "تقسيط",
+            "badge": "تقسيط",
+            "url": "/براين-روت-ببجي-تقسيط/c265262013"
+          },
+          {
+            "image": "",
+            "name": "تقسيط سيارات ببجي",
+            "group": "تقسيط",
+            "badge": "تقسيط",
+            "url": "/سيارات-ببجي-تقسيط/c1146230705"
+          },
+          {
+            "image": "",
+            "name": "تقسيط بدلات ببجي",
+            "group": "تقسيط",
+            "badge": "تقسيط",
+            "url": "/بدلات-ببجي-تقسيط/c1786054832"
           }
         ]
       }
