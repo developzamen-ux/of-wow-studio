@@ -1550,3 +1550,29 @@ html:not(.dark) .owr-app.ow-sig {
     }
   }
 }
+
+/* Banners 2 and 3: the art keeps to the end 40% of the card so it never reaches the copy. */
+html:not(.dark) .owr-app.ow-sig {
+  .owh__slide--sig2 .owh-sig__copy,
+  .owh__slide--sig3 .owh-sig__copy {
+    max-inline-size: 57%;
+  }
+
+  .owh-sig__card {
+    inline-size: clamp(80px, 29cqi, 138px);
+
+    &--1 {
+      inset-block-start: 34px;
+      inset-inline-end: clamp(6px, 4cqi, 28px);
+    }
+
+    &--2 {
+      inset-block-start: 74px;
+      inset-inline-end: clamp(14px, 9cqi, 52px);
+    }
+  }
+
+  .owh-sig__deal {
+    inline-size: clamp(100px, 33cqi, 150px);
+  }
+}
