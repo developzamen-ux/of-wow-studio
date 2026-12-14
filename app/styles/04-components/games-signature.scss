@@ -1478,3 +1478,75 @@ html:not(.dark) .owr-app.ow-sig {
     }
   }
 }
+
+/* Narrow phones (under ~360px): the banner copy scales with its card, the button
+   stays on one line, and the header brand gives way so the actions never clip. */
+html:not(.dark) .owr-app.ow-sig {
+  .owh-sig__copy {
+    padding: clamp(16px, 6cqi, 22px) clamp(14px, 5.5cqi, 20px);
+
+    .owh__title {
+      font-size: clamp(17px, 6.2cqi, 22px);
+    }
+
+    .owh__desc {
+      font-size: clamp(12px, 3.6cqi, 13px);
+    }
+  }
+
+  .owh-sig__cta {
+    block-size: clamp(34px, 11cqi, 40px);
+    padding: 0 clamp(12px, 4cqi, 16px);
+    font-size: clamp(13px, 3.8cqi, 14px);
+    white-space: nowrap;
+  }
+
+  .site-header__brand,
+  .owr-brand-text {
+    min-inline-size: 0;
+  }
+
+  .owr-brand-text,
+  .owr-brand-slogan {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 359px) {
+    .site-header__brand .ow-mark {
+      inline-size: 36px;
+      block-size: 36px;
+    }
+
+    .owr-brand-text {
+      font-size: 16px;
+    }
+
+    .owr-brand-slogan {
+      font-size: 10.5px;
+    }
+  }
+}
+
+html:not(.dark) .owr-app.ow-sig {
+  .site-header__bar-inner > .site-header__brand {
+    flex: 0 1 auto !important;
+    overflow: hidden;
+  }
+
+  .site-header__bar-inner > .site-header__actions,
+  .site-header__bar-inner > .site-header__nav-toggle {
+    flex: none;
+  }
+
+  @media (max-width: 359px) {
+    .site-header__bar-inner {
+      gap: 6px;
+    }
+
+    .site-header__actions {
+      gap: 6px;
+    }
+  }
+}
