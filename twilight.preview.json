@@ -41,7 +41,7 @@
       {
         "group": "ببجي",
         "category": [
-          "1125432062"
+          "1253133234"
         ],
         "label": "نشحنها لك",
         "fulfilment": "direct",
@@ -51,17 +51,7 @@
       {
         "group": "ببجي",
         "category": [
-          "809743094"
-        ],
-        "label": "أكواد",
-        "fulfilment": "code",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "ببجي",
-        "category": [
-          "485612031"
+          "1233927298"
         ],
         "label": "تقسيط",
         "fulfilment": "auto",
@@ -71,9 +61,9 @@
       {
         "group": "يلا لودو",
         "category": [
-          "951781369"
+          "995760684"
         ],
-        "label": "نشحنها لك",
+        "label": "ماس",
         "fulfilment": "direct",
         "note": "",
         "installment": false
@@ -81,7 +71,67 @@
       {
         "group": "يلا لودو",
         "category": [
-          "1860106488"
+          "45581864"
+        ],
+        "label": "ذهب",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "يلا لودو",
+        "category": [
+          "529587234"
+        ],
+        "label": "ماس - تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      },
+      {
+        "group": "يلا لودو",
+        "category": [
+          "1728862254"
+        ],
+        "label": "ذهب - تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      },
+      {
+        "group": "قنشن امباكت",
+        "category": [
+          "424742289"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "قنشن امباكت",
+        "category": [
+          "1017374344"
+        ],
+        "label": "تقسيط",
+        "fulfilment": "auto",
+        "note": "",
+        "installment": true
+      },
+      {
+        "group": "هونكاي ستار ريل",
+        "category": [
+          "383806108"
+        ],
+        "label": "نشحنها لك",
+        "fulfilment": "direct",
+        "note": "",
+        "installment": false
+      },
+      {
+        "group": "هونكاي ستار ريل",
+        "category": [
+          "2108673943"
         ],
         "label": "تقسيط",
         "fulfilment": "auto",
@@ -113,14 +163,14 @@
             "title": "شحن شدات ببجي والبطاقات الرقمية",
             "description": "بأسعار تنافسية وتجربة شراء سهلة وسريعة.",
             "button_text": "تصفّح الأقسام",
-            "url": "/تقسيط-شدات-ببجي/c485612031"
+            "url": "/ببجي-نشحنها-لك/c1253133234"
           },
           {
             "image": "https://cdn.salla.sa/eEmzO/CPN7NkBM94R6htWTsc5k6ofk4Uc04gLuM1ixSrs8.png",
             "title": "قسّطها على راحتك",
             "description": "اشحن الحين وادفع على دفعات حسب المزوّد المتاح في متجرك.",
             "button_text": "أقسام التقسيط",
-            "url": "/قسطها-مع-أوف-واو/c1034572671"
+            "url": "/ببجي-نشحنها-لك-تقسيط/c1233927298"
           }
         ]
       }
@@ -139,151 +189,80 @@
             "icon": "game"
           },
           {
-            "group": "بطاقات",
-            "icon": "card"
-          },
-          {
-            "group": "تسوق",
-            "icon": "bag"
-          },
-          {
             "group": "تقسيط",
             "icon": "pie"
           }
         ],
         "items": [
           {
-            "image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
+            "image": "https://cdn.salla.sa/QBPdo/qpyFclY4MhN6elnTIEzPIZzOJNrmlVqYMj25bJNo.png",
             "name": "ببجي",
             "group": "ألعاب",
             "badge": "",
-            "url": "/شدات-ببجي-نشحنها-لك/c1125432062"
+            "url": "/ببجي-نشحنها-لك/c1253133234"
           },
           {
-            "image": "https://cdn.salla.sa/eEmzO/9CiKfhrFYATr06xat5OMdicf07uTMj6zKfM1CFzD.png",
-            "name": "يلا لودو",
+            "image": "https://cdn.salla.sa/QBPdo/categories/Hq1UoIAockPpjlVd8ir5E2D9Im6ZHiext7VNeH2K.png",
+            "name": "يلا لودو ماس",
             "group": "ألعاب",
             "badge": "",
-            "url": "/نشحنها-لك-يلا-لودو/c951781369"
+            "url": "/يلا-لودو-ماس/c995760684"
           },
           {
-            "image": "https://cdn.salla.sa/eEmzO/CPN7NkBM94R6htWTsc5k6ofk4Uc04gLuM1ixSrs8.png",
-            "name": "آيتونز",
-            "group": "بطاقات",
-            "badge": "",
-            "url": "/بطاقات-ايتونز/c1576903366"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/P5cJwIRjcJt82z4KtWSHzPLayPTqOWl64a37IzlP.png",
-            "name": "بلايستيشن",
-            "group": "بطاقات",
-            "badge": "",
-            "url": "/ستور-بلايستيشن/c2041045184"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/Y9pcRA6Ad1MKb95kTgtlP128pAFkl40yxXQV4Ish.png",
-            "name": "قوقل بلاي",
-            "group": "بطاقات",
-            "badge": "",
-            "url": "/قوقل-بلاي-سعودي/c802865607"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/077acf96-27ad-4301-8d14-039d47a98973-1000x948-ch4KZEYJrInQojcgTkVPpubNkZtPT1GdUxLntDSS.png",
-            "name": "بطاقات نون",
-            "group": "تسوق",
-            "badge": "",
-            "url": "/بطاقات-نون-السعودية/c627650242"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/GcpGEi4wdUCX3t0UK3BBqIywxtipxvrMNk4sDdkQ.png",
-            "name": "روبلوكس",
-            "group": "ألعاب",
-            "badge": "",
-            "url": "/روبلوكس/c1901042685"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/3b423347-ccbf-4d50-af87-c91bc9275862-1000x948-OwIhDpR66lChiyuLMnSgSV92vTtXxh1qPKAWtgIU.png",
-            "name": "أمازون",
-            "group": "تسوق",
-            "badge": "",
-            "url": "/امازون/c2000047555"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/8mGUK380SJOffeuNxlNBQpECGHBVxf1KhPA4oJHl.png",
-            "name": "أكواد ببجي",
-            "group": "بطاقات",
-            "badge": "أكواد",
-            "url": "/بطاقات-ببجي/c809743094"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/UBtF9XqS5z8qvAVVcsLvfDSQGOVf57LWJyW83WnC.png",
-            "name": "شعبية ببجي",
-            "group": "ألعاب",
-            "badge": "",
-            "url": "/شعبية-ببجي/c984831467"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/dCognos6DfO47ybo7rqF3kQIhbtSe9sTq3oUJ5jx.png",
-            "name": "ريزر قولد",
-            "group": "بطاقات",
-            "badge": "",
-            "url": "/ريزر-قولد/c1082309"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/603610c7-2c37-4cf5-9cf5-7b7503460908-1000x948-Rm2hd3CCyhFbTTMw6luePiSDk6Qs33aZ0lJfYqNv.png",
-            "name": "نداء الحرب 3",
-            "group": "ألعاب",
-            "badge": "",
-            "url": "/نداء-الحرب-3/c1684882939"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/a3d122f7-7676-4cb2-8e13-7e924f8532cf-1000x948-ycc9dvFYUeHbpsoPVTcZ7enzTfR5tJuTBYldChY8.png",
+            "image": "https://cdn.salla.sa/QBPdo/categories/i2hWaD7yvPDkrjo20xAs9qa0eCJ0xfktcoNQX3jF.png",
             "name": "يلا لودو ذهب",
             "group": "ألعاب",
             "badge": "",
-            "url": "/يلا-لودو-ذهب/c1091792076"
+            "url": "/يلا-لودو-ذهب/c45581864"
           },
           {
-            "image": "https://cdn.salla.sa/eEmzO/a7b6c2f5-816f-4256-9b0f-dce56395805a-1000x948-PjIfK4WnJL2jNzw9Vowyky1c8d9tl0fz5JbXdOeR.png",
-            "name": "شدات اشحنها بنفسك",
-            "group": "بطاقات",
-            "badge": "أكواد",
-            "url": "/شدات-اشحنها-بنفسك/c318344141"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/KUovXn9cRMcZM5jKJhlJQtVaiuODhbJk9AFg8mxh.png",
-            "name": "براين روت",
+            "image": "https://cdn.salla.sa/QBPdo/categories/eHtlyaedF9Q956RW9X7evqKAjSxPn4qJnnhIl8jS.png",
+            "name": "قنشن امباكت",
             "group": "ألعاب",
             "badge": "",
-            "url": "/براين-روت/c1609953520"
+            "url": "/قنشن-امباكت/c424742289"
           },
           {
-            "image": "https://cdn.salla.sa/eEmzO/u7DE8c1XqMD0wCS0DJJkVb4V7B9k5so33S01jS4R.png",
-            "name": "سيارات ببجي",
+            "image": "https://cdn.salla.sa/QBPdo/categories/pPTs0ZzMIFdyUGm1vY0qpvhN9ImGXShsi3lncENT.png",
+            "name": "هونكاي ستار ريل",
             "group": "ألعاب",
             "badge": "",
-            "url": "/سيارات-ببجي/c701636593"
+            "url": "/هونكاي-ستار-ريل/c383806108"
           },
           {
-            "image": "https://cdn.salla.sa/eEmzO/5ut3ANZYZozQ8J8c6IwHpr7RXwRoXqIp6ubYB6Rz.png",
-            "name": "بدلات ببجي",
-            "group": "ألعاب",
-            "badge": "",
-            "url": "/بدلات-ببجي/c660700412"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/tKi4y4zz2nroQoZQEHWvYSEtxlbShahR5nWuFQo3.png",
+            "image": "https://cdn.salla.sa/QBPdo/categories/Uq8etl8Xj8LvrU5BeJCuuH87n6dJbvh6qp01nLYu.png",
             "name": "تقسيط ببجي",
             "group": "تقسيط",
             "badge": "تقسيط",
-            "url": "/تقسيط-شدات-ببجي/c485612031"
+            "url": "/ببجي-نشحنها-لك-تقسيط/c1233927298"
           },
           {
-            "image": "https://cdn.salla.sa/eEmzO/9CiKfhrFYATr06xat5OMdicf07uTMj6zKfM1CFzD.png",
-            "name": "تقسيط يلا لودو",
+            "image": "https://cdn.salla.sa/QBPdo/categories/mYTZ9tvDKTYYCXdMf1gl8MPoVg6BI1E6Tylxg942.png",
+            "name": "تقسيط يلا لودو ماس",
             "group": "تقسيط",
             "badge": "تقسيط",
-            "url": "/تقسيط-يلا-لودو/c1860106488"
+            "url": "/يلا-لودو-ماس-تقسيط/c529587234"
+          },
+          {
+            "image": "https://cdn.salla.sa/QBPdo/categories/Exs1K6Ko8foMiRLEJZ0Y3ArmQdEvoOMDwzgoeqxC.png",
+            "name": "تقسيط يلا لودو ذهب",
+            "group": "تقسيط",
+            "badge": "تقسيط",
+            "url": "/يلا-لودو-ذهب-تقسيط/c1728862254"
+          },
+          {
+            "image": "https://cdn.salla.sa/QBPdo/categories/s7FmXPCSqyTu849H1es0EEkoNw8SLgV4Gvcv5DJf.png",
+            "name": "تقسيط قنشن امباكت",
+            "group": "تقسيط",
+            "badge": "تقسيط",
+            "url": "/قنشن-امباكت-تقسيط/c1017374344"
+          },
+          {
+            "image": "https://cdn.salla.sa/QBPdo/categories/mYFUpqZ12U4DbYBNQUjR10JNMGF11NVKGgpuuHTY.png",
+            "name": "تقسيط هونكاي ستار ريل",
+            "group": "تقسيط",
+            "badge": "تقسيط",
+            "url": "/هونكاي-ستار-ريل-تقسيط/c2108673943"
           }
         ]
       }
@@ -300,12 +279,12 @@
           {
             "image": "https://cdn.salla.sa/eEmzO/80f6eba2-b003-4c07-956e-6ed671ceacad-1000x948-9Jxqn0oQFGtC85WlgY6tB47ELAIDPtdpnJBqBopB.png",
             "title": "تقسيط ببجي",
-            "url": "/تقسيط-شدات-ببجي/c485612031"
+            "url": "/ببجي-نشحنها-لك-تقسيط/c1233927298"
           },
           {
             "image": "https://cdn.salla.sa/eEmzO/jC5Feqlo6krOWq7s11T8z4HqFo2sH3FdBmjb2Ldn.png",
             "title": "تقسيط يلا لودو",
-            "url": "/تقسيط-يلا-لودو/c1860106488"
+            "url": "/يلا-لودو-ماس-تقسيط/c529587234"
           }
         ]
       }
