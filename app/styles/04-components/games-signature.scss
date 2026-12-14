@@ -370,10 +370,11 @@ html:not(.dark) .owr-app.ow-sig {
     line-height: 1.3;
   }
 
+  /* Inside the corner: the icon clips what hangs past its edge. */
   .owg__badge {
-    inset-block-start: -6px;
+    inset-block-start: 5px;
     inset-inline-end: auto;
-    inset-inline-start: -4px;
+    inset-inline-start: 5px;
     padding: 2px 7px;
     background: var(--sg-text);
     color: #fff;
@@ -779,6 +780,8 @@ html:not(.dark) .owr-app.ow-sig .owq {
 
   /* Deal cards: white, one hairline; the chosen one in ink. */
   .owl-deal {
+    /* Room under the tag that hangs over the top edge, so it never sits on the amount. */
+    padding-block-start: 26px;
     border: 1px solid var(--sg-line);
     border-radius: 18px;
     background: #fff;
