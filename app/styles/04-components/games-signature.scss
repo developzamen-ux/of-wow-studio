@@ -1658,3 +1658,18 @@ html:not(.dark) .owr-app.ow-sig {
     }
   }
 }
+
+/* Desktop: the band spans the screen but its row lines up with the page's container
+   (logo over the banner's edge, the cart over its other edge), not the screen edges. */
+@media (min-width: 1024px) {
+  html:not(.dark) .owr-app.ow-sig .site-header__bar-inner {
+    max-inline-size: 1280px !important;
+    margin-inline: auto !important;
+    padding-inline: 10px !important;
+  }
+
+  /* The actions sat 30px in from the row's end; they now meet the banner's edge. */
+  html:not(.dark) .owr-app.ow-sig .site-header__actions {
+    margin-inline-end: 0 !important;
+  }
+}
