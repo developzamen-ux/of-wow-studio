@@ -141,5 +141,7 @@ export function upgradeFor(ladder: readonly LadderPack[], id: string): Upgrade |
   if (!next) return undefined;
   const cheaper = Math.round((1 - unitPrice(next) / unitPrice(current)) * 100);
   if (cheaper < 1) return undefined;
-  return { pack: next, extra: next.price - current.price, cheaper };
+  // In halalas, so 49.99 − 29.99 reads 20 and not 20.000000000000004.
+  const extra = Math.round((next.price - current.price) * 100) / 100;
+  return { pack: next, extra, cheaper };
 }

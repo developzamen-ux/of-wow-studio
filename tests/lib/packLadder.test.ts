@@ -79,6 +79,11 @@ describe('savings and upgrades', () => {
     expect(upgradeFor(flat, 'x')).toBeUndefined();
   });
 
+  it('gives the extra in whole halalas', () => {
+    const l = buildLadder([pack('x', '325 شدة', 29.99), pack('y', '660 شدة', 49.99), pack('z', '1320 شدة', 99.99)])!;
+    expect(upgradeFor(l, 'x')!.extra).toBe(20);
+  });
+
   it('skips a sold-out bigger pack', () => {
     const l = buildLadder([pack('x', '10 شدة', 1), pack('y', '20 شدة', 1.5, { out: true }), pack('z', '40 شدة', 3)])!;
     expect(upgradeFor(l, 'x')!.pack.id).toBe('z');

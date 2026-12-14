@@ -68,6 +68,10 @@ export function PackLadder({
   // Best saving first, so the gold «best» card leads the row.
   const deals = topDeals(ladder).sort((a, b) => packSaving(ladder, b) - packSaving(ladder, a));
   const best = Math.max(...deals.map((deal) => packSaving(ladder, deal)));
+  // «الأوفر» names one deal: when several save the same, each just reads «أوفر».
+  const bestId = deals.filter((deal) => packSaving(ladder, deal) === best).length === 1
+    ? deals.find((deal) => packSaving(ladder, deal) === best)?.id
+    : undefined;
   const upgrade = upgradeFor(ladder, pack.id);
   const last = ladder.length - 1;
   const step = (by: number) => {
@@ -88,13 +92,13 @@ export function PackLadder({
             <li key={deal.id}>
               <button
                 type="button"
-                className={packSaving(ladder, deal) === best ? 'owl-deal owl-deal--best' : 'owl-deal'}
+                className={deal.id === bestId ? 'owl-deal owl-deal--best' : 'owl-deal'}
                 aria-pressed={deal.id === pack.id}
                 onClick={() => setIndex(ladder.indexOf(deal))}
                 onPointerEnter={() => onPrefetch(deal.id)}
               >
                 <span className="owl-deal__tag">
-                  {packSaving(ladder, deal) === best ? t('games.ladder_best', 'الأوفر ·') : t('games.ladder_save', 'أوفر')}{' '}
+                  {deal.id === bestId ? t('games.ladder_best', 'الأوفر ·') : t('games.ladder_save', 'أوفر')}{' '}
                   <bdi dir="ltr">{amount(packSaving(ladder, deal))}%</bdi>
                 </span>
                 <strong className="owl-deal__amount">{amount(deal.amount)}</strong>

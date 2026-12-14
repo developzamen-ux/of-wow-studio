@@ -9,7 +9,7 @@ import { AddToCartForm } from '../product/AddToCartForm';
 import { BuyNowButton } from './BuyNowButton';
 import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
-import { PackLadder } from './PackLadder';
+import { PackLadder, amountText } from './PackLadder';
 import { buildLadder, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
@@ -422,7 +422,14 @@ export function QuickBuy({
     ? items.map((p) => p.name)
     : shortPackNames(items.map((p) => p.name));
   const nameById = new Map(items.map((p, i) => [String(p.id), shortNames[i]]));
-  const nameOf = (p: Product) => nameById.get(String(p.id)) ?? p.name;
+  // The store's "Arabic numerals" option: a pack named only by its size («325») is
+  // written in the same digits as the prices and the ladder around it.
+  const arabicDigits = Boolean(store?.settings?.arabic_numbers_enabled);
+  const sized = (name: string) => {
+    const bare = name.trim().replace(/,/g, '');
+    return /^\d+(?:\.\d+)?$/.test(bare) ? amountText(Number(bare), arabicDigits) : name;
+  };
+  const nameOf = (p: Product) => sized(nameById.get(String(p.id)) ?? p.name);
   // The ladder picker (setting `pack_picker`): only when every pack's short name holds
   // one size in the same unit; any other list keeps the grid.
   const ladder = ladderPicker(theme?.settings)
@@ -766,7 +773,7 @@ export function QuickBuy({
               <Image src={selected.image!.url} alt="" width={64} height={64} />
             )}
             <div>
-              <strong>{selected.name}</strong>
+              <strong>{sized(selected.name)}</strong>
               {(selected.subtitle || selected.promotion_title) && (
                 <span>{selected.subtitle || selected.promotion_title}</span>
               )}
