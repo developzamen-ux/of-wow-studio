@@ -636,9 +636,41 @@ html:not(.dark) .owr-app.ow-sig {
       font-size: 11px;
     }
 
+    /* Wide screens: the row spans the grid, each item an icon beside its two lines. */
     @media (min-width: 768px) {
-      max-inline-size: 720px;
-      margin-inline: auto;
+      gap: 0;
+      padding: 18px 8px;
+
+      li {
+        grid-template-columns: auto auto;
+        grid-template-rows: auto auto;
+        justify-content: center;
+        align-items: center;
+        column-gap: 14px;
+        text-align: start;
+
+        & + li {
+          border-inline-start: 1px solid var(--sg-line);
+        }
+      }
+
+      i {
+        grid-row: 1 / span 2;
+        inline-size: 48px;
+        block-size: 48px;
+        margin: 0;
+        border-radius: 14px;
+      }
+
+      b {
+        align-self: end;
+        font-size: 15px;
+      }
+
+      span {
+        align-self: start;
+        font-size: 12.5px;
+      }
     }
   }
 
