@@ -1673,3 +1673,52 @@ html:not(.dark) .owr-app.ow-sig {
     margin-inline-end: 0 !important;
   }
 }
+
+/* Wide screens: the page grows to 1440px, as عبادي does, instead of leaving a wide
+   empty margin on each side, and the home grows with it: bigger game tiles and a
+   taller banner. The header row keeps lining up with the page. */
+@media (min-width: 1500px) {
+  html:not(.dark) .owr-app.ow-sig {
+    .container,
+    .site-header__bar-inner {
+      max-inline-size: 1440px !important;
+    }
+
+    .owh__slide:not(.owh__slide--banner) {
+      min-block-size: 280px;
+      padding: 36px 40px;
+    }
+
+    .owh__slide .owh__title {
+      font-size: 36px !important;
+      line-height: 1.25;
+    }
+
+    .owh__slide .owh__desc {
+      font-size: 17px !important;
+    }
+
+    .owh__slide :is(.owh__cta, .owh-sig__cta) {
+      min-block-size: 48px;
+      padding-inline: 24px;
+      font-size: 15px;
+    }
+
+    .owg__grid {
+      gap: 28px 20px;
+    }
+
+    .owg__icon {
+      inline-size: min(100%, 148px);
+      border-radius: 28px;
+    }
+
+    .owg__name {
+      font-size: 14.5px;
+    }
+
+    .owg__head h2 {
+      font-size: 22px;
+    }
+  }
+}
