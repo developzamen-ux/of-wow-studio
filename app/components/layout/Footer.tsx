@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { SallaAppsIcons } from '@salla.sa/twilight-components-react/apps-icons';
 import { SallaContacts } from '@salla.sa/twilight-components-react/contacts';
 import { SallaSocial } from '@salla.sa/twilight-components-react/social';
@@ -291,13 +291,44 @@ export function storeOwnApps<T extends object>(apps: T | undefined | null): Part
  *  `footer_show_apps`: Salla fills `store.apps` with its own app links for stores that
  *  have no app of their own. Nothing shows -- not even the wrapping div -- when the
  *  store has neither link set. */
+type SdkConfig = { onReady?: () => Promise<unknown>; config?: { get?: (key: string) => unknown } };
+
+/** The store's app links as Salla's SDK has them (`salla.config` store.apps), once the SDK
+ *  is ready; null on the server and until then. */
+function useSdkStoreApps(): Record<string, string> | null {
+  const [apps, setApps] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    let live = true;
+    const sdk = (window as { salla?: SdkConfig }).salla;
+    const read = () => {
+      const value = (sdk?.config?.get?.('store') as { apps?: unknown } | undefined)?.apps;
+      if (live && value && typeof value === 'object') setApps(value as Record<string, string>);
+    };
+    void Promise.resolve(sdk?.onReady?.()).then(read, read);
+    return () => {
+      live = false;
+    };
+  }, []);
+  return apps;
+}
+
 function FooterApps({ className }: { className: string }) {
   const { store, theme } = useTwilight();
   const { t } = useTranslation();
   // The web component fills its light DOM before React hydrates the footer, a hydration error.
   const isClient = useIsClient();
-  if ((theme.settings as { footer_show_apps?: unknown } | undefined)?.footer_show_apps === false) return null;
-  const apps = storeOwnApps(store.apps);
+  // The signature look shows the store's own app as its design does; Salla's own app
+  // links never show (storeOwnApps), which is what the switch was there to hide.
+  if (
+    storeLook(theme.settings) !== 'signature' &&
+    (theme.settings as { footer_show_apps?: unknown } | undefined)?.footer_show_apps === false
+  )
+    return null;
+  // The engine's store data can lack the app links Salla's SDK carries (a store whose
+  // only app is on the App Store showed no download buttons): read both, the SDK once
+  // the page runs in the browser.
+  const sdkApps = useSdkStoreApps();
+  const apps = storeOwnApps(store.apps) ?? storeOwnApps(sdkApps);
   if (!apps) return null;
 
   return (
