@@ -10,15 +10,16 @@ import { BuyNowButton } from './BuyNowButton';
 import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackLadder, amountText } from './PackLadder';
+import { packAmount } from '../../lib/packLadder';
 import { buildLadder, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, buyWayFor, categoryNumber, installmentFor, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
+import { buildQuickBuyGroups, buyWayFor, categoryNumber, gameSections, payPair, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
 import { useEmptyWays } from '../../hooks/useEmptyWays';
 import { useSavedIds } from '../../hooks/useSavedIds';
 import { idFieldOf, playerIdFieldOf } from '../../lib/savedIds';
-import { shortPackNames } from '../../lib/packNames';
+import { cleanPackName, salesPromise, shortPackNames } from '../../lib/packNames';
 import { packUnits } from '../../lib/packUnits';
 import { isRegionSet, regionFlag } from '../../lib/regions';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
@@ -230,13 +231,22 @@ export function QuickBuy({
   // If the later pages fail, the first page shows as it is.
   const loadingPacks = loadingRegion || (loadingRest && !rest.data && !rest.isError);
   // Cheapest first, as a top-up store lists its packs; sold-out ones after the rest.
+  // No pack at price 0 (a placeholder, not a gift), and a copy («… (نسخة)») only once.
+  const seenPacks = new Set<string>();
   const allItems = (regionStep && regional.data ? regional.data.items : rest.data?.items?.length ? rest.data.items : products)
     .filter((p) => p.status !== 'hidden')
+    .filter((p) => priceOf(p) > 0)
+    .filter((p) => {
+      const key = `${cleanPackName(p.name)}|${priceOf(p)}`;
+      if (seenPacks.has(key)) return false;
+      seenPacks.add(key);
+      return true;
+    })
     .slice()
     .sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b)) || priceOf(a) - priceOf(b));
   // A category that mixes units (يلا لودو: gems and gold) asks which first, «ماس | ذهب»,
   // and lists that unit's packs alone: one ladder each instead of a grid of both.
-  const units = loadingPacks ? undefined : packUnits(shortPackNames(allItems.map((p) => p.name)));
+  const units = loadingPacks ? undefined : packUnits(shortPackNames(allItems.map((p) => cleanPackName(p.name))));
   const [unitKey, setUnitKey] = useState('');
   const activeUnit = units?.find((u) => u.key === unitKey) ?? units?.[0];
   const items = activeUnit ? activeUnit.indexes.map((i) => allItems[i]) : allItems;
@@ -281,6 +291,23 @@ export function QuickBuy({
   const emptyWays = useEmptyWays(quickBuyGroup(groups, currentId), currentId);
   // Player IDs kept per game: the buy ways of one game (top-up, codes…) share them.
   const idMemory = useSavedIds(quickBuyGroup(groups, currentId)?.name?.trim() || currentId);
+  // The other half of the pay step (the installment page from cash, the cash page from
+  // installment): its packs give the chosen amount's price there.
+  const earlyPair = payPair(quickBuyGroup(groups, currentId), currentId);
+  const twinId = earlyPair.cash && earlyPair.installment
+    ? (earlyPair.onInstallment ? earlyPair.cash.id : earlyPair.installment.id)
+    : '';
+  const twin = useQuery({
+    queryKey: ['games', 'twin-packs', twinId],
+    queryFn: async () => (await productApi.list({ source: 'categories', sourceValue: twinId })).items,
+    enabled: !!twinId,
+    staleTime: 5 * 60_000,
+  });
+  // The parts of this game the store sells («شحن · شعبية · براين روت · سيارات»).
+  const sectionsBar = useMemo(
+    () => gameSections(categories.data ?? [], currentId, storePath),
+    [categories.data, currentId, storePath]
+  );
   const details = useQuery({
     ...productApi.queries.detail(String(selected?.id ?? '')),
     enabled: !!selected && explicitlyPicked && !loadingPacks,
@@ -418,15 +445,7 @@ export function QuickBuy({
     locale
   );
   const idHelp = idHelpFor(theme?.settings, [currentId, category?.id != null ? String(category.id) : undefined], locale);
-  // The way this page sells in, and its installment page: the way the shopper is on, or
-  // the one whose installment page this is; the first way when neither.
-  const wayTab =
-    group?.tabs.find((tab) => tab.id === currentId) ??
-    group?.tabs.find((tab) => installmentFor(group, tab.id)?.id === currentId) ??
-    group?.tabs[0];
-  const installTab = group?.installments ? installmentFor(group, wayTab?.id) : group?.installment;
-  const onInstallment = !!installTab && installTab.id === currentId;
-  const cashTab = group?.installments ? wayTab : group?.tabs[0];
+  const { cash: cashTab, installment: installTab, onInstallment } = payPair(group, currentId);
   // A parent category (every game's cards under one roof) offers its sections, not
   // one long list of unrelated amounts.
   const subs = regionStep ? [] : sections;
@@ -434,7 +453,7 @@ export function QuickBuy({
   // unless the merchant keeps them (setting `pack_short_names`).
   const shortNames = (theme?.settings as { pack_short_names?: unknown } | undefined)?.pack_short_names === false
     ? items.map((p) => p.name)
-    : shortPackNames(items.map((p) => p.name));
+    : shortPackNames(items.map((p) => cleanPackName(p.name)));
   const nameById = new Map(items.map((p, i) => [String(p.id), shortNames[i]]));
   // The store's "Arabic numerals" option: a pack named only by its size («325») is
   // written in the same digits as the prices and the ladder around it.
@@ -464,9 +483,19 @@ export function QuickBuy({
   // its details once loaded (custom form, options), the list entry until then.
   const buy = productProfile(details.data ?? selected);
   const fulfilment = fulfilmentOf(buy, way.fulfilment);
+  const amountOf = (p: Product) => packAmount(cleanPackName(p.name))?.amount;
+  const chosenAmount = selected ? amountOf(selected) : undefined;
+  const twinPack = chosenAmount
+    ? (twin.data ?? []).find((p) => amountOf(p) === chosenAmount && priceOf(p) > 0 && !isSoldOut(p))
+    : undefined;
+  const twinPrice = twinPack ? priceOf(twinPack) : undefined;
+  // A tab named by its unit («ماس») is still the cash way in the pay step.
+  const cashLabel = cashTab && /^(?:ماس|ذهب)$/.test(cashTab.label) ? t('games.qb_cash', 'كاش') : cashTab?.label;
+  // The delivery promise every pack name repeated («الشحن في 30 ثانيه») is said here once.
+  const promise = salesPromise(items.map((p) => p.name));
   const heroLine = allSoldOut
     ? t('games.qb_all_out_soon', 'نفذت الكمية حاليًا، ترجع قريب.')
-    : way.note;
+    : [way.note, promise].filter(Boolean).join(' ');
   // The ID tip belongs to a pack the shopper must type an ID for, nothing else.
   // A field alone is no proof of a top-up: the merchant's direct way or ID-help picture says so.
   const asksForId = buy.fields.length > 0 && (fulfilment === 'direct' || !!idHelp.image);
@@ -511,6 +540,20 @@ export function QuickBuy({
       setFolded(true);
     }
   };
+
+  const sectionNav = sectionsBar.sections.length > 1 && (
+    <nav className="owq-sections" aria-label={t('games.qb_sections', 'أقسام اللعبة')}>
+      {sectionsBar.sections.map((sec) =>
+        sec.id === sectionsBar.current ? (
+          <span key={sec.id} className="owq-sections__item is-active" aria-current="page">{sec.label}</span>
+        ) : (
+          <CategoryLink key={sec.id} embedded={embedded} id={sec.id} to={sec.url} className="owq-sections__item">
+            {sec.label}
+          </CategoryLink>
+        )
+      )}
+    </nav>
+  );
 
   const methodTabs = (group && group.tabs.length > 1 && !onInstallment) && (
     <nav className="owq-tabs" aria-label={t('games.qb_ways', 'طريقة الشحن')}>
@@ -606,6 +649,7 @@ export function QuickBuy({
             {t('games.qb_change', 'تغيير')}
           </button>
         )}
+        {embedded && !subs.length && sectionNav}
         {embedded && !subs.length && methodTabs}
       </header>
 
@@ -624,6 +668,7 @@ export function QuickBuy({
         </nav>
       ) : (
       <div className="owq-layout">
+        {!embedded && sectionNav}
         {!embedded && methodTabs}
 
         {regionPicker}
@@ -753,12 +798,12 @@ export function QuickBuy({
             <div className="owq-pay">
               {onInstallment ? (
                 <CategoryLink embedded={embedded} id={cashTab.id} to={cashTab.url} className="owq-pay__item">
-                  <strong>{cashTab.label}</strong>
-                  <span>{t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
+                  <strong>{cashLabel}</strong>
+                  <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_full', 'تدفع المبلغ كامل')}</> : t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </CategoryLink>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
-                  <strong>{cashTab.label}</strong>
+                  <strong>{cashLabel}</strong>
                   <span>{t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </span>
               )}
@@ -769,6 +814,7 @@ export function QuickBuy({
               ) : (
                 <CategoryLink embedded={embedded} id={installTab.id} to={installTab.url} className="owq-pay__item">
                   <strong>{installTab.label}</strong>
+                  {twinPrice != null && <span>{format(twinPrice)} · {t('games.qb_pay_split', 'على دفعات')}</span>}
                 </CategoryLink>
               )}
             </div>

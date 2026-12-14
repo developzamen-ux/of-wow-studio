@@ -55,3 +55,43 @@ export function shortPackNames(names: readonly string[]): string[] {
   if (new Set(short).size !== new Set(full).size) return full;
   return short;
 }
+
+
+/**
+ * Sales words stores put in every pack's name («- خصم رائع والشحن في 30 ثانيه»,
+ * «- كاش - باقل سعر - ببجي», «تقسيط تابي وتمارا»), which the page says once instead.
+ */
+const SALES_TAILS: RegExp[] = [
+  /خصم\s+رائع/g,
+  /و?الشحن\s+(?:في|خلال)\s+\d+\s*(?:ثانيه|ثانية|ثواني|ثوان|دقيقه|دقيقة|دقائق)/g,
+  /(?:ال)?تسليم\s+(?:في\s+ثواني|فوري)(?:\s*\.{2,}|…)?/g,
+  /ب[اأ]قل\s+سعر/g,
+  /ارخص\s+سعر/g,
+  /(?:^|[\s\-–—|])(?:تقسيط|بالتقسيط|[اأ]قساط)(?:\s+(?:تابي|تمارا|وتمارا|و?امكان|و?مدفوع|و))*\s*(?=$|[\s\-–—|])/g,
+  /(?:^|[\s\-–—|])كاش(?=$|[\s\-–—|])/g,
+  /\((?:نسخه|نسخة)\)/g,
+  /\s*\.{2,}\s*$/g,
+];
+
+/** A pack name without its sales words or stray dashes; the name as written if nothing is left. */
+export function cleanPackName(name: string): string {
+  let s = String(name ?? '');
+  for (const re of SALES_TAILS) s = s.replace(re, ' ');
+  s = s
+    .replace(/(?:\s*[-–—|]\s*){2,}/g, ' - ')
+    .replace(/^[\s\-–—|.]+|[\s\-–—|.]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // «325 شدة ببجي - ببجي»: a tail that only repeats a word of the name goes.
+  const tail = /\s+[-–—|]\s+([^-–—|]+)$/.exec(s);
+  if (tail && s.slice(0, tail.index).split(/\s+/).includes(tail[1].trim())) s = s.slice(0, tail.index).trim();
+  return s || String(name ?? '').trim();
+}
+
+/** The delivery promise most pack names carry («الشحن في 30 ثانيه»), said once: «الشحن خلال ٣٠ ثانية». */
+export function salesPromise(names: readonly string[]): string | undefined {
+  const seconds = names.map((n) => /الشحن\s+(?:في|خلال)\s+(\d+)\s*(?:ثانيه|ثانية|ثواني|ثوان)/.exec(String(n))?.[1]);
+  const first = seconds.find(Boolean);
+  if (!first || seconds.filter((x) => x === first).length * 2 < names.length) return undefined;
+  return `الشحن خلال ${first} ثانية`;
+}

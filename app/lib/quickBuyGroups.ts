@@ -190,6 +190,21 @@ export function quickBuyGroup(groups: QuickBuyGroup[], categoryId: unknown): Qui
   );
 }
 
+/**
+ * The cash page and the installment page of the way a page sells in, and whether the
+ * page is the installment one. The way is the tab the page is, or the one whose
+ * installment page it is; the first way when neither.
+ */
+export function payPair(group: QuickBuyGroup | undefined, currentId: string) {
+  const wayTab =
+    group?.tabs.find((tab) => tab.id === currentId) ??
+    group?.tabs.find((tab) => installmentFor(group, tab.id)?.id === currentId) ??
+    group?.tabs[0];
+  const installment = group?.installments ? installmentFor(group, wayTab?.id) : group?.installment;
+  const cash = group?.installments ? wayTab : group?.tabs[0];
+  return { cash, installment, onInstallment: !!installment && installment.id === currentId };
+}
+
 /** The installment page paired with a way (tab) of the group, if it has one. */
 export function installmentFor(group: QuickBuyGroup | undefined, tabId: string | undefined): QuickBuyTab | undefined {
   if (!group || !tabId) return undefined;
@@ -236,60 +251,92 @@ const hasWayRows = (ways: unknown, index: Map<string, GroupableCategory>) =>
 
 type WayKind = 'direct' | 'code' | 'plain';
 
-const INSTALLMENT = /(?:^|[\s\-–—|/])(?:تقسيط|بالتقسيط)(?=$|[\s\-–—|/])/;
+const INSTALLMENT = /(?:^|[\s\-–—|/])(?:تقسيط|بالتقسيط|[اأ]قساط)(?=$|[\s\-–—|/])/;
 const DIRECT = /نشحنها\s*لك|نشحن\s*لك|شحن\s*مباشر/;
 const SELF = /اشحنها\s*بنفسك/;
 const CODES = /(?:^|\s)(?:ا|أ)كواد(?=$|\s)|(?:^|\s)pins?(?=$|\s)/i;
+/** «كاش»: the full-price twin of an installment page; it says nothing else. */
+const CASH = /(?:^|[\s\-–—|/])(?:كاش|نقدا|نقدًا)(?=$|[\s\-–—|/])/;
+/** Units a game sells in, when the store splits them into categories («يلا لودو - ذهب»). */
+const UNITS: Array<[RegExp, string]> = [
+  [/(?:^|[\s\-–—|/])(?:ال)?[اأإ]?ل?ماس(?:ه|ة|ات)?(?=$|[\s\-–—|/])/, 'ماس'],
+  [/(?:^|[\s\-–—|/])(?:ال)?ذهب(?=$|[\s\-–—|/])/, 'ذهب'],
+];
+/** Short names stores use for a game, folded to the name the others use. */
+const GAME_ALIASES: Record<string, string> = { لودو: 'يلا لودو' };
+
+export interface CategoryNameReading {
+  game: string;
+  kind: WayKind;
+  installment: boolean;
+  /** «ماس» or «ذهب» when the category holds one unit of the game. */
+  unit?: string;
+}
 
 /**
  * What a category's own name says about how it sells: the way (top-up by ID, codes,
- * or plain), whether it is the installment page, and the game it is for, with those
- * words, Latin aliases («Sawa Play», «Pubg Pins») and a leading «شحن» or «لعبة» left out.
+ * or plain), whether it is the installment page, the unit it holds, and the game it is
+ * for, with those words, «كاش», Latin aliases («Sawa Play», «Pubg Pins») and a
+ * leading «شحن» or «لعبة» left out.
  */
-export function readCategoryName(name: string): { game: string; kind: WayKind; installment: boolean } {
+export function readCategoryName(name: string): CategoryNameReading {
   const installment = INSTALLMENT.test(name);
   const kind: WayKind = DIRECT.test(name) ? 'direct' : SELF.test(name) || CODES.test(name) ? 'code' : 'plain';
-  const game = searchKey(
-    name
-      .replace(new RegExp(INSTALLMENT.source, 'g'), ' ')
-      .replace(new RegExp(DIRECT.source, 'g'), ' ')
-      .replace(new RegExp(SELF.source, 'g'), ' ')
-      .replace(new RegExp(CODES.source, 'gi'), ' ')
-      .replace(/[A-Za-z][A-Za-z0-9 .'&+]*/g, ' ')
-  )
-    .replace(/^(?:شحن|لعبه)\s+/, '')
-    .trim();
-  return { game, kind, installment };
+  let rest = name
+    .replace(new RegExp(INSTALLMENT.source, 'g'), ' ')
+    .replace(new RegExp(DIRECT.source, 'g'), ' ')
+    .replace(new RegExp(SELF.source, 'g'), ' ')
+    .replace(new RegExp(CODES.source, 'gi'), ' ')
+    .replace(new RegExp(CASH.source, 'g'), ' ')
+    .replace(/[A-Za-z][A-Za-z0-9 .'&+]*/g, ' ');
+  let unit: string | undefined;
+  for (const [re, label] of UNITS) {
+    const without = rest.replace(new RegExp(re.source, 'g'), ' ');
+    if (without !== rest && searchKey(without)) {
+      unit = label;
+      rest = without;
+      break;
+    }
+  }
+  let game = searchKey(rest).replace(/^(?:شحن|لعبه)\s+/, '').trim();
+  game = GAME_ALIASES[game] ?? game;
+  return unit ? { game, kind, installment, unit } : { game, kind, installment };
 }
 
 /** The tab label a way gets when the merchant named none. */
 const KIND_LABEL: Record<WayKind, string> = { direct: 'نشحنها لك', code: 'أكواد', plain: 'شحن' };
 const KIND_ORDER: Record<WayKind, number> = { direct: 0, code: 1, plain: 2 };
+const UNIT_ORDER = ['ماس', 'ذهب'];
 
 /** A way's tab label and delivery line read from its category name (no `buy_ways`). */
 export function autoBuyWay(name: string): BuyWay {
-  const { kind, installment } = readCategoryName(name);
+  const { kind, installment, unit } = readCategoryName(name);
   if (installment) return { note: 'ادفعها على دفعات.', label: 'تقسيط' };
   if (kind === 'direct') return { fulfilment: 'direct', note: 'عطنا الآيدي ونشحنها لحسابك.', label: KIND_LABEL.direct };
   if (kind === 'code') {
     return { fulfilment: 'code', note: 'كود تشحنه بنفسك أو تهديه.', label: SELF.test(name) ? 'اشحنها بنفسك' : KIND_LABEL.code };
   }
-  return {};
+  return unit ? { label: unit } : {};
 }
+
+/** «شدات ببجي» → «ببجي»: the currency word a store may or may not put in a game's name. */
+const CURRENCY = /^(?:شدات|شده)\s+/;
 
 /**
  * The store's categories grouped by game from their names alone, for a store that set
  * no `buy_ways`. Only categories without sub-categories count (a parent lists its
  * sections). A game gets a group when it sells in two ways or more, or has an
- * installment page: each way is a tab, and each installment page pairs with the way
- * it names («يلا لودو - اشحنها بنفسك - تقسيط» with «يلا لودو - اشحنها بنفسك»), or with
- * the first way when it names none.
+ * installment page. Ways differ by how they deliver («نشحنها لك | أكواد») or by the
+ * unit they hold («ماس | ذهب»); the tab says whichever differs. Each installment page
+ * pairs with the way of its unit and kind («يلا لودو - ذهب - تقسيط» with «يلا لودو -
+ * ذهب»), or with the first way. An installment page whose cash twin drops the currency
+ * word («تقسيط شدات ببجي» beside «نشحنها لك ببجي») joins it.
  */
 export function autoQuickBuyGroups(
   categories: GroupableCategory[],
   toPath: (url: string) => string = (u) => u
 ): QuickBuyGroup[] {
-  type Entry = { tab: QuickBuyTab; kind: WayKind; installment: boolean; order: number };
+  type Entry = { tab: QuickBuyTab; kind: WayKind; installment: boolean; unit?: string; order: number };
   const games = new Map<string, Entry[]>();
   let order = 0;
   const walk = (list: GroupableCategory[] | null | undefined) => {
@@ -305,22 +352,64 @@ export function autoQuickBuyGroups(
       if (!read.game) continue;
       const entries = games.get(read.game) ?? [];
       const label = read.installment ? 'تقسيط' : autoBuyWay(name).label ?? KIND_LABEL[read.kind];
-      entries.push({ tab: { id, label, url: toPath(c.url) }, kind: read.kind, installment: read.installment, order: order++ });
+      entries.push({ tab: { id, label, url: toPath(c.url) }, kind: read.kind, installment: read.installment, unit: read.unit, order: order++ });
       games.set(read.game, entries);
     }
   };
   walk(categories);
 
+  // Installment pages alone under a name with the currency word join the game without it.
+  for (const [game, entries] of [...games]) {
+    if (entries.some((e) => !e.installment) || !CURRENCY.test(game)) continue;
+    const bare = games.get(game.replace(CURRENCY, ''));
+    if (!bare?.some((e) => !e.installment)) continue;
+    bare.push(...entries);
+    games.delete(game);
+  }
+
   const groups: QuickBuyGroup[] = [];
   for (const [game, entries] of games) {
     const ways = entries
       .filter((e) => !e.installment)
-      .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.order - b.order);
+      .sort(
+        (a, b) =>
+          KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
+          UNIT_ORDER.indexOf(a.unit ?? '') - UNIT_ORDER.indexOf(b.unit ?? '') ||
+          a.order - b.order
+      );
+    if (!ways.length) continue;
+    // One way without a unit beside one with: it holds the other unit («يلا لودو» of
+    // gold beside «لودو ألماس»).
+    const known = new Set(ways.map((w) => w.unit).filter(Boolean));
+    const unitless = ways.filter((w) => !w.unit);
+    if (known.size === 1 && unitless.length === 1) {
+      const other = UNIT_ORDER.find((u) => !known.has(u));
+      if (other) unitless[0].unit = other;
+      ways.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || UNIT_ORDER.indexOf(a.unit ?? '') - UNIT_ORDER.indexOf(b.unit ?? ''));
+    }
+    // The same for installment pages: one without a unit beside one with.
+    const plans = entries.filter((e) => e.installment);
+    const planUnits = new Set(plans.map((e) => e.unit).filter(Boolean));
+    const planless = plans.filter((e) => !e.unit);
+    if (planUnits.size === 1 && planless.length === 1) planless[0].unit = UNIT_ORDER.find((u) => !planUnits.has(u));
+    // Each way its own unit: the unit is the tab («ماس | ذهب»). Else the way, and the
+    // unit beside it where units differ too.
+    const units = ways.map((w) => w.unit);
+    const unitTabs = units.every(Boolean) && new Set(units).size === ways.length && ways.length > 1;
+    const byUnit = new Set(units.map((u) => u ?? '')).size > 1;
+    for (const w of ways) {
+      const label = unitTabs ? w.unit! : byUnit && w.unit && w.tab.label !== w.unit ? `${w.tab.label} · ${w.unit}` : w.tab.label;
+      w.tab = { ...w.tab, label };
+    }
     // Two pages of the same way would be two tabs with one name: not a game we can read.
-    if (!ways.length || new Set(ways.map((w) => w.tab.label)).size !== ways.length) continue;
+    if (new Set(ways.map((w) => w.tab.label)).size !== ways.length) continue;
     const installments: Record<string, QuickBuyTab> = {};
     for (const e of entries.filter((x) => x.installment)) {
-      const way = ways.find((w) => w.kind === e.kind) ?? ways[0];
+      const way =
+        ways.find((w) => w.unit && w.unit === e.unit && w.kind === e.kind) ??
+        ways.find((w) => w.unit && w.unit === e.unit) ??
+        ways.find((w) => w.kind === e.kind && !e.unit) ??
+        ways[0];
       if (!installments[way.tab.id]) installments[way.tab.id] = e.tab;
     }
     if (ways.length < 2 && !Object.keys(installments).length) continue;
@@ -328,4 +417,71 @@ export function autoQuickBuyGroups(
     groups.push({ name: game, tabs, installment: installments[tabs[0].id] ?? Object.values(installments)[0], installments });
   }
   return groups;
+}
+
+/** Words that name a part of a game's shop, not the game («شعبية ببجي», «سيارات ببجي»). */
+const SECTION = /^(شدات|شده|شعبيه|سيارات|بدلات|خدمات|بطاقات|براين روت|عملات|مجوهرات|جواهر)\s+/;
+/** Parts that stores sell under their own name, by the game they belong to. */
+const SECTION_GAMES: Record<string, [string, string]> = { 'براين روت': ['ببجي', 'براين روت'], 'بدلات اكس': ['ببجي', 'بدلات'] };
+
+export interface GameSection {
+  label: string;
+  id: string;
+  url: string;
+}
+
+/**
+ * The parts of the game a category belongs to («شدات · شعبية · براين روت · سيارات»),
+ * from the store's category names: each part is the first way of its group, its label
+ * the part's word as the store wrote it (the game's own top-up: «شحن»). Fewer than two
+ * parts: none.
+ */
+export function gameSections(
+  categories: GroupableCategory[],
+  currentId: string,
+  toPath: (url: string) => string = (u) => u
+): { current?: string; sections: GameSection[] } {
+  const groups = autoQuickBuyGroups(categories, toPath);
+  const families = new Map<string, Array<GameSection & { key: string; ids: string[] }>>();
+  const seen = new Set<string>();
+  const add = (key: string, tab: QuickBuyTab, ids: string[]) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const alias = SECTION_GAMES[key];
+    const m = SECTION.exec(key);
+    const family = alias ? alias[0] : m ? key.slice(m[0].length) : key;
+    const word = alias ? alias[1] : m ? m[1] : '';
+    const label = !word || word === 'شدات' || word === 'شده' ? 'شحن' : word === 'شعبيه' ? 'شعبية' : word;
+    const list = families.get(family) ?? [];
+    if (list.some((s) => s.label === label)) return;
+    list.push({ key, label, id: tab.id, url: tab.url, ids });
+    families.set(family, list);
+  };
+  for (const g of groups) {
+    const ids = [...g.tabs, ...Object.values(g.installments ?? {}), ...(g.installment ? [g.installment] : [])].map((t) => t.id);
+    if (g.name && g.tabs[0]) add(g.name, g.tabs[0], ids);
+  }
+  // Single categories (one way, no installment) are parts too.
+  const walk = (list: GroupableCategory[] | null | undefined) => {
+    for (const c of list ?? []) {
+      if (c.sub_categories?.length) {
+        walk(c.sub_categories);
+        continue;
+      }
+      const id = categoryNumber(c);
+      if (!id || !c.url) continue;
+      const read = readCategoryName(String(c.name ?? ''));
+      if (read.game && !read.installment) add(read.game, { id, label: '', url: toPath(c.url) }, [id]);
+    }
+  };
+  walk(categories);
+  for (const list of families.values()) {
+    const here = list.find((s) => s.ids.includes(currentId));
+    if (here && list.length > 1) {
+      // The game's own top-up first, then the parts as the store lists them.
+      const sections = [...list.filter((s) => s.label === 'شحن'), ...list.filter((s) => s.label !== 'شحن')];
+      return { current: here.id, sections: sections.map(({ label, id, url }) => ({ label, id, url })) };
+    }
+  }
+  return { sections: [] };
 }

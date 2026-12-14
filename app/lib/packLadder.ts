@@ -33,7 +33,20 @@ const toAscii = (s: string) =>
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 
-const NUMBER = /\d[\d,٬.]*\s*[kK]?/g;
+/** One number as stores write it: 1,463,320 · 1.463.320 · 68.500 · 10M · 500K · M10. */
+const NUMBER = /(?:[kKmM]\s?)?\d[\d,٬.]*(?:\s?[kKmM](?![a-zA-Z]))?/g;
+/** Arabic words that multiply the number before them. */
+const SCALE_WORDS: Array<[RegExp, number]> = [
+  [/^\s*(?:مليون|ملايين)(?=$|\s)/, 1e6],
+  [/^\s*(?:ال[فاآ]|[اأآ]لف|آلاف|الاف)(?=$|\s)/, 1e3],
+];
+
+/** «68.500» and «1.463.320» are thousands; «29.99» and «10.5» are fractions. */
+const toNumber = (raw: string) => {
+  const digits = raw.replace(/[,٬]/g, '');
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(digits)) return Number(digits.replace(/\./g, ''));
+  return /^\d+(\.\d+)?$/.test(digits) ? Number(digits) : NaN;
+};
 
 /** The single number of a pack name and the words around it, or nothing. */
 export function packAmount(name: string): { amount: number; unit: string } | undefined {
@@ -41,12 +54,22 @@ export function packAmount(name: string): { amount: number; unit: string } | und
   const found = text.match(NUMBER);
   if (!found || found.length !== 1) return undefined;
   const raw = found[0].replace(/\s+/g, '');
-  const thousands = /k$/i.test(raw);
-  const digits = raw.replace(/k$/i, '').replace(/[,٬]/g, '');
-  if (!/^\d+(\.\d+)?$/.test(digits)) return undefined;
-  const amount = Number(digits) * (thousands ? 1000 : 1);
+  const scale = /[mM]/.test(raw) ? 1e6 : /[kK]/.test(raw) ? 1e3 : 1;
+  let amount = toNumber(raw.replace(/[kKmM]/g, '')) * scale;
+  let after = text.slice(text.indexOf(found[0]) + found[0].length);
+  if (scale === 1) {
+    for (const [re, by] of SCALE_WORDS) {
+      const m = re.exec(after);
+      if (m) {
+        amount *= by;
+        after = after.slice(m[0].length);
+        break;
+      }
+    }
+  }
   if (!(amount > 0)) return undefined;
-  const unit = text.replace(found[0], ' ').replace(/\s+/g, ' ').trim();
+  const before = text.slice(0, text.indexOf(found[0]));
+  const unit = `${before} ${after}`.replace(/\s+/g, ' ').trim();
   return { amount, unit };
 }
 

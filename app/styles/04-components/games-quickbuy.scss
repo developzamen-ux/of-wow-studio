@@ -325,7 +325,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   .owq {
     padding-block-start: 0;
 
-    nav[aria-label]:not(.owq-tabs):not(.owq-subs),
+    nav[aria-label]:not(.owq-tabs):not(.owq-subs):not(.owq-sections),
     .breadcrumb,
     salla-breadcrumb {
       display: none;
@@ -2820,4 +2820,38 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 /* «ماس | ذهب»: the unit step sits inside the pack card, under its heading. */
 .owq-units {
   margin-block: 2px 14px;
+}
+
+/* A game's parts («شحن · شعبية · براين روت · سيارات»): chips above the ways. */
+.owq-sections {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &__item {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 40px;
+    padding-inline: 16px;
+    border: 1px solid var(--owq-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--owq-ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+
+    &.is-active {
+      border-color: var(--owq-ink);
+      background: var(--owq-ink);
+      color: #fff;
+    }
+  }
 }
