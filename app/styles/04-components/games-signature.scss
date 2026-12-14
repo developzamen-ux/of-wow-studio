@@ -1618,3 +1618,43 @@ html:not(.dark) .owr-app.ow-sig {
     box-shadow: 0 0 0 2px #140a30;
   }
 }
+
+/* The name and its line show beside the mark at every width, not only on phones. */
+html:not(.dark) .owr-app.ow-sig {
+  .site-header__brand {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .owr-brand-text {
+    display: block;
+  }
+
+  .owr-brand-slogan {
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    /* The search takes what is left; the brand keeps its own width. */
+    .site-header__bar-inner > .site-header__brand {
+      flex: none !important;
+      inline-size: auto !important;
+      min-inline-size: max-content !important;
+      overflow: visible;
+    }
+
+    .site-header__brand .owr-brand-text {
+      inline-size: auto;
+      overflow: visible;
+    }
+
+    .owr-brand-text {
+      font-size: 21px;
+    }
+
+    .owr-brand-slogan {
+      font-size: 12.5px;
+    }
+  }
+}
