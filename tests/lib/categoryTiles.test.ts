@@ -24,6 +24,19 @@ describe('category artwork', () => {
   });
 });
 
+describe('catch-all category', () => {
+  it('leaves out «جميع المنتجات» and its spellings, keeping the game tiles', () => {
+    const tiles = categoryTiles([
+      { name: 'جميع المنتجات', url: '/category/yAalab' },
+      { name: ' كل  المنتجات ', url: '/c20' },
+      { name: 'All Products', url: '/c21' },
+      { name: 'شدات ببجي', url: '/c22' },
+      { name: 'منتجات ببجي', url: '/c23' },
+    ]);
+    expect(tiles.map((t) => t.name)).toEqual(['شدات ببجي', 'منتجات ببجي']);
+  });
+});
+
 describe('matchingTiles', () => {
   const tiles = [
     { name: 'تقسيط بطاقات ايتونز', url: '/c1' },

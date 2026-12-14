@@ -6,6 +6,14 @@ const categoryImage = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() && !/\/themes\/default\/|\/placeholder\.[^/?]+(?:[?#]|$)/i.test(value)
     ? value : undefined;
 
+/**
+ * A catch-all category («جميع المنتجات») holds every product: as a tile it is a blank
+ * letter that leads nowhere a game tile doesn't. Left out of the tiles; the store's
+ * all-products page stays reachable from its menu.
+ */
+const CATCH_ALL = new Set(['جميع المنتجات', 'كل المنتجات', 'كافة المنتجات', 'all products']);
+const isCatchAll = (name: string) => CATCH_ALL.has(name.replace(/\s+/g, ' ').toLowerCase());
+
 export interface CategoryTile {
   image?: string;
   name: string;
@@ -35,7 +43,7 @@ export interface CategoryTileOptions {
  * The store's categories as tiles: every leaf category is a tile and its parent's
  * name is its chip. Nothing is guessed from a category's name: no badge, no kind;
  * a badge is the merchant's to write on a tile they pick. Empty sections (when the
- * API says so) are left out, and with `withImageOnly` so are those without a picture.
+ * API says so) and a catch-all «جميع المنتجات» are left out, and with `withImageOnly` so are those without a picture.
  */
 export function categoryTiles(
   categories: TileSource[],
@@ -46,7 +54,7 @@ export function categoryTiles(
   const seen = new Set<string>();
   const add = (c: TileSource, group?: string, keywords?: string) => {
     const name = String(c.name ?? '').trim();
-    if (!name || !c.url || c.products_count === 0) return;
+    if (!name || !c.url || c.products_count === 0 || isCatchAll(name)) return;
     const id = categoryNumber(c) || undefined;
     const image = categoryImage(c.image);
     if (options.withImageOnly && !image) return;
