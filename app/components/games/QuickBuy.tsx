@@ -2,6 +2,7 @@ import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumb, Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useMoney } from '../../hooks/useMoney';
+import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { product as productApi, parseNextPageToken } from '@salla.sa/twilight-theme-engine/api/product';
 import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
@@ -182,6 +183,7 @@ export function QuickBuy({
   embedded,
 }: ProductListLoaderData & { embedded?: EmbeddedQuickBuy }) {
   const { format } = useMoney();
+  const openSearch = useOpenSearch();
   const { theme, store } = useTwilight();
   const { t, locale } = useTranslation();
   const category = source.entity as Category | undefined;
@@ -544,6 +546,20 @@ export function QuickBuy({
   const idOption = productDetails
     ? (asksForId ? idFieldOf(productDetails.options) : undefined) ?? playerIdFieldOf(productDetails.options)
     : undefined;
+  // The ID field as Abady words it: «آيدي اللاعب» over «اكتب أو الصق الآيدي», without
+  // the merchant's long label and its repeated hint.
+  const idLabel = t('games.qb_id_label', 'آيدي اللاعب');
+  const idPlaceholder = t('games.qb_id_placeholder', 'اكتب أو الصق الآيدي');
+  const formProduct = useMemo(() => {
+    const data = details.data;
+    if (!data || !idOption || !Array.isArray(data.options)) return data;
+    return {
+      ...data,
+      options: data.options.map((o) =>
+        o && String(o.id) === idOption ? { ...o, name: idLabel, placeholder: idPlaceholder, description: '' } : o
+      ),
+    } as typeof data;
+  }, [details.data, idOption, idLabel, idPlaceholder]);
   const variant = nativePack?.product === productDetails
     ? variants.find((p) => p.valueId === nativePack?.value)
     : undefined;
@@ -628,15 +644,6 @@ export function QuickBuy({
     </nav>
   );
 
-  /** The phone's share sheet, or the link copied where there is none. */
-  const sharePage = () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      navigator.share({ title, url }).catch(() => undefined);
-    } else {
-      navigator.clipboard?.writeText(url).then(() => (window as { salla?: { notify?: { success?: (m: string) => void } } }).salla?.notify?.success?.(t('games.link_copied', 'تم نسخ الرابط')));
-    }
-  };
 
   return (
     <div className={`owq${embedded ? ' owq--embedded' : ' container'}${showPanel ? ' owq--show-panel' : ''}`}>
@@ -655,10 +662,10 @@ export function QuickBuy({
         <button
           type="button"
           className="owq-topbar__btn owq-topbar__btn--end"
-          aria-label={t('games.share', 'مشاركة')}
-          onClick={sharePage}
+          aria-label={t('games.search', 'بحث')}
+          onClick={openSearch}
         >
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
         </button>
         <Link to="/cart" className="owq-topbar__btn" aria-label={t('games.cart', 'السلة')}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7A2 2 0 0 1 6.5 19Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
@@ -695,6 +702,14 @@ export function QuickBuy({
               </>
             ))}
           </p>
+          {/* The phone's gold line under the name, as Abady writes it. */}
+          {!embedded && (
+            <p className="owq-hero__tag">
+              {/كود|اكواد|أكواد|code/i.test(title)
+                ? t('games.qb_tag_codes', 'كود يوصلك بعد الدفع مباشرة')
+                : t('games.qb_tag_direct', 'على آيديك بسرعة صاروخية')}
+            </p>
+          )}
           {!subs.length && !multi && explicitlyPicked && !folded && !allSoldOut && !loadingPacks && !isSoldOut(selected) && (
             <p className="owq-hero__pick" aria-live="polite">
               <span className="owq-hero__pick-what">{what}</span>
@@ -976,7 +991,7 @@ export function QuickBuy({
               aria-busy={updating}
               inert={updating || undefined}
             >
-              <AddToCartForm key={String(details.data.id)} product={details.data} />
+              <AddToCartForm key={String(details.data.id)} product={formProduct ?? details.data} />
             </div>
             {!isSoldOut(selected) && (
               <FormSavedIds

@@ -262,5 +262,9 @@
   "games.qb_way_codes": "Code sent after paying",
   "games.qb_way_direct": "Straight to your ID",
   "games.qb_pick_short": "Pack.",
-  "games.qb_pick_ask": "How much?"
+  "games.qb_pick_ask": "How much?",
+  "games.qb_tag_codes": "Code sent right after paying",
+  "games.qb_tag_direct": "Straight to your ID, fast",
+  "games.qb_id_label": "Player ID",
+  "games.qb_id_placeholder": "Type or paste the ID"
 }

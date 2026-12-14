@@ -451,3 +451,178 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
   }
 }
+
+/* =========================================================================
+   Abady's phone pack page, measured off his screen: a flat navy bar with
+   outlined round buttons (back / search / cart), the name at 16px with a
+   gold «على آيديك بسرعة صاروخية» under it, «طريقة الدفع» as a small grey
+   label, and «مطلوب» right after the ID label.
+   ========================================================================= */
+.owq-hero__tag {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+    .owq-topbar {
+      background: #201747;
+
+      &__btn {
+        inline-size: 34px;
+        block-size: 34px;
+        border: 1px solid rgb(255 255 255 / 0.22);
+        background: transparent;
+      }
+
+      .ow-bolt {
+        display: none;
+      }
+    }
+
+    .owq-hero__img {
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+
+    .owq-hero__title {
+      font-size: 16px;
+    }
+
+    .owq-hero__desc {
+      display: none;
+    }
+
+    .owq-hero__tag {
+      display: block;
+      margin: 2px 0 0;
+      overflow: hidden;
+      color: #ffc72c;
+      font-size: 11px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &::before {
+        content: '';
+        display: inline-block;
+        inline-size: 8px;
+        block-size: 11px;
+        margin-inline-end: 4px;
+        vertical-align: -1px;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='29 12 22 42'%3E%3Cpath d='M50 13H39l-8 20h7l-8 19 20-25h-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+    }
+
+    #owq-pay {
+      margin-block-end: 8px;
+      color: #6b6880;
+      font-size: 13px;
+      font-weight: 700;
+
+      .owq-step__n {
+        display: none;
+      }
+    }
+
+    .owq-form .s-product-options-option-label {
+      display: block;
+
+      b {
+        display: inline;
+        font-size: 14px;
+      }
+
+      &:has(b span)::after {
+        display: none;
+      }
+
+      b:has(span)::after {
+        content: 'مطلوب';
+        display: inline-block;
+        margin-inline-start: 6px;
+        padding: 1px 8px;
+        border-radius: 7px;
+        background: #ffc72c;
+        color: #201747;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.6;
+        vertical-align: 1px;
+      }
+
+      small {
+        display: block;
+        margin-block-start: 4px;
+      }
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  [dir='ltr'] html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) .owq-form .s-product-options-option-label b:has(span)::after,
+  html[dir='ltr']:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) .owq-form .s-product-options-option-label b:has(span)::after {
+    content: 'Required';
+  }
+}
+
+/* No extra words on the phone, as on Abady's: the hint under the ID label
+   repeats the field's own placeholder, and «وين ألقى الآيدي؟» goes. */
+@media (max-width: 767px) {
+  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+    .owq-idhelp,
+    .owq-form .s-product-options-option-label small {
+      display: none;
+    }
+  }
+}
+
+/* Pack tiles at Abady's size: 46px tall, the amount at 14px over a 10px
+   price, 8px rows and 7px columns, 11px corners, a hairline grey border. */
+@media (max-width: 767px) {
+  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+    .owp {
+      gap: 8px 7px;
+      padding-block-start: 8px;
+    }
+
+    .owp__pack {
+      min-block-size: 0;
+      block-size: 46px;
+      padding: 5px 0 4px;
+      gap: 0;
+      border: 1px solid #dcdbe6;
+      border-radius: 11px;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    .owp__pack.is-deal {
+      border-color: #f3c64a;
+      background: #fff8e1;
+    }
+
+    .owp__pack[aria-pressed='true'] {
+      border: 2px solid #201747;
+      background: #f4f3fb;
+    }
+
+    .owp__amount {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .owp__price {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .owp__tag {
+      padding: 1px 5px;
+      font-size: 7.5px;
+    }
+  }
+}

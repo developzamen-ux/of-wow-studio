@@ -262,5 +262,9 @@
   "games.qb_way_codes": "كود يوصلك بعد الدفع",
   "games.qb_way_direct": "على آيديك مباشرة",
   "games.qb_pick_short": "الفئة.",
-  "games.qb_pick_ask": "كم تبي؟"
+  "games.qb_pick_ask": "كم تبي؟",
+  "games.qb_tag_codes": "كود يوصلك بعد الدفع مباشرة",
+  "games.qb_tag_direct": "على آيديك بسرعة صاروخية",
+  "games.qb_id_label": "آيدي اللاعب",
+  "games.qb_id_placeholder": "اكتب أو الصق الآيدي"
 }

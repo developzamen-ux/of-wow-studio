@@ -92,7 +92,7 @@ $bolt-violet: #3a1d8f;
 html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
   .owq-topbar {
     overflow: hidden;
-    background: radial-gradient(90% 160% at 100% 0%, $bolt-violet 0%, rgb(58 29 143 / 0) 62%), $bolt-ink;
+    background: #201747;
 
     > :not(.ow-bolt) {
       position: relative;
