@@ -23,7 +23,7 @@ import { canSwitchScope } from '../../lib/storeSwitchers';
 import { HeaderMainMenu } from './HeaderMainMenu';
 import { HeaderNav } from './HeaderNav';
 import { HeaderTopnav } from './HeaderTopnav';
-import { formatCount, useCartCount } from './MobileBottomBar';
+import { formatCount, useCartCount } from '../../hooks/useCartCount';
 import { PageAdvertisements } from './PageAdvertisements';
 
 

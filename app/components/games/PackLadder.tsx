@@ -66,6 +66,7 @@ export function PackLadder({
   const pack = ladder[Math.min(index, ladder.length - 1)];
   const unit = pack.unit;
   const deals = topDeals(ladder);
+  const best = Math.max(...deals.map((deal) => packSaving(ladder, deal)));
   const upgrade = upgradeFor(ladder, pack.id);
   const last = ladder.length - 1;
   const step = (by: number) => {
@@ -86,13 +87,14 @@ export function PackLadder({
             <li key={deal.id}>
               <button
                 type="button"
-                className="owl-deal"
+                className={packSaving(ladder, deal) === best ? 'owl-deal owl-deal--best' : 'owl-deal'}
                 aria-pressed={deal.id === pack.id}
                 onClick={() => setIndex(ladder.indexOf(deal))}
                 onPointerEnter={() => onPrefetch(deal.id)}
               >
                 <span className="owl-deal__tag">
-                  {t('games.ladder_save', 'أوفر')} <bdi dir="ltr">{amount(packSaving(ladder, deal))}%</bdi>
+                  {packSaving(ladder, deal) === best ? t('games.ladder_best', 'الأوفر ·') : t('games.ladder_save', 'أوفر')}{' '}
+                  <bdi dir="ltr">{amount(packSaving(ladder, deal))}%</bdi>
                 </span>
                 <strong className="owl-deal__amount">{amount(deal.amount)}</strong>
                 <span className="owl-deal__unit">{unit}</span>
@@ -153,9 +155,10 @@ export function PackLadder({
           {ticks.map((i) => (
             <li
               key={i}
-              className={i === index ? 'is-on' : undefined}
+              className={i === index ? 'is-on' : i < index ? 'is-passed' : undefined}
               style={{ insetInlineStart: `${last ? (i / last) * 100 : 0}%` }}
             >
+              <i className="owl-ruler__dot" />
               {amount(ladder[i].amount)}
             </li>
           ))}

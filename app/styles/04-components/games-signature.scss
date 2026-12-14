@@ -536,3 +536,401 @@ html:not(.dark) .owr-app.ow-sig {
     box-shadow: 0 1px 2px rgb(23 18 43 / 0.18) !important;
   }
 }
+
+/* ---- A game's packs page (Quick Buy / pack ladder) ----------------------- */
+html:not(.dark) .owr-app.ow-sig .owq {
+  --owq-ink: var(--sg-text);
+  --owq-violet: var(--sg-ink);
+  --owq-gold: var(--sg-gold);
+  --owq-line: var(--sg-line);
+  --owq-wash: var(--sg-tint);
+  --owq-muted: var(--sg-muted);
+  --owl-accent: var(--sg-ink);
+
+  .owq-step__n {
+    inline-size: 26px;
+    block-size: 26px;
+    border-radius: 9px;
+    background: var(--sg-ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .owq-step {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .owq-multi-toggle {
+    border: 1px solid var(--sg-line);
+    background: #fff;
+    color: var(--sg-text);
+    box-shadow: none;
+  }
+
+  /* Deal cards: white, one hairline; the chosen one in ink. */
+  .owl-deal {
+    border: 1px solid var(--sg-line);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--sg-text);
+
+    &[aria-pressed='true'] {
+      border-color: var(--sg-gold);
+      background: var(--sg-gold-soft);
+      box-shadow: none;
+    }
+
+    &__tag {
+      inset-block-start: -11px;
+      padding: 3px 9px;
+      background: var(--sg-text);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    &--best .owl-deal__tag {
+      background: var(--sg-gold);
+      color: var(--sg-gold-ink);
+    }
+
+    &__amount {
+      font-weight: 800;
+    }
+
+    &__unit,
+    &__was {
+      color: var(--sg-muted);
+    }
+
+    &__price {
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+
+  .owl-screen {
+    margin-top: 12px;
+    padding: 16px 12px;
+    border: 1px solid var(--sg-line);
+    border-radius: 22px;
+    background: #fff;
+
+    &__step {
+      inline-size: 52px;
+      block-size: 60px;
+      border: 1px solid var(--sg-line);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--sg-ink);
+      font-weight: 500;
+      box-shadow: none;
+    }
+
+    &__amount strong {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    &__price {
+      color: var(--sg-ink);
+      font-size: 18px;
+
+      s {
+        color: #8a85a0;
+        font-size: 13px;
+      }
+    }
+  }
+
+  /* The ruler: a thin ink fill up to the pick, a dot on every stop, and the
+     pick itself as a big gold dot (the range thumb). */
+  .owl-ruler {
+    margin: 22px 8px 0;
+    padding-block-end: 26px;
+  }
+
+  .owl-ruler__input {
+    position: relative;
+    z-index: 1;
+
+    &::-webkit-slider-runnable-track {
+      block-size: 6px;
+      border-radius: 9px;
+      background: linear-gradient(to var(--owl-to, left), var(--sg-ink) var(--owl-fill, 0%), #e3def0 0);
+    }
+
+    &::-moz-range-track {
+      block-size: 6px;
+      border-radius: 9px;
+      background: #e3def0;
+    }
+
+    &::-moz-range-progress {
+      block-size: 6px;
+      background: var(--sg-ink);
+    }
+
+    &::-webkit-slider-thumb {
+      inline-size: 30px;
+      block-size: 30px;
+      margin-block-start: -12px;
+      border: 0;
+      background: var(--sg-gold);
+      box-shadow: 0 0 0 5px #fff, 0 6px 16px -2px rgb(23 18 43 / 0.25);
+    }
+
+    &::-moz-range-thumb {
+      inline-size: 30px;
+      block-size: 30px;
+      border: 0;
+      background: var(--sg-gold);
+      box-shadow: 0 0 0 5px #fff, 0 6px 16px -2px rgb(23 18 43 / 0.25);
+    }
+  }
+
+  .owl-ruler__ticks {
+    inset-inline: 15px;
+
+    li {
+      color: var(--sg-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+
+      &.is-on {
+        color: var(--sg-text);
+        font-weight: 800;
+      }
+    }
+  }
+
+  .owl-ruler__dot {
+    position: absolute;
+    inset-block-start: -37px;
+    inset-inline-start: 50%;
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 0 0 2px #cfcbd8;
+    translate: 50% 0;
+  }
+
+  .is-passed .owl-ruler__dot {
+    background: var(--sg-ink);
+    box-shadow: none;
+  }
+
+  .owl-upgrade {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid #f7de8a;
+    border-style: solid;
+    border-radius: 18px;
+    background: var(--sg-gold-soft);
+
+    p {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    span {
+      color: #6e5a1c;
+      font-weight: 400;
+    }
+
+    &__btn {
+      block-size: 40px;
+      padding: 0 16px;
+      background: var(--sg-text);
+      font-weight: 700;
+    }
+  }
+
+  .owq-pay__item {
+    border: 1px solid var(--sg-line);
+    background: #fff;
+
+    &.is-active {
+      border: 1px solid var(--sg-ink);
+      background: #fff;
+      box-shadow: 0 0 0 1px var(--sg-ink);
+    }
+  }
+
+  .owq-tabs {
+    background: var(--sg-line);
+
+    &__item.is-active {
+      color: var(--sg-text);
+      box-shadow: 0 1px 2px rgb(23 18 43 / 0.08);
+    }
+  }
+
+  /* The player's details sit in one white card, like the design's ID card. */
+  .owq-form .s-product-options-wrapper {
+    display: block;
+    padding: 14px;
+    border: 1px solid var(--sg-line);
+    border-radius: 20px;
+    background: #fff;
+  }
+
+  .price-bump__now,
+  .price-bump__now .sicon-sar {
+    color: var(--sg-text) !important;
+  }
+
+  .owq-form :is(input, textarea, select) {
+    border: 1px solid var(--sg-line);
+    border-radius: 14px;
+    background: #fbfafe;
+  }
+
+  @media (max-width: 767px) {
+    /* The band: the same ink, quiet violet light and star dots as the home header. */
+    /* The sticky top bar is plain night, so the band's light sits lower down, in
+       the hero's far corner, and the two never show a seam. */
+    .owq-hero {
+      background:
+        radial-gradient(circle at 2px 2px, rgb(183 165 255 / 0.16) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
+        radial-gradient(90% 120% at 0% 100%, var(--sg-glow) 0%, transparent 60%),
+        var(--sg-night);
+    }
+
+    .owq-topbar {
+      margin-bottom: 0;
+      padding: 14px 16px 0;
+      background: var(--sg-night);
+
+      &__btn {
+        inline-size: 44px;
+        block-size: 44px;
+        border: 1px solid var(--sg-glass-line, rgb(255 255 255 / 0.16));
+        border-radius: 14px;
+        background: rgb(255 255 255 / 0.08);
+      }
+    }
+
+    .owq-hero {
+      &__img {
+        inline-size: 76px;
+        block-size: 76px;
+        border-radius: 22px;
+        box-shadow: 0 0 0 3px rgb(255 255 255 / 0.14), 0 14px 30px -10px #000;
+      }
+
+      &__desc {
+        color: #d8cefe;
+      }
+
+      /* The design's band has no pick pill: the pick shows in the sheet below. */
+      &__pick {
+        display: none;
+      }
+    }
+
+    .owq-layout {
+      border-radius: 28px 28px 0 0;
+      background: var(--sg-page);
+    }
+
+    .owq-card + .owq-card {
+      border-top-color: var(--sg-line-soft);
+    }
+
+    /* The buy bar in one row: the total, «buy now» in ink, and the cart as a square. */
+    .sticky-product-bar {
+      display: flex;
+      flex-flow: row nowrap !important;
+      left: 0 !important;
+      right: 0 !important;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      border-top: 0;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -1px 0 var(--sg-line);
+
+      > :first-child {
+        flex: none;
+        inline-size: auto !important;
+        min-inline-size: 78px;
+        margin: 0 !important;
+      }
+
+      > :last-child {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+      }
+
+      .price-bump__now {
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .before-price {
+        display: none;
+      }
+
+      salla-add-product-button {
+        margin-top: 0;
+      }
+
+      .s-add-product-button-main {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .s-add-product-button-mini-checkout {
+        order: -1;
+        flex: 1 1 auto;
+        margin: 0;
+      }
+
+      .s-fast-checkout-button {
+        min-block-size: 52px;
+        border-radius: 16px !important;
+        background: var(--sg-ink) !important;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 1px 2px rgb(23 18 43 / 0.18);
+      }
+
+      salla-button {
+        flex: 0 0 52px;
+        inline-size: 52px !important;
+        max-inline-size: 52px !important;
+      }
+
+      .s-add-product-button-mini-checkout,
+      .s-fast-checkout-button {
+        inline-size: 100% !important;
+        max-inline-size: none !important;
+      }
+
+      salla-button .s-button-element {
+        inline-size: 52px;
+        min-block-size: 52px;
+        padding: 0;
+        border: 1px solid var(--sg-line) !important;
+        border-radius: 16px !important;
+        background: #fff center / 22px no-repeat
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23160F2B' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7A2 2 0 0 1 6.5 19Z'/%3E%3Cpath d='M12 11v6M9 14h6'/%3E%3C/svg%3E") !important;
+        font-size: 0;
+
+        > * {
+          display: none !important;
+        }
+      }
+
+    }
+  }
+}
+
+[dir='ltr'] .owl-ruler {
+  --owl-to: right;
+}

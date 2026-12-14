@@ -24,7 +24,6 @@ import { SallaInstallment } from '@salla.sa/twilight-components-react/installmen
 import { useStorePath } from '../../hooks/useStorePath';
 import { useGoBack } from '../../hooks/useGoBack';
 import { scrollStrip, useStripDrag } from '../../hooks/useStripDrag';
-import { useOpenSearch } from '../../hooks/useOpenSearch';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
@@ -181,7 +180,6 @@ export function QuickBuy({
   const { format } = useMoney();
   const { theme, store } = useTwilight();
   const { t, locale } = useTranslation();
-  const openSearch = useOpenSearch();
   const category = source.entity as Category | undefined;
   const title = category?.name || page.title;
 
@@ -509,6 +507,16 @@ export function QuickBuy({
     </nav>
   );
 
+  /** The phone's share sheet, or the link copied where there is none. */
+  const sharePage = () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title, url }).catch(() => undefined);
+    } else {
+      navigator.clipboard?.writeText(url).then(() => (window as { salla?: { notify?: { success?: (m: string) => void } } }).salla?.notify?.success?.(t('games.link_copied', 'تم نسخ الرابط')));
+    }
+  };
+
   return (
     <div className={`owq${embedded ? ' owq--embedded' : ' container'}${showPanel ? ' owq--show-panel' : ''}`}>
       {!embedded && <Breadcrumb page={page} />}
@@ -523,17 +531,17 @@ export function QuickBuy({
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
-        <Link to="/cart" className="owq-topbar__btn owq-topbar__btn--end" aria-label={t('games.cart', 'السلة')}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></svg>
-        </Link>
         <button
           type="button"
-          className="owq-topbar__btn"
-          aria-label={t('games.search', 'بحث')}
-          onClick={openSearch}
+          className="owq-topbar__btn owq-topbar__btn--end"
+          aria-label={t('games.share', 'مشاركة')}
+          onClick={sharePage}
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
         </button>
+        <Link to="/cart" className="owq-topbar__btn" aria-label={t('games.cart', 'السلة')}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7A2 2 0 0 1 6.5 19Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
+        </Link>
       </div>
       )}
 
