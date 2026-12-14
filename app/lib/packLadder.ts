@@ -6,13 +6,15 @@
  * ladder, and the picker stays a grid: nothing is guessed.
  */
 
-/** The `pack_picker` dropdown setting (a string, or `[{ value }]`): true for "ladder". */
+/** The `pack_picker` dropdown setting (a string, or `[{ value }]`): true for "ruler". */
 export function ladderPicker(settings: unknown): boolean {
   const raw = (settings as { pack_picker?: unknown } | undefined)?.pack_picker;
   const value = Array.isArray(raw) ? (raw[0] as { value?: unknown } | undefined)?.value : raw;
   // The grid is the default: the ladder only when the merchant picks «مسطرة», and
-  // only when the packs fit it.
-  return value === 'ladder';
+  // only when the packs fit it. The value is "ruler", not the old "ladder": versions
+  // up to 1.25.0 defaulted to "ladder", and Salla keeps a store's saved value across
+  // updates, so matching "ladder" would keep old stores on the ruler.
+  return value === 'ruler';
 }
 
 export interface LadderPack {

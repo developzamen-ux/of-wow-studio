@@ -92,8 +92,11 @@ describe('savings and upgrades', () => {
 
 describe('ladderPicker', () => {
   it('reads the dropdown as a string or [{ value }]', () => {
-    expect(ladderPicker({ pack_picker: 'ladder' })).toBe(true);
-    expect(ladderPicker({ pack_picker: [{ value: 'ladder' }] })).toBe(true);
+    expect(ladderPicker({ pack_picker: 'ruler' })).toBe(true);
+    expect(ladderPicker({ pack_picker: [{ value: 'ruler' }] })).toBe(true);
+    // A value saved by versions that defaulted to the ladder shows the grid.
+    expect(ladderPicker({ pack_picker: 'ladder' })).toBe(false);
+    expect(ladderPicker({ pack_picker: [{ value: 'ladder' }] })).toBe(false);
     expect(ladderPicker({ pack_picker: 'grid' })).toBe(false);
     expect(ladderPicker(undefined)).toBe(false);
     expect(ladderPicker({})).toBe(false);

@@ -916,8 +916,8 @@
                 },
                 {
                     "label": "مسطرة",
-                    "value": "ladder",
-                    "key": "pack-picker-ladder"
+                    "value": "ruler",
+                    "key": "pack-picker-ruler"
                 }
             ],
             "conditions": [
