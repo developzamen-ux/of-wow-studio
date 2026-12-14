@@ -141,7 +141,7 @@ export function PackLadder({
           </span>
           {split && !pack.out && (
             <span className="owl-screen__split">
-              {split.own ? t('games.ladder_split_own', 'على ٤ دفعات:') : t('games.ladder_split_or', 'أو بالتقسيط:')}{' '}
+              {split.own ? t('games.ladder_split_own', 'على 4 دفعات:') : t('games.ladder_split_or', 'أو بالتقسيط:')}{' '}
               <bdi>
                 {amount(4)} × {format(Math.ceil((split.total / 4) * 100) / 100)}
               </bdi>

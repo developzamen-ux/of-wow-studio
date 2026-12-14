@@ -374,3 +374,80 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     color: #4a3d12;
   }
 }
+
+/* =========================================================================
+   Abady's phone pack page, the last details: «مطلوب» sits beside the ID
+   label (no red star), and the buy bar is pills: a navy «اشترِ الآن» and an
+   outlined «السلة» with its icon.
+   ========================================================================= */
+@media (max-width: 767px) {
+  #{$pp} .owq-form .s-product-options-option-label {
+    flex-wrap: wrap;
+
+    b {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      font-size: 14px;
+      line-height: 1.5;
+
+      span {
+        display: none;
+      }
+    }
+
+    &::after {
+      flex: none;
+    }
+  }
+
+  html:not(.dark) body:has(.owq:not(.owq--embedded)) .sticky-product-bar.sticky-product-bar.sticky-product-bar {
+    .s-add-product-button-main {
+      gap: 8px;
+    }
+
+    .s-fast-checkout-button {
+      block-size: 50px;
+      min-block-size: 50px;
+      border: 0;
+      border-radius: 999px !important;
+      background: #201747 !important;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    salla-button {
+      flex: 0 0 auto !important;
+      inline-size: auto !important;
+      max-inline-size: none !important;
+    }
+
+    salla-button .s-button-element {
+      display: inline-flex !important;
+      align-items: center;
+      inline-size: auto !important;
+      min-block-size: 50px !important;
+      padding-inline: 42px 16px !important;
+      border: 1px solid #d2d0dc !important;
+      border-radius: 999px !important;
+      background-position: right 14px center !important;
+      background-size: 20px !important;
+      color: #201747;
+      font-size: 14px !important;
+      font-weight: 700;
+
+      &::after {
+        content: 'السلة';
+      }
+    }
+  }
+
+  html[dir='ltr']:not(.dark) body:has(.owq:not(.owq--embedded)) .sticky-product-bar.sticky-product-bar.sticky-product-bar salla-button .s-button-element {
+    padding-inline: 16px 42px !important;
+    background-position: left 14px center !important;
+
+    &::after {
+      content: 'Cart';
+    }
+  }
+}
