@@ -31,6 +31,7 @@
 
 /* `<SallaSearch>` is a modal and takes no room once loaded, but its SSR
    skeleton sat in the header flow (36px) until hydration (CLS 0.068). */
+.owr-app > .s-skeleton-search,
 .site-header .s-skeleton-search {
   display: none;
 }

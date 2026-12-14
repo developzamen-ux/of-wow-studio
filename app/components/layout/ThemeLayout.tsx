@@ -11,6 +11,7 @@ import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { useDocumentClass } from '@salla.sa/twilight-theme-engine/hooks/useDocumentClass';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { SallaSearch } from '@salla.sa/twilight-components-react/search';
 import { ImportantLinksSheet } from './ImportantLinksSheet';
 import { MobileAccountSheet } from './MobileAccountSheet';
 import { MobileBottomBar } from './MobileBottomBar';
@@ -207,6 +208,9 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
         suppressHydrationWarning
       >
         <Header navOpen={navOpen} onNavOpenChange={setNavOpen} />
+        {/* The search modal lives at the root, not in the header: Salla's mobile app
+            hides the header, and the search must still open there. */}
+        <SallaSearch suppressHydrationWarning />
         <NavProgress />
         <MobilePageTitleBar />
         <main id="main-content" className="flex-1">

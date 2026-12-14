@@ -26,6 +26,8 @@ vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
 }));
 vi.mock('../../../app/components/layout/Footer', () => ({ Footer: () => <footer /> }));
 vi.mock('../../../app/components/layout/Header', () => ({ Header: () => null }));
+// The root mounts the search modal (a Salla web component); a stub is enough here.
+vi.mock('@salla.sa/twilight-components-react/search', () => ({ SallaSearch: () => <salla-search /> }));
 vi.mock('../../../app/components/layout/ImportantLinksSheet', () => ({
   ImportantLinksSheet: () => null,
 }));

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
 import { page as pageApi } from '@salla.sa/twilight-theme-engine/api/page';
 import { PageSingle as EnginePageSingle } from '@salla.sa/twilight-theme-engine/routes/page';
 import { withThemeHead } from '../lib/seoHead';
@@ -27,5 +28,13 @@ export const Route = createFileRoute('/{-$locale}/$slug/page-{$id}')({
 
 function PageSingleComponent() {
   const data = Route.useLoaderData();
-  return <PageSingle {...data} />;
+  // Start and end hook points around the page, so partner apps can still inject
+  // into this forked page as they do into the engine's.
+  return (
+    <>
+      <HookSlot name="page-single:start" />
+      <PageSingle {...data} />
+      <HookSlot name="page-single:end" />
+    </>
+  );
 }

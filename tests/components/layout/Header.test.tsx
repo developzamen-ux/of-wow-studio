@@ -168,13 +168,14 @@ describe('Header', () => {
     });
   });
 
-  it('renders the shell: logo, actions, search modal, cart, and the hook slots', () => {
+  it('renders the shell: logo, actions, cart, and the hook slots', () => {
     const { container, getAllByLabelText } = render(<Header />);
     expect(container.querySelector('header.site-header')).toBeTruthy();
     expect(container.querySelector('.site-header__brand img')).toBeTruthy();
     expect(container.querySelector('salla-user-menu')).toBeTruthy();
     expect(container.querySelector('salla-cart-summary')).toBeTruthy();
-    expect(container.querySelector('salla-search')).toBeTruthy();
+    // The search modal is mounted by ThemeLayout at the root (the mobile app hides the header).
+    expect(container.querySelector('salla-search')).toBeNull();
     // One search trigger, in the actions group opposite the menu button.
     expect(getAllByLabelText('Search')).toHaveLength(1);
     expect(container.querySelector('[data-hook-slot="header:start"]')).toBeTruthy();

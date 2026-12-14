@@ -10,3 +10,7 @@ coverage/
 tsconfig.tsbuildinfo
 .tanstack/
 app/routeTree.gen.ts
+
+# Partners listing art: uploaded to the Portal, kept out of the theme ZIP (2MB limit).
+docs/brand/**/*.png
+docs/brand/**/*.jpg
