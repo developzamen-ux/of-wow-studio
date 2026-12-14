@@ -31,7 +31,11 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
-  useTwilight: () => ({ store: state.store, theme: state.theme }),
+  // The store-colours look unless a test asks for the signature one (its logo is a drawn mark).
+  useTwilight: () => ({
+    store: state.store,
+    theme: { ...state.theme, settings: { store_look: 'store', ...(state.theme as { settings?: object } | undefined)?.settings } },
+  }),
   useIsHome: () => state.isHome,
   useNavigate: () => navigate,
 }));

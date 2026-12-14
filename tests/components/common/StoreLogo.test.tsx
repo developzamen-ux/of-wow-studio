@@ -6,7 +6,8 @@ let settings: Record<string, unknown> = {};
 let logo = 'https://cdn.test/logo.png';
 
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
-  useTwilight: () => ({ store: { logo }, theme: { settings } }),
+  // The store-colours look unless a test sets the signature one: the signature look draws its own mark.
+  useTwilight: () => ({ store: { logo }, theme: { settings: { store_look: 'store', ...settings } } }),
 }));
 
 // The engine Image adds CDN sizing; a plain <img> is enough to see which logo renders.
@@ -28,6 +29,13 @@ function logos(container: HTMLElement) {
 }
 
 describe('StoreLogo', () => {
+  it('draws the design mark in the signature look, not the uploaded logo', () => {
+    settings = { store_look: 'signature' };
+    const { container } = render(<StoreLogo alt="" />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('svg.ow-mark')).not.toBeNull();
+  });
+
   it('draws nothing when the merchant uploaded no logo, not an empty image', () => {
     logo = '  ';
     const { container } = render(<StoreLogo alt="" />);

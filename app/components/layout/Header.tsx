@@ -15,6 +15,7 @@ import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { ColorSchemeToggle } from './ColorSchemeToggle';
 import { StoreLogo } from '../common/StoreLogo';
+import { storeLook } from '../../lib/storeLook';
 import { HeartIcon, MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
@@ -156,6 +157,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
   const { t, locale } = useTranslation();
   const openSearch = useOpenSearch();
   const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
+  const signature = storeLook(theme?.settings) === 'signature';
   const showTopnav =
     isDefaultLayout &&
     (theme?.settings as { header_show_topnav?: boolean } | undefined)?.header_show_topnav === true;
@@ -324,7 +326,9 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
                 <span className="owr-brand-text" aria-hidden="true">
                   {store.name}
                   {/* The merchant's slogan from the store settings, under the name. */}
-                  {store.slogan?.trim() && <small className="owr-brand-slogan">{store.slogan}</small>}
+                  {(store.slogan?.trim() || (signature ? t('games.sig_slogan', 'شحن ألعاب وبطاقات رقمية') : '')) && (
+                    <small className="owr-brand-slogan">{store.slogan?.trim() || t('games.sig_slogan', 'شحن ألعاب وبطاقات رقمية')}</small>
+                  )}
                 </span>
               )}
             </Link>

@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
 import { Image } from '@salla.sa/twilight-theme-engine/common';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { storeLook } from '../../lib/storeLook';
+import { SignatureMark } from './SignatureMark';
 import { logoDarkUrl, settingsColorScheme, shopperToggleEnabled } from '../../lib/colorScheme';
 
 export type StoreLogoProps = Omit<ComponentProps<typeof Image>, 'src'>;
@@ -22,6 +24,13 @@ export function StoreLogo(props: StoreLogoProps) {
   // With the shopper's toggle on, the page can be either scheme whatever the
   // merchant chose, and the server can't see the choice: let CSS pick.
   const shopperCanSwitch = shopperToggleEnabled(theme?.settings);
+
+  // The signature look carries its own mark, the one its design was drawn with.
+  if (storeLook(theme?.settings) === 'signature') {
+    // CSS sizes the mark in each place (header, footer, hero); this is only its fallback box.
+    const size = Math.min(Number(props.width) || 44, 160);
+    return <SignatureMark size={size} className="ow-mark" label={typeof props.alt === 'string' ? props.alt : ''} />;
+  }
 
   // No logo uploaded: draw nothing rather than an empty image; the store name shows beside it.
   if (!store?.logo?.trim()) return null;

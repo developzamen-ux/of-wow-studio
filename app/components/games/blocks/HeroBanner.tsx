@@ -8,6 +8,8 @@ import { blockLinkUrl } from '../../../lib/blockLink';
 import { useMotionAllowed } from '../../../hooks/useMotionAllowed';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { StoreLogo } from '../../common/StoreLogo';
+import { SignatureMark } from '../../common/SignatureMark';
+import { storeLook } from '../../../lib/storeLook';
 
 interface HeroSlide {
   image?: string;
@@ -60,14 +62,18 @@ export function stackFor(art: readonly string[], index: number): string[] {
  */
 export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
   const { t } = useTranslation();
-  const slides = (data.slides ?? []).filter((s) => s.image || s.title);
+  const signature = storeLook(useTwilight().theme?.settings) === 'signature';
+  // The signature look shows its design's three banners; the merchant's slides otherwise.
+  const slides = signature
+    ? SIGNATURE_SLIDES.map((key) => ({ title: key, url: '/quick-buy' }) as HeroSlide)
+    : (data.slides ?? []).filter((s) => s.image || s.title);
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const motion = useMotionAllowed();
   const autoPlay = data.auto_play !== false && slides.length > 1 && motion;
   // Only fetched when a titled slide has no picture of its own.
-  const needsArt = slides.some((s) => s.title && !s.image);
+  const needsArt = signature || slides.some((s) => s.title && !s.image);
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: needsArt });
   const art = needsArt ? storeArt(categories.data ?? []) : [];
   const hasLogo = Boolean(useTwilight().store?.logo?.trim());
@@ -113,8 +119,10 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
       <div className="owh__track" ref={track} aria-roledescription="carousel" aria-label={t('games.hero_label', 'العروض')}>
         {slides.map((s, i) => {
           const href = blockLinkUrl(s);
-          const banner = !s.title;
-          const body = banner ? (
+          const banner = !signature && !s.title;
+          const body = signature ? (
+            <SignatureSlide kind={i} art={art} />
+          ) : banner ? (
             <Image
               src={s.image}
               alt={s.description || ''}
@@ -173,7 +181,7 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
               <span className="owh__glow" aria-hidden="true" />
             </>
           );
-          const cls = `owh__slide${banner ? ' owh__slide--banner' : ''}`;
+          const cls = `owh__slide${banner ? ' owh__slide--banner' : ''}${signature ? ` owh__slide--sig owh__slide--sig${i + 1}` : ''}`;
           return (
             <div
               key={i}
@@ -209,3 +217,64 @@ export const HeroBanner = memo(function HeroBanner({ data }: HeroBannerProps) {
     </div>
   );
 });
+
+/** The signature design's three banners, in order. */
+const SIGNATURE_SLIDES = ['charge', 'compare', 'cards'] as const;
+
+/**
+ * One of the design's banners. Its art is drawn from the store's own category pictures
+ * (the design's placeholders stood for them); the compare card shows no figures, so it
+ * never states a price the store does not have.
+ */
+function SignatureSlide({ kind, art }: { kind: number; art: readonly string[] }) {
+  const { t } = useTranslation();
+  const copy = [
+    [t('games.sig_hero1_title', 'اشحن ألعابك بلمسة وحدة'), t('games.sig_hero1_desc', 'اختر لعبتك وباقتك، اكتب الآيدي، وادفع.'), t('games.sig_hero1_cta', 'ابدأ الشحن')],
+    [t('games.sig_hero2_title', 'قارن الباقات وخذ الأوفر'), t('games.sig_hero2_desc', 'كل سعر واضح قبل الدفع.'), t('games.sig_hero2_cta', 'قارن الباقات')],
+    [t('games.sig_hero3_title', 'بطاقاتك الرقمية بكودها'), t('games.sig_hero3_desc', 'الكود يوصلك في طلباتي بعد الدفع.'), t('games.sig_hero3_cta', 'تصفّح البطاقات')],
+  ][kind] ?? [];
+  const wall = stackFor(art, 0);
+  return (
+    <>
+      {kind === 0 && (
+        <>
+          {wall.length > 0 && (
+            <div className="owh-sig__wall" aria-hidden="true">
+              {wall.map((src, k) => (
+                <span key={src + k}>
+                  <Image src={src} alt="" width={72} height={72} objectFit="cover" sizes="72px" srcSetWidths={[72, 144]} />
+                </span>
+              ))}
+            </div>
+          )}
+          <span className="owh-sig__fade" aria-hidden="true" />
+          <span className="owh-sig__mark" aria-hidden="true">
+            <SignatureMark size={96} />
+          </span>
+        </>
+      )}
+      {kind === 1 && (
+        <span className="owh-sig__deal" aria-hidden="true">
+          <i />
+          <i />
+          <i className="is-best" />
+          <b>{t('games.ladder_best', 'الأوفر ·').replace(/\s*·\s*$/, '')}</b>
+        </span>
+      )}
+      {kind === 2 && (
+        <>
+          {[art[1], art[2]].map((src, k) => (
+            <span key={k} className={`owh-sig__card owh-sig__card--${k + 1}`} aria-hidden="true">
+              {src && <Image src={src} alt="" width={140} height={90} objectFit="cover" sizes="140px" srcSetWidths={[140, 280]} />}
+            </span>
+          ))}
+        </>
+      )}
+      <div className="owh-sig__copy">
+        <h2 className="owh__title">{copy[0]}</h2>
+        <p className="owh__desc">{copy[1]}</p>
+        <span className="owh-sig__cta">{copy[2]}</span>
+      </div>
+    </>
+  );
+}
