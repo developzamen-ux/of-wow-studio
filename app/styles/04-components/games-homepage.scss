@@ -1,0 +1,308 @@
+/* =========================================================================
+   Home and shell, phone layout: a flat navy header with the search as a pill
+   on its edge, a short banner, square category chips (the chosen one gold),
+   the games four to a row, a gold installment band, and a flat bottom bar
+   with a small gold «شراء سريع». Loaded last.
+   ========================================================================= */
+
+$hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
+
+#{$hp} {
+  --hp-ink: #201747;
+  --hp-muted: #7c7a90;
+  --hp-gold: #ffc72c;
+  --hp-gold-deep: #f0b429;
+  --hp-lav: #f0f0f9;
+  --hp-on: #eeedf5;
+}
+
+@media (max-width: 767px) {
+  #{$hp} {
+    /* Header: flat navy, the slogan gold, WhatsApp as a bare icon. */
+    .site-header__bar {
+      border-radius: 0 !important;
+      background: var(--hp-ink) !important;
+    }
+
+    /* Every header button flat on the navy (the signature look frames them in glass). */
+    .site-header__bar-inner .header-action,
+    .site-header__nav-toggle .header-action {
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none;
+    }
+
+    .owr-brand-slogan {
+      color: var(--hp-gold);
+      font-weight: 600;
+    }
+
+
+    .owr-search-trigger {
+      min-block-size: 44px;
+      block-size: 44px;
+      border: 1px solid #e2e2f3;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgb(32 23 71 / 0.14);
+      font-size: 14px;
+    }
+
+    /* Banner: short, the copy small, the button a gold pill. */
+    .owh__slide {
+      min-block-size: 0;
+      block-size: 140px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .owh__track,
+    .owh__cell {
+      min-block-size: 0;
+    }
+
+    .owh__title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .owh__desc {
+      display: -webkit-box;
+      overflow: hidden;
+      margin-block: 4px 8px;
+      font-size: 10px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .owh-sig__copy {
+      justify-content: center;
+      padding-block: 10px;
+    }
+
+    .owh-sig__cta {
+      block-size: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--hp-gold);
+      color: var(--hp-ink);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .owh-sig__wall span,
+    .owh-sig__card {
+      transform: scale(0.62);
+      transform-origin: top left;
+    }
+
+    .owh-sig__mark svg {
+      inline-size: 60px;
+      block-size: 60px;
+    }
+
+    .owh__dots {
+      gap: 7px;
+      margin-block-start: 8px;
+
+      button {
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 99px;
+        background: #d3d0e4;
+
+        &[aria-current='true'],
+        &.is-active,
+        &[aria-pressed='true'] {
+          inline-size: 26px;
+          background: var(--hp-ink);
+        }
+      }
+    }
+
+    /* Chips: a small square each, lavender, the chosen one gold. */
+    .owg__chips {
+      gap: 2px;
+
+      > button {
+        inline-size: 56px;
+        gap: 8px;
+
+        > i {
+          inline-size: 38px;
+          block-size: 38px;
+          border-radius: 10px;
+          background: var(--hp-lav);
+          box-shadow: none;
+          color: var(--hp-ink);
+
+          svg {
+            inline-size: 20px;
+            block-size: 20px;
+          }
+        }
+
+        > span {
+          color: var(--hp-muted);
+          font-size: 15px;
+          font-weight: 500;
+        }
+
+        &[aria-pressed='true'] {
+          > i {
+            background: var(--hp-gold);
+            color: var(--hp-ink);
+          }
+
+          > span {
+            color: var(--hp-ink);
+            font-weight: 700;
+          }
+        }
+      }
+    }
+
+    .owg__head,
+    .owg__trust {
+      display: none;
+    }
+
+    /* Games: four to a row, a 76px rounded picture with a soft shadow. */
+    .owg__grid {
+      gap: 16px 10px;
+      margin-block-start: 12px;
+    }
+
+    .owg__icon {
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: 0 3px 10px rgb(32 23 71 / 0.16);
+    }
+
+    .owg__name {
+      overflow: hidden;
+      max-inline-size: 100%;
+      color: var(--hp-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .owg__badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--hp-ink);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* The installment band: solid gold. */
+    .owi__band {
+      margin-inline: 2px;
+      padding: 16px 12px 18px;
+      border-radius: 18px;
+      background: var(--hp-gold);
+    }
+
+    .owi__head .ow-heading {
+      color: var(--hp-ink);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    /* Bottom bar: flat, small icons, a small gold «شراء سريع». */
+    .mobile-bottom-bar__inner {
+      min-block-size: 64px;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -4px 20px rgb(0 0 0 / 0.1);
+    }
+
+    .mobile-bottom-bar__icon {
+      inline-size: 28px;
+      block-size: 28px;
+      background: none;
+      color: var(--hp-muted);
+    }
+
+    .mobile-bottom-bar__item.is-active .mobile-bottom-bar__icon {
+      background: var(--hp-on);
+      color: #0d0a26;
+    }
+
+    .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon {
+      inline-size: 30px;
+      block-size: 30px;
+      margin: 0;
+      border-radius: 50%;
+      background: var(--hp-gold-deep);
+      box-shadow: none;
+      color: #fff;
+      transform: none;
+
+      svg {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+    }
+
+    .mobile-bottom-bar__label {
+      color: var(--hp-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .mobile-bottom-bar__item.is-active .mobile-bottom-bar__label {
+      color: #0d0a26;
+    }
+  }
+}
+
+/* Wide screens: the chips as pills, lavender, the chosen one gold; the game
+   pictures with the same soft shadow; the installment band gold. */
+@media (min-width: 768px) {
+  #{$hp} {
+    .owg__chips > button {
+      border: 0;
+      border-radius: 14px;
+      background: var(--hp-lav);
+      box-shadow: 0 3px 3px rgb(0 0 0 / 0.08);
+      color: var(--hp-ink);
+      font-weight: 500;
+
+      > i {
+        background: rgb(255 255 255 / 0.7);
+        color: var(--hp-ink);
+      }
+
+      &[aria-pressed='true'] {
+        background: var(--hp-gold);
+        color: var(--hp-ink);
+
+        > i {
+          background: rgb(255 255 255 / 0.5);
+          color: var(--hp-ink);
+        }
+
+        > span {
+          color: var(--hp-ink);
+        }
+      }
+    }
+
+    .owg__icon {
+      border-radius: 17px;
+      box-shadow: 0 3px 10px rgb(32 23 71 / 0.16);
+    }
+
+    .owi__band {
+      background: var(--hp-gold);
+    }
+
+    .owi__head .ow-heading {
+      color: var(--hp-ink);
+    }
+  }
+}
