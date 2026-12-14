@@ -69,11 +69,14 @@ html:not(.dark) .owr-app.ow-sig {
     box-shadow: none !important;
   }
 
+  /* WhatsApp in its own green, so it reads at a glance on the ink band. */
   .site-header__actions .owr-whatsapp {
-    background: var(--sg-glass) !important;
+    border-color: rgb(37 211 102 / 0.45) !important;
+    background: rgb(37 211 102 / 0.16) !important;
+    color: #25d366 !important;
 
     &:hover {
-      background: rgb(255 255 255 / 0.14) !important;
+      background: rgb(37 211 102 / 0.26) !important;
     }
   }
 
