@@ -1426,3 +1426,55 @@ html:not(.dark) .owr-app.ow-sig {
 html:not(.dark) .owr-app.ow-sig:has(.s-block--auto-reviews .testimonial-card) .s-block--custom-testimonials {
   display: none;
 }
+
+/* Banner 1 on any width: the copy keeps the start half, the mark the end half,
+   and the copy draws over the art so nothing can cover the title. */
+html:not(.dark) .owr-app.ow-sig {
+  .owh__slide--sig {
+    container-type: inline-size;
+  }
+
+  .owh-sig__copy {
+    z-index: 2;
+    max-inline-size: 58%;
+  }
+
+  .owh__slide--sig1 .owh-sig__copy {
+    max-inline-size: 56%;
+  }
+
+  .owh-sig__mark {
+    z-index: 1;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 44%;
+    translate: 0 -50%;
+
+    svg {
+      inline-size: clamp(64px, 26cqi, 96px);
+      block-size: auto;
+    }
+  }
+
+  .owh-sig__deal {
+    z-index: 1;
+    inset-inline-end: clamp(6px, 4cqi, 16px);
+    inline-size: clamp(112px, 38cqi, 150px);
+  }
+
+  .owh-sig__card {
+    inline-size: clamp(100px, 35cqi, 138px);
+    block-size: auto;
+    aspect-ratio: 138 / 88;
+
+    &--1 {
+      inset-inline-end: clamp(8px, 7cqi, 28px);
+    }
+
+    &--2 {
+      inset-inline-end: clamp(20px, 13cqi, 52px);
+    }
+  }
+}
