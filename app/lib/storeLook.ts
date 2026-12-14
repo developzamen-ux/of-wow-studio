@@ -20,7 +20,13 @@ export function storeLook(settings: unknown): StoreLook {
  * component reads, so setting it here recolours them all at once. Salla writes the
  * store's colours inline on <html>, so these go on <body>, which every rule inherits from.
  */
+/** The design's two faces: IBM Plex Sans Arabic for text, Alexandria for headings and numbers. */
+export const SIGNATURE_FONTS =
+  'https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
+
 export const SIGNATURE_VARS = [
+  '--font-main:"IBM Plex Sans Arabic",sans-serif',
+  '--sg-display:Alexandria,"IBM Plex Sans Arabic",sans-serif',
   '--color-primary:#17122B',
   '--color-primary-dark:#0F0B1E',
   '--color-primary-light:#F4F3F7',

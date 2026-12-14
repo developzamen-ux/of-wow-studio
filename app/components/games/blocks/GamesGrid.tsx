@@ -8,6 +8,8 @@ import { pickerValue } from '../../../lib/pickerValue';
 import { sallaIcon } from '../../../lib/sallaIcon';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useStorePath } from '../../../hooks/useStorePath';
+import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { storeLook } from '../../../lib/storeLook';
 
 interface Tile {
   image?: string;
@@ -64,6 +66,8 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   const auto = source === 'automatic' || (source !== 'curated' && !manual.length);
   const storePath = useStorePath();
   const { t } = useTranslation();
+  const { theme } = useTwilight();
+  const signature = storeLook(theme?.settings) === 'signature';
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto });
   const tiles: Tile[] = useMemo(
     () => (auto ? categoryTiles(categories.data ?? [], storePath, { withImageOnly: true }) : manual),
@@ -88,10 +92,12 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   const group = showFilters && tabs.some((t) => t.key === selected) ? selected : null;
   if (!tiles.length) return null;
   const firstScreen = (data.position ?? 99) <= 2;
+  const heading = data.title?.trim() || (signature ? t('games.pick_game', 'اختر لعبتك') : '');
+  const shown = group === null ? tiles.length : tiles.filter((tile) => tile.group?.trim() === group).length;
 
   return (
     <div className={`owg container${data.crop_art === true ? ' owg--crop' : ''}`} id="ow-browse">
-      {data.title && <h2 className="ow-heading">{data.title}</h2>}
+      {!signature && heading && <h2 className="ow-heading">{heading}</h2>}
       {showFilters && (
         <div className="owg__chips" role="toolbar" aria-label={t('games.filter_label', 'تصفية الأقسام')}>
           {[{ key: null, label: data.all_label?.trim() || t('games.all', 'الكل'), path: ICONS.all }, ...tabs].map(({ key, label, path, font }: { key: string | null; label: string; path: string; font?: string }) => (
@@ -108,6 +114,13 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
               <span>{label}</span>
             </button>
           ))}
+        </div>
+      )}
+      {/* The signature look puts the heading under the filters, with how many sections show. */}
+      {signature && heading && (
+        <div className="owg__head">
+          <h2>{heading}</h2>
+          <span>{t('games.sections_count', ':count قسم').replace(':count', String(shown))}</span>
         </div>
       )}
       <ul className="owg__grid">
@@ -152,6 +165,25 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
           );
         })}
       </ul>
+      {signature && (
+        <ul className="owg__trust">
+          <li>
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></i>
+            <b>{t('games.trust_pay', 'دفع آمن')}</b>
+            <span>{t('games.trust_pay_sub', 'عبر سلة')}</span>
+          </li>
+          <li>
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6Z" /></svg></i>
+            <b>{t('games.trust_auto', 'تنفيذ تلقائي')}</b>
+            <span>{t('games.trust_auto_sub', 'بعد الدفع')}</span>
+          </li>
+          <li>
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /></svg></i>
+            <b>{t('games.trust_support', 'دعم واتساب')}</b>
+            <span>{t('games.trust_support_sub', 'نرد عليك')}</span>
+          </li>
+        </ul>
+      )}
     </div>
   );
 });

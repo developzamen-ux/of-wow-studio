@@ -65,7 +65,8 @@ export function PackLadder({
 
   const pack = ladder[Math.min(index, ladder.length - 1)];
   const unit = pack.unit;
-  const deals = topDeals(ladder);
+  // Best saving first, so the gold «best» card leads the row.
+  const deals = topDeals(ladder).sort((a, b) => packSaving(ladder, b) - packSaving(ladder, a));
   const best = Math.max(...deals.map((deal) => packSaving(ladder, deal)));
   const upgrade = upgradeFor(ladder, pack.id);
   const last = ladder.length - 1;

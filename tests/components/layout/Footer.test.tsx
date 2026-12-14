@@ -192,9 +192,16 @@ describe('Footer', () => {
     expect(screen.getByTestId('contacts-row')).toBeTruthy();
   });
 
-  it('hides on mobile by default, its widgets being in the account sheet', () => {
+  it('hides on mobile by default in the store-colours look, its widgets being in the account sheet', () => {
+    state.theme = { settings: { store_look: 'store' } };
     const { container } = renderFooter();
     expect(container.querySelector('footer')?.className).not.toContain('store-footer--on-mobile');
+  });
+
+  it('shows on mobile in the signature look, as its design does', () => {
+    state.theme = { settings: {} };
+    const { container } = renderFooter();
+    expect(container.querySelector('footer')?.className).toContain('store-footer--on-mobile');
   });
 
   it('marks itself to show on mobile with footer_show_on_mobile', () => {

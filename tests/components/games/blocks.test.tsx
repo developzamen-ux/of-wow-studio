@@ -29,7 +29,8 @@ vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
   category: { queries: { list: () => ({ queryKey: ['categories'] }) } },
 }));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
-  useTwilight: () => ({ store: { url: 'https://store.test' } }),
+  // The store-colours look: these tests cover the grid without the signature extras.
+  useTwilight: () => ({ store: { url: 'https://store.test' }, theme: { settings: { store_look: 'store' } } }),
 }));
 
 const cat = (id: number, name: string, extra: Record<string, unknown> = {}) => ({

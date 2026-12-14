@@ -13,6 +13,7 @@ import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { StoreLogo } from '../common/StoreLogo';
 import { ImageModal } from '@salla.sa/twilight-theme-engine/modal';
 import { MadeWithSalla } from '@salla.sa/twilight-theme-engine/layout';
+import { storeLook } from '../../lib/storeLook';
 import { menu } from '@salla.sa/twilight-theme-engine/api/menu';
 
 /**
@@ -448,9 +449,11 @@ function FooterColumnsBody({ inSheet, isDark }: { inSheet: boolean; isDark: bool
 /**
  * Whether the merchant's `footer_show_on_mobile` switch asks for the whole page
  * footer on mobile, as in the old layout, instead of its widgets in the bottom
- * bar's account sheet. Off (the default) keeps the sheet.
+ * bar's account sheet. Off keeps the sheet. The signature look always shows it.
  */
 export function footerShownOnMobile(settings: object | undefined): boolean {
+  // The signature look's design has the full footer on a phone.
+  if (storeLook(settings) === 'signature') return true;
   return !!(settings as { footer_show_on_mobile?: unknown } | undefined)?.footer_show_on_mobile;
 }
 

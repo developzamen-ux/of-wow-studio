@@ -1,6 +1,6 @@
 import { NativeAccountLinks } from '../games/NativeLinks';
 import { accentColor } from '../../lib/accentColor';
-import { SIGNATURE_VARS, storeLook } from '../../lib/storeLook';
+import { SIGNATURE_FONTS, SIGNATURE_VARS, storeLook } from '../../lib/storeLook';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
@@ -200,6 +200,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
       {/* The merchant's accent colour, server-rendered so the first paint already has it. */}
       {accent && <style>{`:root{--gx-accent:${accent}}`}</style>}
       {/* The signature look: the theme's own palette in place of the store colour. */}
+      {signature && <link rel="stylesheet" href={SIGNATURE_FONTS} precedence="default" />}
       {signature && <style>{`body{${SIGNATURE_VARS}}`}</style>}
       <div
         className={`owr-app app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}${signature ? ' ow-sig' : ''}`}
