@@ -2816,3 +2816,8 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     cursor: pointer;
   }
 }
+
+/* «ماس | ذهب»: the unit step sits inside the pack card, under its heading. */
+.owq-units {
+  margin-block: 2px 14px;
+}

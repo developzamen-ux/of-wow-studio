@@ -19,6 +19,7 @@ import { useEmptyWays } from '../../hooks/useEmptyWays';
 import { useSavedIds } from '../../hooks/useSavedIds';
 import { idFieldOf, playerIdFieldOf } from '../../lib/savedIds';
 import { shortPackNames } from '../../lib/packNames';
+import { packUnits } from '../../lib/packUnits';
 import { isRegionSet, regionFlag } from '../../lib/regions';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
@@ -229,10 +230,16 @@ export function QuickBuy({
   // If the later pages fail, the first page shows as it is.
   const loadingPacks = loadingRegion || (loadingRest && !rest.data && !rest.isError);
   // Cheapest first, as a top-up store lists its packs; sold-out ones after the rest.
-  const items = (regionStep && regional.data ? regional.data.items : rest.data?.items?.length ? rest.data.items : products)
+  const allItems = (regionStep && regional.data ? regional.data.items : rest.data?.items?.length ? rest.data.items : products)
     .filter((p) => p.status !== 'hidden')
     .slice()
     .sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b)) || priceOf(a) - priceOf(b));
+  // A category that mixes units (يلا لودو: gems and gold) asks which first, «ماس | ذهب»,
+  // and lists that unit's packs alone: one ladder each instead of a grid of both.
+  const units = loadingPacks ? undefined : packUnits(shortPackNames(allItems.map((p) => p.name)));
+  const [unitKey, setUnitKey] = useState('');
+  const activeUnit = units?.find((u) => u.key === unitKey) ?? units?.[0];
+  const items = activeUnit ? activeUnit.indexes.map((i) => allItems[i]) : allItems;
 
   // Until the shopper picks, the cheapest pack on sale: of the whole list once the
   // later pages arrive, not of the first page the loader brought.
@@ -634,6 +641,25 @@ export function QuickBuy({
               </button>
             )}
           </div>
+          {units && activeUnit && (
+            <div className="owq-regions owq-units" role="group" aria-label={t('games.qb_unit', 'النوع')}>
+              {units.map((u) => (
+                <button
+                  key={u.key}
+                  type="button"
+                  className="owq-regions__item"
+                  aria-pressed={u.key === activeUnit.key}
+                  onClick={() => {
+                    setUnitKey(u.key);
+                    setSelectedId('');
+                    setPicks([]);
+                  }}
+                >
+                  {u.label}
+                </button>
+              ))}
+            </div>
+          )}
           {multi && <p className="owq-multi__lead">{t('games.qb_multi_lead', 'اختر أكثر من فئة وأضفها للسلة مرة وحدة.')}</p>}
           {folded && embedded && !multi ? (
             <p className="owq-picked">
