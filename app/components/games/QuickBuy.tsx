@@ -10,6 +10,7 @@ import { BuyNowButton } from './BuyNowButton';
 import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackLadder, amountText } from './PackLadder';
+import { PackGrid } from './PackGrid';
 import { packAmount } from '../../lib/packLadder';
 import { buildLadder, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
@@ -479,15 +480,24 @@ export function QuickBuy({
   const nameOf = (p: Product) => sized(nameById.get(String(p.id)) ?? p.name);
   // The ladder picker (setting `pack_picker`): only when every pack's short name holds
   // one size in the same unit; any other list keeps the grid.
-  const ladder = ladderPicker(theme?.settings)
-    ? buildLadder(items.map((p, i) => ({
-        id: String(p.id),
-        name: shortNames[i],
-        price: priceOf(p),
-        regular: Number(p.regular_price) || undefined,
-        out: isSoldOut(p),
-      })))
-    : undefined;
+  // Otherwise («شبكة») the same packs as a grid of sizes, four to a row.
+  const packs = buildLadder(items.map((p, i) => ({
+    id: String(p.id),
+    name: shortNames[i],
+    price: priceOf(p),
+    regular: Number(p.regular_price) || undefined,
+    out: isSoldOut(p),
+  })));
+  const ladder = ladderPicker(theme?.settings) ? packs : undefined;
+  // «الأكثر طلبًا»: the pack with the most sales, when Salla counts any.
+  const popularId = (() => {
+    let best: Product | undefined;
+    for (const p of items) {
+      const sold = Number((p as Product & { sold_quantity?: unknown }).sold_quantity) || 0;
+      if (sold > 0 && !isSoldOut(p) && sold > (Number((best as (Product & { sold_quantity?: unknown }) | undefined)?.sold_quantity) || 0)) best = p;
+    }
+    return best ? String(best.id) : undefined;
+  })();
   const step = regionStep ? 1 : 0;
   const blurb = category?.description?.replace(/<[^>]+>/g, '').trim();
 
@@ -520,8 +530,6 @@ export function QuickBuy({
             ? { total: twinBySize.get(pack.amount)!, own: false }
             : undefined
     : undefined;
-  // A tab named by its unit («ماس») is still the cash way in the pay step.
-  const cashLabel = cashTab && /^(?:ماس|ذهب)$/.test(cashTab.label) ? t('games.qb_cash', 'كاش') : cashTab?.label;
   // The delivery promise every pack name repeated («الشحن في 30 ثانيه») is said here once.
   const promise = salesPromise(items.map((p) => p.name));
   const heroLine = allSoldOut
@@ -765,6 +773,15 @@ export function QuickBuy({
               onPrefetch={prefetch}
               splitOf={splitOf}
             />
+          ) : packs && !multi ? (
+            <PackGrid
+              ladder={packs}
+              selectedId={String(selected.id)}
+              picked={explicitlyPicked}
+              popularId={popularId}
+              onPick={(id) => choose(id, false)}
+              onPrefetch={prefetch}
+            />
           ) : <>
           <ul ref={amountList} className="owq-options owq-options--names">
             {visible.map((item) => {
@@ -830,23 +847,28 @@ export function QuickBuy({
             <div className="owq-pay">
               {onInstallment ? (
                 <CategoryLink embedded={embedded} id={cashTab.id} to={cashTab.url} className="owq-pay__item">
-                  <strong>{cashLabel}</strong>
+                  <span className="owq-pay__icon owq-pay__icon--card" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg></span>
+                  <strong>{t('games.qb_pay_card', 'بطاقة')}</strong>
                   <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_full', 'تدفع المبلغ كامل')}</> : t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </CategoryLink>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
-                  <strong>{cashLabel}</strong>
+                  <span className="owq-pay__icon owq-pay__icon--card" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg></span>
+                  <strong>{t('games.qb_pay_card', 'بطاقة')}</strong>
                   <span>{t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </span>
               )}
               {onInstallment ? (
                 <span className="owq-pay__item is-active" aria-current="true">
+                  <span className="owq-pay__icon owq-pay__icon--split" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-8.5 6" /></svg></span>
                   <strong>{installTab.label}</strong>
+                  <span>{t('games.qb_pay_split_many', 'على ٤ إلى ٦ دفعات')}</span>
                 </span>
               ) : (
                 <CategoryLink embedded={embedded} id={installTab.id} to={installTab.url} className="owq-pay__item">
+                  <span className="owq-pay__icon owq-pay__icon--split" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-8.5 6" /></svg></span>
                   <strong>{installTab.label}</strong>
-                  {twinPrice != null && <span>{format(twinPrice)} · {t('games.qb_pay_split', 'على دفعات')}</span>}
+                  <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_split', 'على دفعات')}</> : t('games.qb_pay_split_many', 'على ٤ إلى ٦ دفعات')}</span>
                 </CategoryLink>
               )}
             </div>

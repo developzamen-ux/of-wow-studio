@@ -100,11 +100,11 @@ const data = (products: unknown[], next: string | null = null) =>
   }) as never;
 
 const amounts = (view: ReturnType<typeof render>) =>
-  Array.from(view.container.querySelectorAll<HTMLButtonElement>('.owq-option'));
+  Array.from(view.container.querySelectorAll<HTMLButtonElement>('.owq-option, .owp__pack'));
 const shown = (view: ReturnType<typeof render>) =>
   amounts(view).map((b) =>
     Array.from(b.querySelectorAll(':scope > :not(.sr-only)'))
-      .map((e) => e.textContent)
+      .map((e) => e.textContent?.trim())
       .join(' ')
   );
 
@@ -172,9 +172,9 @@ describe('QuickBuy', () => {
     expect(await view.findByText('details 2')).toBeTruthy();
   });
 
-  it('lists the amounts cheapest first', () => {
+  it('lists the amounts cheapest first, as a grid of sizes and prices', () => {
     const view = renderQuickBuy([item(3), item(1), item(2)]);
-    expect(shown(view)).toEqual(['10 شدة 1 SAR', '20 شدة 2 SAR', '30 شدة 3 SAR']);
+    expect(shown(view)).toEqual(['10 1', '20 2', '30 3']);
   });
 
   it('loads every page of a long category, following each cursor', async () => {
@@ -186,8 +186,8 @@ describe('QuickBuy', () => {
       )
     );
     const view = renderQuickBuy([item(1)], 'page-2');
-    await view.findByText('30 شدة');
-    expect(shown(view)).toEqual(['10 شدة 1 SAR', '20 شدة 2 SAR', '30 شدة 3 SAR']);
+    await view.findByText('30');
+    expect(shown(view)).toEqual(['10 1', '20 2', '30 3']);
     expect(listMock.mock.calls.map(([p]) => p.cursor)).toEqual([undefined, 'page-2']);
   });
 
@@ -399,21 +399,24 @@ describe('QuickBuy', () => {
       item(2, { name: 'بطاقة أمازون سعودي 100ريال' }),
       item(3, { name: 'بطاقة أمازون سعودي 200 ريال' }),
     ]);
-    expect(shown(view)).toEqual([
-      '50 ريال 1 SAR',
-      '100 ريال 2 SAR',
-      '200 ريال 3 SAR',
-    ]);
+    expect(shown(view)).toEqual(['50 1', '100 2', 'أوفر 25% 200 3']);
+  });
+
+  it('shows every sized pack at once in the grid', () => {
+    const grid = renderQuickBuy(
+      Array.from({ length: 40 }, (_, i) => item(i + 1, { name: `${(i + 1) * 10} شدة` }))
+    );
+    expect(amounts(grid)).toHaveLength(40);
   });
 
   it('shows every pack of a usual list at once, folding only a very long one', () => {
     const usual = renderQuickBuy(
-      Array.from({ length: 33 }, (_, i) => item(i + 1, { name: `بدلة رقم ${i + 1}` }))
+      Array.from({ length: 33 }, (_, i) => item(i + 1, { name: `بدلة ${i + 1} مقاس ${i + 2}` }))
     );
     expect(amounts(usual)).toHaveLength(33);
     usual.unmount();
     const long = renderQuickBuy(
-      Array.from({ length: 40 }, (_, i) => item(i + 1, { name: `بدلة رقم ${i + 1}` }))
+      Array.from({ length: 40 }, (_, i) => item(i + 1, { name: `بدلة ${i + 1} مقاس ${i + 2}` }))
     );
     expect(amounts(long)).toHaveLength(36);
     fireEvent.click(long.getByText('عرض كل الخيارات'));

@@ -95,7 +95,7 @@ describe('ladderPicker', () => {
     expect(ladderPicker({ pack_picker: 'ladder' })).toBe(true);
     expect(ladderPicker({ pack_picker: [{ value: 'ladder' }] })).toBe(true);
     expect(ladderPicker({ pack_picker: 'grid' })).toBe(false);
-    expect(ladderPicker(undefined)).toBe(true);
-    expect(ladderPicker({})).toBe(true);
+    expect(ladderPicker(undefined)).toBe(false);
+    expect(ladderPicker({})).toBe(false);
   });
 });

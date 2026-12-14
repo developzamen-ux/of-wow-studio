@@ -10,9 +10,9 @@
 export function ladderPicker(settings: unknown): boolean {
   const raw = (settings as { pack_picker?: unknown } | undefined)?.pack_picker;
   const value = Array.isArray(raw) ? (raw[0] as { value?: unknown } | undefined)?.value : raw;
-  // The ladder is the default: a store whose editor has no such setting yet
-  // gets it too. It only shows when the packs fit it; otherwise the grid stays.
-  return value !== 'grid';
+  // The grid is the default: the ladder only when the merchant picks «مسطرة», and
+  // only when the packs fit it.
+  return value === 'ladder';
 }
 
 export interface LadderPack {
