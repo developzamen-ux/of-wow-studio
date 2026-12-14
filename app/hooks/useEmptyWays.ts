@@ -8,7 +8,7 @@ import type { QuickBuyGroup } from '../lib/quickBuyGroups';
  */
 export function useEmptyWays(group: QuickBuyGroup | undefined, currentId: string): Set<string> {
   const ids = group
-    ? [...group.tabs, ...(group.installment ? [group.installment] : [])]
+    ? [...group.tabs, ...(group.installment ? [group.installment] : []), ...Object.values(group.installments ?? {})]
         .map((tab) => tab.id)
         .filter((id, i, all) => id && id !== currentId && all.indexOf(id) === i)
     : [];

@@ -6,7 +6,9 @@ import { localText } from './localText';
  *
  * The merchant sets them in the theme setting `buy_ways`: each row is one category of
  * their store, a group name shared by the rows of the same game, an optional tab label,
- * and whether the row is the group's installment category. Nothing is read from names.
+ * and whether the row is the group's installment category. With nothing set, the
+ * store's own category names group them (`autoQuickBuyGroups`): «ببجي نشحنها لك»,
+ * «اكواد ببجي» and «ببجي - تقسيط» are one game, as stores of this kind name them.
  */
 export interface QuickBuyTab {
   id: string;
@@ -31,6 +33,12 @@ export interface QuickBuyGroup {
   tabs: QuickBuyTab[];
   /** The category that sells the same thing in installments. */
   installment?: QuickBuyTab;
+  /**
+   * Installments per way, by the way's tab id, when each way has its own
+   * («يلا لودو - نشحنها لك - تقسيط» beside «يلا لودو - اشحنها بنفسك - تقسيط»).
+   * Unset: `installment` pairs with the first tab, as the merchant's groups do.
+   */
+  installments?: Record<string, QuickBuyTab>;
 }
 
 export interface GroupableCategory {
@@ -113,8 +121,12 @@ export function buyWayFor(
   categoryIds: (string | undefined)[],
   locale?: string
 ): BuyWay {
-  if (!Array.isArray(ways)) return {};
   const index = categoryIndex(categories);
+  const byName = () => {
+    const own = categoryIds.map((id) => (id ? index.get(id) : undefined)).find(Boolean);
+    return own && !hasWayRows(ways, index) ? autoBuyWay(String(own.name ?? '')) : {};
+  };
+  if (!Array.isArray(ways)) return byName();
   const mine = new Set(categoryIds.filter((id): id is string => !!id));
   for (const row of ways) {
     if (!row || typeof row !== 'object') continue;
@@ -129,7 +141,7 @@ export function buyWayFor(
       label: localText(field(r, 'label'), locale) || undefined,
     };
   }
-  return {};
+  return byName();
 }
 
 /** The groups the merchant set in `buy_ways`, resolved against the store's categories. */
@@ -139,8 +151,8 @@ export function buildQuickBuyGroups(
   toPath: (url: string) => string = (u) => u,
   locale?: string
 ): QuickBuyGroup[] {
-  if (!Array.isArray(ways) || !ways.length) return [];
   const index = categoryIndex(categories);
+  if (!Array.isArray(ways) || !hasWayRows(ways, index)) return autoQuickBuyGroups(categories, toPath);
   const byGroup = new Map<string, QuickBuyGroup>();
   for (const row of ways) {
     if (!row || typeof row !== 'object') continue;
@@ -170,7 +182,19 @@ export function buildQuickBuyGroups(
 export function quickBuyGroup(groups: QuickBuyGroup[], categoryId: unknown): QuickBuyGroup | undefined {
   const id = String(categoryId ?? '');
   if (!id) return undefined;
-  return groups.find((g) => g.installment?.id === id || g.tabs.some((t) => t.id === id));
+  return groups.find(
+    (g) =>
+      g.installment?.id === id ||
+      g.tabs.some((t) => t.id === id) ||
+      Object.values(g.installments ?? {}).some((t) => t.id === id)
+  );
+}
+
+/** The installment page paired with a way (tab) of the group, if it has one. */
+export function installmentFor(group: QuickBuyGroup | undefined, tabId: string | undefined): QuickBuyTab | undefined {
+  if (!group || !tabId) return undefined;
+  if (group.installments) return group.installments[tabId];
+  return tabId === group.tabs[0]?.id ? group.installment : undefined;
 }
 
 /**
@@ -185,9 +209,123 @@ export function withoutEmptyWays(
 ): QuickBuyGroup | undefined {
   if (!group || !empty.size) return group;
   const keep = (tab: QuickBuyTab) => tab.id === currentId || !empty.has(tab.id);
+  const installments = group.installments
+    ? Object.fromEntries(Object.entries(group.installments).filter(([, tab]) => keep(tab)))
+    : undefined;
   return {
     ...group,
     tabs: group.tabs.filter(keep),
     installment: group.installment && keep(group.installment) ? group.installment : undefined,
+    ...(installments ? { installments } : {}),
   };
+}
+
+/**
+ * Whether the merchant's `buy_ways` speak for this store: one row whose category is
+ * here and the names are not read. Rows pointing only at categories that are gone (or
+ * copied from another store) count as none.
+ */
+const hasWayRows = (ways: unknown, index: Map<string, GroupableCategory>) =>
+  Array.isArray(ways) &&
+  ways.some(
+    (row) =>
+      !!row &&
+      typeof row === 'object' &&
+      pickedCategoryIds(field(row as Record<string, unknown>, 'category')).some((id) => index.has(id))
+  );
+
+type WayKind = 'direct' | 'code' | 'plain';
+
+const INSTALLMENT = /(?:^|[\s\-–—|/])(?:تقسيط|بالتقسيط)(?=$|[\s\-–—|/])/;
+const DIRECT = /نشحنها\s*لك|نشحن\s*لك|شحن\s*مباشر/;
+const SELF = /اشحنها\s*بنفسك/;
+const CODES = /(?:^|\s)(?:ا|أ)كواد(?=$|\s)|(?:^|\s)pins?(?=$|\s)/i;
+
+/**
+ * What a category's own name says about how it sells: the way (top-up by ID, codes,
+ * or plain), whether it is the installment page, and the game it is for, with those
+ * words, Latin aliases («Sawa Play», «Pubg Pins») and a leading «شحن» or «لعبة» left out.
+ */
+export function readCategoryName(name: string): { game: string; kind: WayKind; installment: boolean } {
+  const installment = INSTALLMENT.test(name);
+  const kind: WayKind = DIRECT.test(name) ? 'direct' : SELF.test(name) || CODES.test(name) ? 'code' : 'plain';
+  const game = searchKey(
+    name
+      .replace(new RegExp(INSTALLMENT.source, 'g'), ' ')
+      .replace(new RegExp(DIRECT.source, 'g'), ' ')
+      .replace(new RegExp(SELF.source, 'g'), ' ')
+      .replace(new RegExp(CODES.source, 'gi'), ' ')
+      .replace(/[A-Za-z][A-Za-z0-9 .'&+]*/g, ' ')
+  )
+    .replace(/^(?:شحن|لعبه)\s+/, '')
+    .trim();
+  return { game, kind, installment };
+}
+
+/** The tab label a way gets when the merchant named none. */
+const KIND_LABEL: Record<WayKind, string> = { direct: 'نشحنها لك', code: 'أكواد', plain: 'شحن' };
+const KIND_ORDER: Record<WayKind, number> = { direct: 0, code: 1, plain: 2 };
+
+/** A way's tab label and delivery line read from its category name (no `buy_ways`). */
+export function autoBuyWay(name: string): BuyWay {
+  const { kind, installment } = readCategoryName(name);
+  if (installment) return { note: 'ادفعها على دفعات.', label: 'تقسيط' };
+  if (kind === 'direct') return { fulfilment: 'direct', note: 'عطنا الآيدي ونشحنها لحسابك.', label: KIND_LABEL.direct };
+  if (kind === 'code') {
+    return { fulfilment: 'code', note: 'كود تشحنه بنفسك أو تهديه.', label: SELF.test(name) ? 'اشحنها بنفسك' : KIND_LABEL.code };
+  }
+  return {};
+}
+
+/**
+ * The store's categories grouped by game from their names alone, for a store that set
+ * no `buy_ways`. Only categories without sub-categories count (a parent lists its
+ * sections). A game gets a group when it sells in two ways or more, or has an
+ * installment page: each way is a tab, and each installment page pairs with the way
+ * it names («يلا لودو - اشحنها بنفسك - تقسيط» with «يلا لودو - اشحنها بنفسك»), or with
+ * the first way when it names none.
+ */
+export function autoQuickBuyGroups(
+  categories: GroupableCategory[],
+  toPath: (url: string) => string = (u) => u
+): QuickBuyGroup[] {
+  type Entry = { tab: QuickBuyTab; kind: WayKind; installment: boolean; order: number };
+  const games = new Map<string, Entry[]>();
+  let order = 0;
+  const walk = (list: GroupableCategory[] | null | undefined) => {
+    for (const c of list ?? []) {
+      if (c.sub_categories?.length) {
+        walk(c.sub_categories);
+        continue;
+      }
+      const name = String(c.name ?? '').trim();
+      const id = categoryNumber(c);
+      if (!name || !id || !c.url) continue;
+      const read = readCategoryName(name);
+      if (!read.game) continue;
+      const entries = games.get(read.game) ?? [];
+      const label = read.installment ? 'تقسيط' : autoBuyWay(name).label ?? KIND_LABEL[read.kind];
+      entries.push({ tab: { id, label, url: toPath(c.url) }, kind: read.kind, installment: read.installment, order: order++ });
+      games.set(read.game, entries);
+    }
+  };
+  walk(categories);
+
+  const groups: QuickBuyGroup[] = [];
+  for (const [game, entries] of games) {
+    const ways = entries
+      .filter((e) => !e.installment)
+      .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.order - b.order);
+    // Two pages of the same way would be two tabs with one name: not a game we can read.
+    if (!ways.length || new Set(ways.map((w) => w.tab.label)).size !== ways.length) continue;
+    const installments: Record<string, QuickBuyTab> = {};
+    for (const e of entries.filter((x) => x.installment)) {
+      const way = ways.find((w) => w.kind === e.kind) ?? ways[0];
+      if (!installments[way.tab.id]) installments[way.tab.id] = e.tab;
+    }
+    if (ways.length < 2 && !Object.keys(installments).length) continue;
+    const tabs = ways.map((w) => w.tab);
+    groups.push({ name: game, tabs, installment: installments[tabs[0].id] ?? Object.values(installments)[0], installments });
+  }
+  return groups;
 }

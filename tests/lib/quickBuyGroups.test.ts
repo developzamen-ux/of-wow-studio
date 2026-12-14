@@ -40,15 +40,19 @@ describe('buildQuickBuyGroups', () => {
     expect(buildQuickBuyGroups(tree, ways, path, 'en')[0].tabs[0].label).toBe('We top up');
   });
 
-  it('shows no tabs for a lone category, and none at all without settings', () => {
+  it('shows no tabs for a lone category, and reads the names without settings', () => {
     expect(buildQuickBuyGroups(tree, ways, path)).toHaveLength(1);
-    expect(buildQuickBuyGroups(tree, undefined, path)).toEqual([]);
-    expect(buildQuickBuyGroups(tree, [], path)).toEqual([]);
+    // No buy_ways: «شدات ببجي نشحنها لك» pairs with «تقسيط شدات ببجي» by name.
+    for (const none of [undefined, []]) {
+      const auto = buildQuickBuyGroups(tree, none, path);
+      expect(auto.map((g) => g.name)).toEqual(['شدات ببجي']);
+      expect(auto[0].installment?.id).toBe('1573714062');
+    }
   });
 
-  it('skips rows whose category is gone from the store', () => {
+  it('reads the names when every row points at a category gone from the store', () => {
     const gone = [{ group: 'x', category: '1' }, { group: 'x', category: '2' }];
-    expect(buildQuickBuyGroups(tree, gone, path)).toEqual([]);
+    expect(buildQuickBuyGroups(tree, gone, path).map((g) => g.name)).toEqual(['شدات ببجي']);
   });
 
   it('reads rows saved with their collection prefix', () => {

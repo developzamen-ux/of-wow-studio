@@ -14,7 +14,7 @@ import { buildLadder, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, buyWayFor, categoryNumber, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
+import { buildQuickBuyGroups, buyWayFor, categoryNumber, installmentFor, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
 import { useEmptyWays } from '../../hooks/useEmptyWays';
 import { useSavedIds } from '../../hooks/useSavedIds';
 import { idFieldOf, playerIdFieldOf } from '../../lib/savedIds';
@@ -411,8 +411,15 @@ export function QuickBuy({
     locale
   );
   const idHelp = idHelpFor(theme?.settings, [currentId, category?.id != null ? String(category.id) : undefined], locale);
-  const onInstallment = !!group?.installment && group.installment.id === currentId;
-  const cashTab = group?.tabs[0];
+  // The way this page sells in, and its installment page: the way the shopper is on, or
+  // the one whose installment page this is; the first way when neither.
+  const wayTab =
+    group?.tabs.find((tab) => tab.id === currentId) ??
+    group?.tabs.find((tab) => installmentFor(group, tab.id)?.id === currentId) ??
+    group?.tabs[0];
+  const installTab = group?.installments ? installmentFor(group, wayTab?.id) : group?.installment;
+  const onInstallment = !!installTab && installTab.id === currentId;
+  const cashTab = group?.installments ? wayTab : group?.tabs[0];
   // A parent category (every game's cards under one roof) offers its sections, not
   // one long list of unrelated amounts.
   const subs = regionStep ? [] : sections;
@@ -711,7 +718,7 @@ export function QuickBuy({
           )}
         </section>
 
-        {group?.installment && cashTab && (
+        {installTab && cashTab && (
           <section className="owq-card" aria-labelledby="owq-pay">
             <h2 id="owq-pay" className="owq-step">
               <i className="owq-step__n" aria-hidden="true">{2 + step}</i>
@@ -731,11 +738,11 @@ export function QuickBuy({
               )}
               {onInstallment ? (
                 <span className="owq-pay__item is-active" aria-current="true">
-                  <strong>{group.installment.label}</strong>
+                  <strong>{installTab.label}</strong>
                 </span>
               ) : (
-                <CategoryLink embedded={embedded} id={group.installment.id} to={group.installment.url} className="owq-pay__item">
-                  <strong>{group.installment.label}</strong>
+                <CategoryLink embedded={embedded} id={installTab.id} to={installTab.url} className="owq-pay__item">
+                  <strong>{installTab.label}</strong>
                 </CategoryLink>
               )}
             </div>
@@ -746,7 +753,7 @@ export function QuickBuy({
           <section className="owq-card owq-panel" aria-labelledby="owq-buy">
             <h2 id="owq-buy" className="owq-step">
               <i className="owq-step__n" aria-hidden="true">
-                {(group?.installment && cashTab ? 3 : 2) + step}
+                {(installTab && cashTab ? 3 : 2) + step}
               </i>
               {t('games.qb_checkout', 'أكمل الشراء')}
             </h2>
@@ -764,7 +771,7 @@ export function QuickBuy({
         {showPanel && !multi && !loadingPacks && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
           <h2 id="owq-buy" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">
-              {(group?.installment && cashTab ? 3 : 2) + step}
+              {(installTab && cashTab ? 3 : 2) + step}
             </i>
             {t('games.qb_checkout', 'أكمل الشراء')}
           </h2>
