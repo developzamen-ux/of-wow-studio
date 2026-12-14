@@ -626,3 +626,38 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
   }
 }
+
+/* Phones: the two way cards as tight as Abady's, so «كود يوصلك بعد الدفع» shows whole. */
+@media (max-width: 480px) {
+  #{$pp} .owq-tabs {
+    gap: 8px;
+
+    .owq-tabs__item {
+      gap: 8px;
+      min-block-size: 58px;
+      padding: 10px 9px;
+      border-radius: 16px;
+    }
+
+    .owq-tabs__icon {
+      inline-size: 32px;
+      block-size: 32px;
+
+      svg {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    .owq-tabs__text {
+      b {
+        font-size: 15px;
+      }
+
+      small {
+        font-size: 10.5px;
+        letter-spacing: -0.1px;
+      }
+    }
+  }
+}
