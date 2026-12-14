@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import type { SavedIds } from '../../hooks/useSavedIds';
 import { SavedIdsBar } from './SavedIdsBar';
 
@@ -10,6 +12,11 @@ interface FormSavedIdsProps {
   memory: SavedIds;
   /** Changes when the form is redrawn (another pack): the field is looked up again. */
   formKey?: unknown;
+  /**
+   * The pack being bought, for a direct top-up: once an ID is typed, a line says what
+   * goes to which ID, so a wrong one is caught before paying, not after.
+   */
+  confirmWhat?: string;
 }
 
 /**
@@ -17,7 +24,8 @@ interface FormSavedIdsProps {
  * reaches that field, so its value is read from the form's events, and a saved ID is put
  * in the way typing would (the build's no-manual-dom check flags these on purpose).
  */
-export function FormSavedIds({ formHost, optionId, memory, formKey }: FormSavedIdsProps) {
+export function FormSavedIds({ formHost, optionId, memory, formKey, confirmWhat }: FormSavedIdsProps) {
+  const { t } = useTranslation();
   const [value, setValue] = useState('');
   const remember = useRef(memory.remember);
   remember.current = memory.remember;
@@ -51,6 +59,31 @@ export function FormSavedIds({ formHost, optionId, memory, formKey }: FormSavedI
     };
   }, [formHost, name, formKey]);
 
+  // The ID check goes right under the form's fields, above its buy buttons: a spot of
+  // ours placed after Salla's options element, kept there while the form redraws.
+  const [checkHost, setCheckHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const form = formHost.current?.querySelector('form');
+    if (!form || !name || !confirmWhat) {
+      setCheckHost(null);
+      return;
+    }
+    const host = document.createElement('div');
+    host.className = 'owq-idcheck-host';
+    const place = () => {
+      const options = form.querySelector('salla-product-options');
+      if (options && host.previousElementSibling !== options) options.after(host);
+    };
+    place();
+    setCheckHost(host);
+    const observer = new MutationObserver(place);
+    observer.observe(form, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      host.remove();
+    };
+  }, [formHost, name, formKey, !!confirmWhat]);
+
   if (!optionId) return null;
 
   const fill = (id: string) => {
@@ -63,5 +96,23 @@ export function FormSavedIds({ formHost, optionId, memory, formKey }: FormSavedI
     setValue(id);
   };
 
-  return <SavedIdsBar memory={memory} value={value} onPick={fill} />;
+  const typed = value.trim();
+  const check = confirmWhat && typed.length >= 4 && (
+        <p className="owq-idcheck" aria-live="polite">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+          <span>
+            {t('games.qb_id_check_to', 'بنشحن')} <strong>{confirmWhat}</strong> {t('games.qb_id_check_for', 'للآيدي')}{' '}
+            <bdi dir="ltr" className="owq-idcheck__id">{typed}</bdi>.{' '}
+            {t('games.qb_id_check_note', 'تأكد منه قبل الدفع، الشحن ما يرجع.')}
+          </span>
+        </p>
+  );
+  return (
+    <>
+      <SavedIdsBar memory={memory} value={value} onPick={fill} />
+      {check && (checkHost ? createPortal(check, checkHost) : check)}
+    </>
+  );
 }

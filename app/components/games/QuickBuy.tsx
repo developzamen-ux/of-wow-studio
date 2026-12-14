@@ -503,6 +503,23 @@ export function QuickBuy({
     ? (twin.data ?? []).find((p) => amountOf(p) === chosenAmount && priceOf(p) > 0 && !isSoldOut(p))
     : undefined;
   const twinPrice = twinPack ? priceOf(twinPack) : undefined;
+  // The installment price of each size, for the line under the ladder's price: the
+  // installment page's own price, or from the cash page its twin's pack of that size.
+  const twinBySize = new Map<number, number>();
+  if (installTab && !onInstallment) {
+    for (const p of twin.data ?? []) {
+      const size = amountOf(p);
+      if (size && priceOf(p) > 0 && !isSoldOut(p) && !twinBySize.has(size)) twinBySize.set(size, priceOf(p));
+    }
+  }
+  const splitOf = installTab
+    ? (pack: { amount: number; price: number }) =>
+        onInstallment
+          ? { total: pack.price, own: true }
+          : twinBySize.has(pack.amount)
+            ? { total: twinBySize.get(pack.amount)!, own: false }
+            : undefined
+    : undefined;
   // A tab named by its unit («ماس») is still the cash way in the pay step.
   const cashLabel = cashTab && /^(?:ماس|ذهب)$/.test(cashTab.label) ? t('games.qb_cash', 'كاش') : cashTab?.label;
   // The delivery promise every pack name repeated («الشحن في 30 ثانيه») is said here once.
@@ -746,6 +763,7 @@ export function QuickBuy({
                 setSelectedId(id);
               }}
               onPrefetch={prefetch}
+              splitOf={splitOf}
             />
           ) : <>
           <ul ref={amountList} className="owq-options owq-options--names">
@@ -916,7 +934,13 @@ export function QuickBuy({
               <AddToCartForm key={String(details.data.id)} product={details.data} />
             </div>
             {!isSoldOut(selected) && (
-              <FormSavedIds formHost={formHost} optionId={idOption} memory={idMemory} formKey={productDetails} />
+              <FormSavedIds
+                formHost={formHost}
+                optionId={idOption}
+                memory={idMemory}
+                formKey={productDetails}
+                confirmWhat={asksForId ? what : undefined}
+              />
             )}
             {!isSoldOut(selected) && <PackExtras productId={details.data.id} />}
             {/* Salla's own buy now (store setting) already checks the required fields and

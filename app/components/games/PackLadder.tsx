@@ -27,11 +27,18 @@ export function PackLadder({
   selectedId,
   onPick,
   onPrefetch,
+  splitOf,
 }: {
   ladder: readonly LadderPack[];
   selectedId: string;
   onPick: (id: string) => void;
   onPrefetch: (id: string) => void;
+  /**
+   * The pack's installment price, when it sells in installments: shown under its price
+   * as four payments («أو ٤ × ٩٫٤٩ بالتقسيط»). `own` when the page itself is the
+   * installment one, so the line reads as the split of the price above it.
+   */
+  splitOf?: (pack: LadderPack) => { total: number; own: boolean } | undefined;
 }) {
   const { format } = useMoney();
   const { t } = useTranslation();
@@ -65,6 +72,7 @@ export function PackLadder({
 
   const pack = ladder[Math.min(index, ladder.length - 1)];
   const unit = pack.unit;
+  const split = splitOf?.(pack);
   // Best saving first, so the gold «best» card leads the row.
   const deals = topDeals(ladder).sort((a, b) => packSaving(ladder, b) - packSaving(ladder, a));
   const best = Math.max(...deals.map((deal) => packSaving(ladder, deal)));
@@ -130,6 +138,15 @@ export function PackLadder({
             <bdi>{format(pack.price)}</bdi>
             {pack.was && <s>{format(pack.was)}</s>}
           </span>
+          {split && !pack.out && (
+            <span className="owl-screen__split">
+              {split.own ? t('games.ladder_split_own', 'على ٤ دفعات:') : t('games.ladder_split_or', 'أو بالتقسيط:')}{' '}
+              <bdi>
+                {amount(4)} × {format(Math.ceil((split.total / 4) * 100) / 100)}
+              </bdi>
+              <small>{t('games.ladder_split_note', 'تقريبي')}</small>
+            </span>
+          )}
           {pack.out && <span className="owl-screen__out">{t('games.sold_out', 'نفذت الكمية')}</span>}
         </div>
         <button
