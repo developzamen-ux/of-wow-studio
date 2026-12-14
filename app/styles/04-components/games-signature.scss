@@ -125,9 +125,14 @@ html:not(.dark) .owr-app.ow-sig {
     .site-header__actions :is(.owr-bell, .site-header__wishlist) {
       display: none !important;
     }
+  }
 
-    /* Salla's cart summary gives way to the theme's cart link, with its count. */
-    .site-header__actions > div:has(> salla-cart-summary, > .s-skeleton-wrapper),
+  /* At every width, Salla's cart summary gives way to the theme's cart link with its
+     gold count: one cart in the band, not two. */
+  & {
+    /* Salla's cart sits right before the theme's own (Header.tsx); its wrapper is the
+       one before .owr-cart, so the account menu's placeholder is left alone. */
+    .site-header__actions > div:has(+ .owr-cart),
     .site-header__actions salla-cart-summary {
       display: none !important;
     }
