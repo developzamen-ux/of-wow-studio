@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Money, CartItem as CartItemType } from '@salla.sa/twilight-theme-engine/types';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useMoney } from '../../hooks/useMoney';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { useCartItemRemoval } from '@salla.sa/twilight-theme-engine/cart';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';

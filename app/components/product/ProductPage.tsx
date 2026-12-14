@@ -19,6 +19,9 @@ import { useSavedIds } from '../../hooks/useSavedIds';
 import { useIdGame } from '../../hooks/useIdGame';
 import { playerIdFieldOf } from '../../lib/savedIds';
 import { BlockHookSlot } from '../common';
+import { VictorBolt } from '../common/VictorBolt';
+import { storeLook } from '../../lib/storeLook';
+import { Image } from '@salla.sa/twilight-theme-engine/common';
 import { ProductsSlider } from '../home';
 
 /** Start the related fetch well before the section enters the viewport (CLS). */
@@ -129,6 +132,27 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
 
       <div className="container">
         {theme?.settings?.product_show_breadcrumbs !== false && <Breadcrumb page={page} />}
+
+        {storeLook(theme?.settings) === 'signature' && (
+          <div className="ow-pbanner">
+            {(product.image?.url || product.images?.[0]?.url) && (
+              // The product's own colours, blurred into the band: each product tints its banner.
+              <span className="ow-pbanner__glow" aria-hidden="true">
+                <Image src={String(product.image?.url || product.images?.[0]?.url)} alt="" width={160} height={160} objectFit="cover" sizes="160px" srcSetWidths={[160]} />
+              </span>
+            )}
+            <VictorBolt />
+            {(product.image?.url || product.images?.[0]?.url) && (
+              <span className="ow-pbanner__img">
+                <Image src={String(product.image?.url || product.images?.[0]?.url)} alt="" width={72} height={72} objectFit="cover" sizes="72px" srcSetWidths={[72, 144]} />
+              </span>
+            )}
+            <div className="ow-pbanner__copy">
+              {(product.category?.name || store?.name) && <span className="ow-pbanner__eyebrow">{product.category?.name || store?.name}</span>}
+              <p className="ow-pbanner__title">{product.name}</p>
+            </div>
+          </div>
+        )}
 
         <HookSlot name="product:start" />
 

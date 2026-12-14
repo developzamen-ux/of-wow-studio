@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
-import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useMoney } from '../../hooks/useMoney';
 import type { Money } from '@salla.sa/twilight-theme-engine/types';
 import { CheckCircleIcon } from '../icons';
 

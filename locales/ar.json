@@ -258,5 +258,9 @@
   "games.ids_offer": "نحفظ الآيدي للمرة الجاية؟",
   "games.ids_not_now": "مو الحين",
   "games.footer_download_app": "حمّل التطبيق",
-  "games.footer_contact_us": "تواصل معنا"
+  "games.footer_contact_us": "تواصل معنا",
+  "games.qb_way_codes": "كود يوصلك بعد الدفع",
+  "games.qb_way_direct": "على آيديك مباشرة",
+  "games.qb_pick_short": "الفئة.",
+  "games.qb_pick_ask": "كم تبي؟"
 }

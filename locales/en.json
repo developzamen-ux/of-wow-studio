@@ -258,5 +258,9 @@
   "games.ids_offer": "Save this ID for next time?",
   "games.ids_not_now": "Not now",
   "games.footer_download_app": "Get our app",
-  "games.footer_contact_us": "Contact us"
+  "games.footer_contact_us": "Contact us",
+  "games.qb_way_codes": "Code sent after paying",
+  "games.qb_way_direct": "Straight to your ID",
+  "games.qb_pick_short": "Pack.",
+  "games.qb_pick_ask": "How much?"
 }

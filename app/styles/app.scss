@@ -138,3 +138,12 @@
 
 /* Home and shell, phone layout: flat header, pill search, gold chips and band. */
 @import './04-components/games-homepage';
+
+/* The store mark's lightning across the banners, pack page and product pages. */
+@import './04-components/games-bolt';
+
+/* Home banners: Abady's layout with the store's own art. */
+@import './04-components/games-banners';
+
+/* Quick buy page in Abady's layout. */
+@import './04-components/games-quickpage';

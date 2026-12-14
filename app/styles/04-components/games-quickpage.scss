@@ -1,0 +1,517 @@
+/* =========================================================================
+   Quick buy page (/quick-buy: QuickBuyPage and the embedded QuickBuy), the
+   way Abady lays it out: a big title, a pill search with its icon, pill
+   group chips, the games in a white card, then the picked game as a gold
+   card with its buy ways, the packs as two rows that scroll sideways, and a
+   white buy panel. Loaded last.
+   ========================================================================= */
+
+$qp: 'html body .owr-app .qbp.qbp';
+
+html body .owr-app:has(.qbp) {
+  background: #f5f4fa;
+}
+
+#{$qp} {
+  --qp-ink: #201747;
+  --qp-text: #1d1b2e;
+  --qp-muted: #7c7a90;
+  --qp-line: #e4e2ee;
+
+  padding-block: 18px 24px;
+
+  /* ---- Head ---- */
+  .qbp__head {
+    display: block;
+    margin-block-end: 24px;
+  }
+
+  .qbp__title {
+    display: block !important;
+    margin: 0;
+    color: var(--qp-text);
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .qbp__lead {
+    margin: 4px 0 0;
+    color: var(--qp-muted);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  /* ---- Search ---- */
+  .qbp__search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    block-size: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--qp-line);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: none;
+    color: var(--qp-text);
+
+    svg {
+      position: static;
+      transform: none;
+      display: block;
+      flex: none;
+      inline-size: 20px;
+      block-size: 20px;
+    }
+  }
+
+  .qbp__search {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--qp-text);
+    font-size: 14.5px;
+    outline: none;
+  }
+
+  /* ---- Group chips ---- */
+  .qbp__chips {
+    display: flex;
+    gap: 8px;
+    margin-block: 12px 14px;
+    padding-block-end: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    button {
+      flex: none;
+      block-size: 36px;
+      padding: 0 14px;
+      border: 1px solid var(--qp-line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: none;
+      color: var(--qp-text);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    button[aria-pressed='true'] {
+      border-color: var(--qp-ink);
+      background: var(--qp-ink);
+      color: #fff;
+    }
+  }
+
+  /* ---- Games ---- */
+  .qbp__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 4px;
+    margin: 0;
+    padding: 14px 6px 8px;
+    border: 1px solid rgb(34 34 34 / 0.09);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgb(32 23 71 / 0.05);
+    list-style: none;
+  }
+
+  .qbp__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--qp-text);
+    text-decoration: none;
+  }
+
+  .qbp__icon {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    inline-size: 60px;
+    block-size: 60px;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 3px 10px rgb(32 23 71 / 0.13);
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .qbp__icon--fallback {
+    background: var(--qp-ink);
+    color: #ffc72c;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .qbp__name {
+    display: block;
+    overflow: hidden;
+    max-inline-size: 100%;
+    color: var(--qp-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---- Picked game: a gold card with its buy ways ---- */
+  .owq--embedded {
+    padding: 0;
+  }
+
+  .owq--embedded > .owq-hero {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin: 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 20px;
+    background: linear-gradient(150deg, #ffd85e 0%, #ffc72c 46%, #f2b52a 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
+    color: var(--qp-text);
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  .owq--embedded .owq-hero__img {
+    inline-size: 64px;
+    block-size: 64px;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgb(32 23 71 / 0.18);
+  }
+
+  .owq--embedded .owq-hero__copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .owq--embedded .owq-hero__title {
+    overflow: hidden;
+    margin: 0;
+    color: var(--qp-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .owq--embedded .owq-hero__desc {
+    margin: 0;
+    color: rgb(32 23 71 / 0.72);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .owq--embedded .owq-hero__pick,
+  .owq--embedded .owq-hero__region {
+    display: none;
+  }
+
+  .owq--embedded .owq-hero__change {
+    flex: none;
+    min-block-size: 0;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--qp-ink);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+
+  /* Buy ways and game sections: a segmented row under the game. */
+  .owq--embedded > .owq-hero .owq-tabs,
+  .owq--embedded > .owq-hero .owq-sections {
+    display: grid;
+    flex-basis: 100%;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .owq--embedded > .owq-hero .owq-tabs__item,
+  .owq--embedded > .owq-hero .owq-sections a,
+  .owq--embedded > .owq-hero .owq-sections span {
+    display: grid;
+    place-items: center;
+    min-block-size: 38px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: none;
+    color: var(--qp-ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .owq--embedded > .owq-hero .owq-tabs__item.is-active,
+  .owq--embedded > .owq-hero .owq-sections .is-active,
+  .owq--embedded > .owq-hero .owq-sections [aria-current] {
+    background: var(--qp-ink);
+    color: #fff;
+  }
+
+  .owq--embedded > .owq-hero .owq-tabs__icon,
+  .owq--embedded > .owq-hero .owq-tabs__text small {
+    display: none;
+  }
+
+  .owq--embedded > .owq-hero .owq-tabs__text b {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  /* ---- Steps under it ---- */
+  .owq--embedded .owq-layout {
+    margin: 10px 0 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .owq--embedded .owq-card {
+    margin: 0 0 10px;
+    padding: 0;
+    border: 1px solid rgb(34 34 34 / 0.09);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgb(32 23 71 / 0.05);
+  }
+
+  .owq--embedded .owq-step-row {
+    align-items: center;
+    margin: 0;
+    padding: 14px 16px 10px;
+  }
+
+  .owq--embedded .owq-step {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+    white-space: nowrap;
+    color: var(--qp-text);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .owq--embedded .owq-step__n {
+    display: none;
+  }
+
+  .owq--embedded .owq-step__ask {
+    display: inline;
+    color: var(--qp-muted);
+  }
+
+  .owq--embedded .owq-multi-toggle {
+    min-block-size: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--qp-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--qp-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Packs: amounts only, two rows that scroll sideways. */
+  .owq--embedded .owp {
+    display: grid;
+    grid-auto-columns: 96px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, 52px);
+    gap: 8px;
+    margin: 0;
+    padding: 2px 12px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .owq--embedded .owp__pack {
+    min-block-size: 0;
+    block-size: 52px;
+    padding: 0 8px;
+    border: 1px solid #e1dfea;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .owq--embedded .owp__pack.is-deal {
+    border-color: #e1dfea;
+    background: #fff;
+  }
+
+  .owq--embedded .owp__pack[aria-pressed='true'] {
+    border: 2px solid var(--qp-ink);
+    background: #f7f6fc;
+  }
+
+  .owq--embedded .owp__amount {
+    color: var(--qp-text);
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .owq--embedded .owp__price,
+  .owq--embedded .owp__tag {
+    display: none;
+  }
+
+  /* The pick, folded to one line. */
+  .owq--embedded .owq-picked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 12px 16px;
+    border: 0;
+    border-block-end: 1px solid #efedf5;
+    border-radius: 0;
+    background: none;
+  }
+
+  .owq--embedded .owq-picked__what {
+    color: var(--qp-text);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .owq--embedded .owq-picked__change {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--qp-text);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .owq--embedded .owq-panel {
+    padding: 14px 16px;
+  }
+
+  .owq--embedded .owq-form .product-form {
+    margin-block-start: 0;
+  }
+
+  .owq--embedded .owq-form salla-product-options.s-product-options-wrapper {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .owq--embedded .owq-form .s-product-options-option-content input.s-form-control {
+    block-size: 48px;
+    border: 1px solid #e1dfea;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  /* ---- Buy panel ---- */
+  .owq--embedded .owq-buynow {
+    padding: 10px 12px;
+    border: 1px solid rgb(34 34 34 / 0.09);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 0 0 1px #eceaf3, 0 -6px 24px rgb(32 23 71 / 0.08);
+  }
+
+  .owq--embedded .owq-buynow__thumb {
+    display: none;
+  }
+
+  .owq--embedded .owq-buynow__summary {
+    margin: 0 0 8px;
+  }
+
+  .owq--embedded .owq-buynow__what {
+    color: #222;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .owq--embedded .owq-buynow__price {
+    color: var(--qp-text);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .owq--embedded .owq-buynow__actions {
+    gap: 8px;
+  }
+
+  .owq--embedded .owq-buynow__btn {
+    min-block-size: 46px;
+    block-size: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 24px;
+    background: #ffc72c;
+    box-shadow: none;
+    color: var(--qp-ink);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .owq--embedded .owq-buynow__btn:disabled,
+  .owq--embedded .owq-buynow__btn[aria-disabled='true'] {
+    background: #e6e4ef;
+    color: #a9a6bc;
+    opacity: 1;
+  }
+
+  .owq--embedded .owq-buynow__btn--cart,
+  .owq--embedded .owq-buynow__btn--cart:disabled,
+  .owq--embedded .owq-buynow__btn--cart[aria-disabled='true'] {
+    border: 1px solid #d2d0dc;
+    border-radius: 23px;
+    background: #fff;
+    color: var(--qp-ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .owq--embedded .owq-buynow__hint {
+    margin: 6px 0 0;
+    color: #7d7996;
+    font-size: 12px;
+  }
+}

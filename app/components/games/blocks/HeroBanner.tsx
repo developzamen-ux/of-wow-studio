@@ -8,7 +8,6 @@ import { blockLinkUrl } from '../../../lib/blockLink';
 import { useMotionAllowed } from '../../../hooks/useMotionAllowed';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { StoreLogo } from '../../common/StoreLogo';
-import { SignatureMark } from '../../common/SignatureMark';
 import { storeLook } from '../../../lib/storeLook';
 
 interface HeroSlide {
@@ -233,47 +232,37 @@ function SignatureSlide({ kind, art }: { kind: number; art: readonly string[] })
     [t('games.sig_hero2_title', 'قارن الباقات وخذ الأوفر'), t('games.sig_hero2_desc', 'كل سعر واضح قبل الدفع.'), t('games.sig_hero2_cta', 'قارن الباقات')],
     [t('games.sig_hero3_title', 'بطاقاتك الرقمية بكودها'), t('games.sig_hero3_desc', 'الكود يوصلك في طلباتي بعد الدفع.'), t('games.sig_hero3_cta', 'تصفّح البطاقات')],
   ][kind] ?? [];
-  const wall = stackFor(art, 0);
+  // Each banner shows different store pictures: one card, then two, then three.
+  const count = kind + 1;
+  const start = [0, 1, 3][kind] ?? 0;
+  const cards = art.length ? Array.from({ length: count }, (_, k) => art[(start + k) % art.length]) : [];
   return (
     <>
-      {kind === 0 && (
-        <>
-          {wall.length > 0 && (
-            <div className="owh-sig__wall" aria-hidden="true">
-              {wall.map((src, k) => (
-                <span key={src + k}>
-                  <Image src={src} alt="" width={72} height={72} objectFit="cover" sizes="72px" srcSetWidths={[72, 144]} />
-                </span>
-              ))}
-            </div>
-          )}
-          <span className="owh-sig__fade" aria-hidden="true" />
-          <span className="owh-sig__mark" aria-hidden="true">
-            <SignatureMark size={96} />
+      <span className={`owb__art owb__art--${count}`} aria-hidden="true">
+        <span className="owb__spot" />
+        {[1, 2, 3, 4, 5].map((k) => (
+          <i key={k} className={`owb__spark owb__spark--${k}`} />
+        ))}
+        {cards.map((src, k) => (
+          <span key={src + k} className={`owb__card owb__card--${k + 1}`}>
+            <Image src={src} alt="" width={160} height={160} objectFit="cover" sizes="160px" srcSetWidths={[160, 320]} />
           </span>
-        </>
-      )}
-      {kind === 1 && (
-        <span className="owh-sig__deal" aria-hidden="true">
-          <i />
-          <i />
-          <i className="is-best" />
-          <b>{t('games.ladder_best', 'الأوفر ·').replace(/\s*·\s*$/, '')}</b>
+        ))}
+        <span className="owb__coin">
+          <svg viewBox="29 12 22 42" width="22" height="22" fill="currentColor">
+            <path d="M50 13H39l-8 20h7l-8 19 20-25h-8Z" />
+          </svg>
         </span>
-      )}
-      {kind === 2 && (
-        <>
-          {[art[1], art[2]].map((src, k) => (
-            <span key={k} className={`owh-sig__card owh-sig__card--${k + 1}`} aria-hidden="true">
-              {src && <Image src={src} alt="" width={140} height={90} objectFit="cover" sizes="140px" srcSetWidths={[140, 280]} />}
-            </span>
-          ))}
-        </>
-      )}
-      <div className="owh-sig__copy">
-        <h2 className="owh__title">{copy[0]}</h2>
-        <p className="owh__desc">{copy[1]}</p>
-        <span className="owh-sig__cta">{copy[2]}</span>
+      </span>
+      <div className="owb__copy">
+        <h2 className="owb__title">{copy[0]}</h2>
+        <p className="owb__desc">{copy[1]}</p>
+        <span className="owb__cta">
+          {copy[2]}
+          <svg className="owb__arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 8H2M6 4 2 8l4 4" />
+          </svg>
+        </span>
       </div>
     </>
   );

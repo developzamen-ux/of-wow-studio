@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useMoney } from '../../hooks/useMoney';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { packSaving, topDeals, upgradeFor, type LadderPack } from '../../lib/packLadder';
@@ -44,7 +44,8 @@ export function PackLadder({
   const { t } = useTranslation();
   const { store } = useTwilight();
   // The store's "Arabic numerals" option, the one its prices follow.
-  const arabic = Boolean(store?.settings?.arabic_numbers_enabled);
+  // English digits everywhere, whatever the store's option says.
+  const arabic = false;
   const amount = (n: number) => amountText(n, arabic);
   const picked = Math.max(0, ladder.findIndex((p) => p.id === selectedId));
   // The ruler moves at once; the pick (and its details request) waits for it to rest.

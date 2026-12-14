@@ -50,10 +50,10 @@ describe('PriceAmount', () => {
     expect(container.textContent?.trim()).toBe('12.50');
   });
 
-  it('writes the price in Arabic numerals when the store turns them on, like its cards', () => {
+  it('keeps English digits even when the store turns Arabic numerals on', () => {
     state.arabic = true;
     const { container } = render(<PriceAmount amount="59.50" currency="SAR" />);
-    expect(container.textContent?.trim()).toBe('٥٩٫٥٠');
+    expect(container.textContent?.trim()).toBe('59.50');
     expect(container.querySelector('[data-currency="SAR"]')).toBeTruthy();
   });
 

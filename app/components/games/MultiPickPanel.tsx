@@ -1,7 +1,7 @@
 import { Fragment, useId, useRef, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Image } from '@salla.sa/twilight-theme-engine/common';
-import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useMoney } from '../../hooks/useMoney';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { product as productApi } from '@salla.sa/twilight-theme-engine/api/product';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';

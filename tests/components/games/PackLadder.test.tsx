@@ -54,11 +54,11 @@ describe('PackLadder', () => {
     expect(onPick).toHaveBeenLastCalledWith('e');
   });
 
-  it("writes the sizes in the store's digits, like its prices", () => {
+  it('writes the sizes in English digits even when the store turns Arabic numerals on', () => {
     expect(amountText(1800, false)).toBe('1,800');
     expect(amountText(1800, true)).toBe('١٬٨٠٠');
     arabic = true;
     const view = render(<PackLadder ladder={ladder} selectedId="c" onPick={() => {}} onPrefetch={() => {}} />);
-    expect(view.container.querySelector('.owl-screen__amount')!.textContent).toContain('٦٦٠');
+    expect(view.container.querySelector('.owl-screen__amount')!.textContent).toContain('660');
   });
 });

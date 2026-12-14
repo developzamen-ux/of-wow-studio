@@ -11,7 +11,9 @@ export function useShowPriceAsDash(): boolean {
 /** The store's "Arabic numerals" option (`useMoney` / `useNumber` read the same). */
 function useArabicNumerals(): boolean {
   const { store } = useTwilight();
-  return Boolean(store?.settings?.arabic_numbers_enabled);
+  // English digits everywhere, whatever the store's option says.
+  void store;
+  return false;
 }
 
 /**

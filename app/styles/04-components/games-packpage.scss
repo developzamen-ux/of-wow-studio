@@ -28,7 +28,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
       gap: 8px;
       min-block-size: 64px;
       margin: 0 calc(50% - 50vw);
-      padding: 10px 12px 46px;
+      padding: 10px 12px 64px;
       align-items: flex-start;
       background: var(--pp-ink);
 
@@ -45,10 +45,10 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     .owq-hero {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-block-size: 0;
-      margin-block-start: -100px;
-      margin-inline: 56px 104px;
+      margin-block-start: -104px;
+      margin-inline: 56px 96px;
       padding: 0;
       background: none;
       position: relative;
@@ -59,8 +59,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
         flex: none;
         inline-size: 44px;
         block-size: 44px;
-        border-radius: 10px;
-        box-shadow: none;
+        border-radius: 12px;
       }
 
       &__copy {
@@ -70,9 +69,9 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
       &__title {
         overflow: hidden;
         color: #fff;
-        font-size: 16.5px;
+        font-size: 17px;
         font-weight: 800;
-        line-height: 1.3;
+        line-height: 1.35;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -96,10 +95,10 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     .owq-layout {
       position: relative;
       z-index: 5;
-      margin-inline: calc(50% - 50vw);
-      margin-block-start: 12px;
-      padding: 18px 16px 0;
-      border-radius: 28px 28px 0 0;
+      margin-inline: calc(50% - 50vw + 10px);
+      margin-block-start: 16px;
+      padding: 14px 12px 0;
+      border-radius: 26px 26px 0 0;
       background: #fff;
     }
 
@@ -290,3 +289,88 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
   [dir='ltr'] #{$pp} .owq-form .s-product-options-option-label:has(b span)::after {
     content: 'Required';
   }
+
+/* The gold line under the pack's name opens with the store mark's bolt. */
+@media (max-width: 767px) {
+  #{$pp} .owq-hero__desc::before {
+    content: '';
+    display: inline-block;
+    inline-size: 9px;
+    block-size: 12px;
+    margin-inline-end: 4px;
+    vertical-align: -1px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='29 12 22 42'%3E%3Cpath d='M50 13H39l-8 20h7l-8 19 20-25h-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* Buy ways (charge to my ID / codes) as two big cards, the chosen one gold. */
+#{$pp} .owq-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  .owq-tabs__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 64px;
+    padding: 12px;
+    border: 0;
+    border-radius: 18px;
+    background: #f0f0f9;
+    color: #201747;
+    text-align: start;
+    text-decoration: none;
+    box-shadow: none;
+  }
+
+  .owq-tabs__item.is-active {
+    background: #ffc72c;
+    box-shadow: 0 8px 18px rgb(255 199 44 / 0.4);
+  }
+
+  .owq-tabs__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    background: #fff;
+    color: #201747;
+  }
+
+  .is-active .owq-tabs__icon {
+    background: #201747;
+    color: #ffc72c;
+  }
+
+  .owq-tabs__text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+
+    b {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    small {
+      overflow: hidden;
+      color: #5b5676;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .is-active small {
+    color: #4a3d12;
+  }
+}

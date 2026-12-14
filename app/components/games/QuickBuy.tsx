@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Breadcrumb, Image, Link } from '@salla.sa/twilight-theme-engine/common';
-import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useMoney } from '../../hooks/useMoney';
 import { product as productApi, parseNextPageToken } from '@salla.sa/twilight-theme-engine/api/product';
 import type { Category, Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/routes/product-listing';
@@ -11,6 +11,7 @@ import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackLadder, amountText } from './PackLadder';
 import { PackGrid } from './PackGrid';
+import { VictorBolt } from '../common/VictorBolt';
 import { packAmount } from '../../lib/packLadder';
 import { buildLadder, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
@@ -472,7 +473,7 @@ export function QuickBuy({
   const nameById = new Map(items.map((p, i) => [String(p.id), shortNames[i]]));
   // The store's "Arabic numerals" option: a pack named only by its size («325») is
   // written in the same digits as the prices and the ladder around it.
-  const arabicDigits = Boolean(store?.settings?.arabic_numbers_enabled);
+  const arabicDigits = false;
   const sized = (name: string) => {
     const bare = name.trim().replace(/,/g, '');
     return /^\d+(?:\.\d+)?$/.test(bare) ? amountText(Number(bare), arabicDigits) : name;
@@ -596,17 +597,34 @@ export function QuickBuy({
 
   const methodTabs = (group && group.tabs.length > 1 && !onInstallment) && (
     <nav className="owq-tabs" aria-label={t('games.qb_ways', 'طريقة الشحن')}>
-      {group.tabs.map((tab) =>
-        tab.id === currentId ? (
+      {group.tabs.map((tab) => {
+        // Codes come as a code after paying; every other way charges the player's ID.
+        const codes = /كود|اكواد|أكواد|code/i.test(tab.label);
+        const body = (
+          <>
+            <span className="owq-tabs__icon" aria-hidden="true">
+              {codes ? (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="10" rx="2.5" /><path d="M7 12h4M15 12h2" /></svg>
+              ) : (
+                <svg viewBox="16 10 38 46" width="18" height="18" fill="currentColor"><path d="M50 13H39l-8 20h7l-8 19 20-25h-8Z" /></svg>
+              )}
+            </span>
+            <span className="owq-tabs__text">
+              <b>{tab.label}</b>
+              <small>{codes ? t('games.qb_way_codes', 'كود يوصلك بعد الدفع') : t('games.qb_way_direct', 'على آيديك مباشرة')}</small>
+            </span>
+          </>
+        );
+        return tab.id === currentId ? (
           <span key={tab.id} className="owq-tabs__item is-active" aria-current="page">
-            {tab.label}
+            {body}
           </span>
         ) : (
           <CategoryLink key={tab.id} embedded={embedded} id={tab.id} to={tab.url} className="owq-tabs__item">
-            {tab.label}
+            {body}
           </CategoryLink>
-        )
-      )}
+        );
+      })}
     </nav>
   );
 
@@ -649,6 +667,7 @@ export function QuickBuy({
       )}
 
       <header className="owq-hero">
+        {!embedded && <VictorBolt className="ow-bolt--hero" />}
         {heroImage ? (
           <Image src={heroImage} alt="" width={64} height={64} className="owq-hero__img" priority />
         ) : (
@@ -716,7 +735,11 @@ export function QuickBuy({
           <div className="owq-step-row">
           <h2 id="owq-pick" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">{1 + step}</i>
-            {multi ? t('games.qb_pick_many', 'اختر الفئات') : t('games.qb_pick', 'اختر الفئة')}
+            {embedded && !multi ? (
+              <>
+                {t('games.qb_pick_short', 'الفئة.')} <span className="owq-step__ask">{t('games.qb_pick_ask', 'كم تبي؟')}</span>
+              </>
+            ) : multi ? t('games.qb_pick_many', 'اختر الفئات') : t('games.qb_pick', 'اختر الفئة')}
           </h2>
             {canMulti && (
               <button type="button" className="owq-multi-toggle" aria-pressed={multi} onClick={switchMulti}>

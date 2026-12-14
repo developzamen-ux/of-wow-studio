@@ -24,6 +24,10 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
       background: var(--hp-ink) !important;
     }
 
+    .site-header__bar-inner {
+      padding: 10px 16px 34px !important;
+    }
+
     /* Every header button flat on the navy (the signature look frames them in glass). */
     .site-header__bar-inner .header-action,
     .site-header__nav-toggle .header-action {
@@ -304,5 +308,108 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     .owi__head .ow-heading {
       color: var(--hp-ink);
     }
+  }
+}
+
+/* ---- Header on wide screens: one flat navy row, round bare icons -------- */
+@media (min-width: 768px) {
+  #{$hp} {
+    .site-header__bar {
+      border-radius: 0 !important;
+      background: var(--hp-ink) !important;
+    }
+
+    .site-header__bar-inner .header-action,
+    .site-header__nav-toggle .header-action,
+    .site-header__actions .header-action {
+      inline-size: 50px;
+      min-inline-size: 50px;
+      block-size: 50px;
+      border: 0 !important;
+      border-radius: 999px;
+      background: none !important;
+      box-shadow: none;
+      color: #fff;
+    }
+
+    .owr-search-trigger {
+      block-size: 48px;
+      min-block-size: 48px;
+      padding-inline: 24px;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      font-size: 18px;
+    }
+  }
+}
+
+/* ---- Footer: navy, soft white text, payment logos on white pills -------- */
+#{$hp} .store-footer {
+  background: var(--hp-ink) !important;
+  color: rgb(255 255 255 / 0.82);
+
+  .store-footer__inner {
+    padding-block: 22px;
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  .store-footer__col-title,
+  .s-apps-icons h3 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .s-menu-footer-item,
+  .s-contacts-item,
+  .s-trust-badges-label,
+  .s-trust-badges-number,
+  .copyright-text,
+  .copyright-text a {
+    color: rgb(255 255 255 / 0.82);
+  }
+
+  .s-menu-footer-item {
+    font-size: 13.5px;
+  }
+
+  .s-trust-badges-label,
+  .s-trust-badges-number {
+    font-size: 11.5px;
+  }
+
+  .store-footer__trust,
+  .store-footer__sbc {
+    background: none;
+  }
+
+  .s-contacts-icon {
+    color: var(--hp-gold);
+  }
+
+  .s-social-link a {
+    inline-size: 32px;
+    block-size: 32px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 999px;
+    color: #fff;
+  }
+
+  .store-footer__bottom {
+    padding: 14px 10px;
+    border-block-start: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .copyright-text {
+    font-size: 14px;
+  }
+
+  .s-payments-list-item {
+    inline-size: 64px;
+    block-size: 32px;
+    padding: 4px;
+    border-radius: 16px;
+    background: #fff;
   }
 }
