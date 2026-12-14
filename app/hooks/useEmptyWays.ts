@@ -12,6 +12,16 @@ export function useEmptyWays(group: QuickBuyGroup | undefined, currentId: string
         .map((tab) => tab.id)
         .filter((id, i, all) => id && id !== currentId && all.indexOf(id) === i)
     : [];
+  return useEmptyCategories(ids);
+}
+
+/** The ids, out of these categories, that have no products right now. */
+export function useEmptyCategories(ids: string[]): Set<string> {
+  return useCategoryChecks(ids).empty;
+}
+
+/** Which of these categories are empty, and whether every one has been checked yet. */
+export function useCategoryChecks(ids: string[]): { empty: Set<string>; done: boolean } {
   const checks = useQueries({
     queries: ids.map((id) => ({
       queryKey: ['games', 'way-has-products', id],
@@ -19,5 +29,8 @@ export function useEmptyWays(group: QuickBuyGroup | undefined, currentId: string
       staleTime: 5 * 60_000,
     })),
   });
-  return new Set(ids.filter((_, i) => checks[i]?.data === false));
+  return {
+    empty: new Set(ids.filter((_, i) => checks[i]?.data === false)),
+    done: checks.every((check) => check.data !== undefined),
+  };
 }

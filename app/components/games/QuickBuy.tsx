@@ -16,7 +16,7 @@ import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { buildQuickBuyGroups, buyWayFor, categoryNumber, gameSections, payPair, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
-import { useEmptyWays } from '../../hooks/useEmptyWays';
+import { useCategoryChecks, useEmptyWays } from '../../hooks/useEmptyWays';
 import { useSavedIds } from '../../hooks/useSavedIds';
 import { idFieldOf, playerIdFieldOf } from '../../lib/savedIds';
 import { cleanPackName, salesPromise, shortPackNames } from '../../lib/packNames';
@@ -26,7 +26,7 @@ import { SallaInstallment } from '@salla.sa/twilight-components-react/installmen
 import { useStorePath } from '../../hooks/useStorePath';
 import { useGoBack } from '../../hooks/useGoBack';
 import { scrollStrip, useStripDrag } from '../../hooks/useStripDrag';
-import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useNavigate, useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
 import { fulfilmentOf, optionPacks, productProfile, type Fulfilment, type ProductProfile } from '../../lib/productProfile';
@@ -289,6 +289,20 @@ export function QuickBuy({
     '';
   // A way whose category is empty right now is not offered (no tab to an empty page).
   const emptyWays = useEmptyWays(quickBuyGroup(groups, currentId), currentId);
+  // A parent's sections with nothing to sell are not offered; with only one left, the
+  // shopper goes straight to it (no page holding a single card).
+  const sectionIds = regionStep ? [] : sections.map((c) => categoryNumber(c)).filter(Boolean);
+  const { empty: emptySubs, done: subsDone } = useCategoryChecks(sectionIds);
+  const subsChecked = sectionIds.length > 0 && subsDone;
+  const liveSubs = sections.filter((c) => !emptySubs.has(categoryNumber(c)));
+  const onlySub = !regionStep && subsChecked && liveSubs.length === 1 && sections.length > 1 ? liveSubs[0] : undefined;
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!onlySub) return;
+    const id = categoryNumber(onlySub);
+    if (embedded) embedded.onCategory(id);
+    else navigate(storePath(String(onlySub.url)), { replace: true });
+  }, [onlySub, embedded, navigate, storePath]);
   // Player IDs kept per game: the buy ways of one game (top-up, codes…) share them.
   const idMemory = useSavedIds(quickBuyGroup(groups, currentId)?.name?.trim() || currentId);
   // The other half of the pay step (the installment page from cash, the cash page from
@@ -448,7 +462,7 @@ export function QuickBuy({
   const { cash: cashTab, installment: installTab, onInstallment } = payPair(group, currentId);
   // A parent category (every game's cards under one roof) offers its sections, not
   // one long list of unrelated amounts.
-  const subs = regionStep ? [] : sections;
+  const subs = regionStep ? [] : liveSubs;
   // Short names: the words every pack shares are dropped («نشحن لك 10 شدة» → «10 شدة»),
   // unless the merchant keeps them (setting `pack_short_names`).
   const shortNames = (theme?.settings as { pack_short_names?: unknown } | undefined)?.pack_short_names === false
