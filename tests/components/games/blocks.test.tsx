@@ -191,10 +191,12 @@ describe('InstallmentRail', () => {
 });
 
 describe('InstallmentRail with no cards set up', () => {
-  it('shows nothing rather than guessing installment sections from their names', () => {
-    storeCategories = [cat(2, 'قسطها معنا', { sub_categories: [cat(20, 'تقسيط شدات ببجي')] })];
+  it('shows the store’s installment categories, read from their names', () => {
+    storeCategories = [cat(2, 'قسطها معنا', { sub_categories: [cat(20, 'تقسيط شدات ببجي')] }), cat(3, 'يلا لودو')];
     try {
-      expect(renderToString(<InstallmentRail data={{ title: 'قسم التقسيط', items: [] }} />)).toBe('');
+      const html = renderToString(<InstallmentRail data={{ title: 'قسم التقسيط', items: [] }} />);
+      expect(html).toContain('تقسيط شدات ببجي');
+      expect(html).not.toContain('يلا لودو');
     } finally {
       storeCategories = [];
     }

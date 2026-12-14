@@ -7,6 +7,7 @@ import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import { ProductCard } from '../product';
 import { useProductCardLayout } from '../../hooks/useProductCardLayout';
 import { GamesGrid } from '../games/blocks/GamesGrid';
+import { InstallmentRail } from '../games/blocks/InstallmentRail';
 import { isStarterHome } from '../../lib/starterHome';
 
 export interface LatestProductsProps {
@@ -51,6 +52,7 @@ export function LatestProducts({ data }: LatestProductsProps) {
   return (
     <>
       {isStarterHome(data) && <GamesGrid data={{ position: 0 }} />}
+      {isStarterHome(data) && <InstallmentRail data={{ providers: 'تابي، تمارا' }} />}
       <div className="container">
         <div className="s-block__title">
           <h2>{data.title || t('blocks.home.latest_products', 'Latest Products')}</h2>
