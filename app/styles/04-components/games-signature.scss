@@ -1576,3 +1576,37 @@ html:not(.dark) .owr-app.ow-sig {
     inline-size: clamp(100px, 33cqi, 150px);
   }
 }
+
+/* Bottom bar cart count, as the design's: a gold pill with the night ring, on the
+   bag's top corner, clear of the bag. */
+html:not(.dark) .owr-app.ow-sig {
+  .mobile-bottom-bar__item--cart .mobile-bottom-bar__icon {
+    position: relative;
+  }
+
+  .mobile-bottom-bar__badge {
+    display: grid;
+    place-items: center;
+    /* The icon box is 34px around a 22px bag: these put the pill on the bag's corner. */
+    inset-block-start: -3px;
+    inset-inline-end: -4px;
+    box-sizing: border-box;
+    min-inline-size: 18px;
+    block-size: 18px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--sg-gold);
+    color: var(--sg-gold-ink);
+    box-shadow: 0 0 0 2px #fff;
+    font-family: var(--sg-display);
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-bottom-bar__item.is-active .mobile-bottom-bar__badge {
+    box-shadow: 0 0 0 2px #140a30;
+  }
+}
