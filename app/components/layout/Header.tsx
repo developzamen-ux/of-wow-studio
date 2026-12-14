@@ -23,6 +23,7 @@ import { canSwitchScope } from '../../lib/storeSwitchers';
 import { HeaderMainMenu } from './HeaderMainMenu';
 import { HeaderNav } from './HeaderNav';
 import { HeaderTopnav } from './HeaderTopnav';
+import { formatCount, useCartCount } from './MobileBottomBar';
 import { PageAdvertisements } from './PageAdvertisements';
 
 
@@ -241,6 +242,7 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
   const searchPlaceholder =
     localText(headerSettings?.search_placeholder, locale) ||
     t('games.search_placeholder', 'ابحث عن أي لعبة أو بطاقة تبيها هنا!');
+  const cartCount = useCartCount();
   const whatsapp = headerSettings?.header_whatsapp !== false ? whatsappUrl(store?.contacts?.whatsapp) : undefined;
 
   return (
@@ -348,6 +350,11 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               <SallaCartSummary className="header-action">
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />
               </SallaCartSummary>
+              {/* The signature look's cart on a phone, with its live count (games-signature.scss). */}
+              <Link to="/cart" className="header-action owr-cart" aria-label={t('blocks.header.cart', 'Cart')}>
+                <ShoppingBagIcon aria-hidden="true" />
+                {cartCount > 0 && <span className="owr-cart__count">{formatCount(cartCount)}</span>}
+              </Link>
               <button type="button" className="owr-search-trigger" aria-label={searchLabel} onClick={openSearch}><SearchIcon aria-hidden="true"/><span>{searchPlaceholder}</span></button>
               {whatsapp && (
                 <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="header-action owr-whatsapp" aria-label={t('games.whatsapp', 'تواصل معنا على واتساب')}>

@@ -1176,3 +1176,8 @@ body.topnav-is-dark .site-header__topnav {
 .site-header__mainmenu {
   @apply hidden;
 }
+
+/* The signature look's own header cart (games-signature.scss shows it on phones). */
+.owr-cart {
+  display: none;
+}

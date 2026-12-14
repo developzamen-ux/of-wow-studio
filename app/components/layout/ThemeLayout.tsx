@@ -1,5 +1,6 @@
 import { NativeAccountLinks } from '../games/NativeLinks';
 import { accentColor } from '../../lib/accentColor';
+import { SIGNATURE_VARS, storeLook } from '../../lib/storeLook';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
@@ -192,13 +193,16 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     ? ' square-photos--cover'
     : '';
 
-  const accent = accentColor(theme?.settings);
+  const signature = storeLook(theme?.settings) === 'signature';
+  const accent = signature ? null : accentColor(theme?.settings);
   return (
     <>
       {/* The merchant's accent colour, server-rendered so the first paint already has it. */}
       {accent && <style>{`:root{--gx-accent:${accent}}`}</style>}
+      {/* The signature look: the theme's own palette in place of the store colour. */}
+      {signature && <style>{`body{${SIGNATURE_VARS}}`}</style>}
       <div
-        className={`owr-app app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}`}
+        className={`owr-app app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}${signature ? ' ow-sig' : ''}`}
         suppressHydrationWarning
       >
         <Header navOpen={navOpen} onNavOpenChange={setNavOpen} />

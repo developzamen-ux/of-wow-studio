@@ -1,0 +1,538 @@
+/* =========================================================================
+   The signature look (`store_look` = signature): `.ow-sig` on the app root.
+
+   Light only. A deep ink header with a quiet violet light in its corner that
+   curves into the page, the search floating on its edge; ink buttons with no
+   gradient and no coloured glow; champagne gold for savings and the announcement;
+   one hairline (#E4E1EA) for every border; neutral elevation instead of glows.
+   The palette itself (`--sg-*`, `--color-primary`) comes from ThemeLayout.
+   ========================================================================= */
+
+html:not(.dark) .owr-app.ow-sig {
+  --ow-ink: var(--sg-text);
+  --ow-violet: var(--sg-ink);
+  --ow-violet-2: var(--sg-ink);
+  --ow-gold: var(--sg-gold);
+  --ow-gold-2: var(--sg-gold-soft);
+  --ow-wash: var(--sg-tint);
+  --ow-line: var(--sg-line);
+  --ow-muted: var(--sg-muted);
+  --ow-btn-ink: var(--sg-ink);
+  --ow-btn-ink-2: var(--sg-ink);
+  --owr-hd-bg: var(--sg-night);
+  --sg-lift: 0 1px 2px rgb(23 18 43 / 0.06), 0 8px 24px -12px rgb(23 18 43 / 0.22);
+  --sg-glass: rgb(255 255 255 / 0.08);
+  --sg-glass-line: rgb(255 255 255 / 0.16);
+
+  background: var(--sg-page);
+  color: var(--sg-text);
+
+  /* ---- Announcement: solid gold, ink text ------------------------------- */
+  .ow-announce {
+    background: var(--sg-gold);
+    color: var(--sg-gold-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .ow-announce__inner {
+    min-block-size: 40px;
+  }
+
+  .ow-announce__close {
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 8px;
+    background: rgb(29 19 0 / 0.1);
+    font-size: 16px;
+
+    &:hover {
+      background: rgb(29 19 0 / 0.16);
+    }
+  }
+
+  /* ---- Header band ------------------------------------------------------- */
+  .site-header__bar:is([class]),
+  .site-header__bar.is-scrolled:is([class]) {
+    background:
+      radial-gradient(circle at 2px 2px, rgb(183 165 255 / 0.18) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
+      radial-gradient(120% 95% at 100% 0%, var(--sg-glow) 0%, transparent 62%),
+      var(--sg-night) !important;
+    box-shadow: none !important;
+  }
+
+  .site-header__bar-inner .header-action,
+  .site-header__nav-toggle button {
+    border: 1px solid var(--sg-glass-line) !important;
+    background: var(--sg-glass) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .site-header__actions .owr-whatsapp {
+    background: var(--sg-glass) !important;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.14) !important;
+    }
+  }
+
+  .owr-brand-text {
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .owr-brand-slogan {
+    color: #b7a5ff;
+  }
+
+  /* The cart's count: a gold pill ringed by the band. */
+  .owr-cart__count {
+    position: absolute;
+    inset-block-start: -5px;
+    inset-inline-end: -5px;
+    display: grid;
+    place-items: center;
+    min-inline-size: 20px;
+    block-size: 20px;
+    padding-inline: 5px;
+    border-radius: 99px;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .owr-cart__count,
+  .site-header__actions .s-cart-summary-count {
+    background: var(--sg-gold) !important;
+    color: var(--sg-gold-ink) !important;
+    font-weight: 800;
+    box-shadow: 0 0 0 2px var(--sg-night);
+  }
+
+  /* No colour-scheme switch in this look: it is light. */
+  .site-header__color-scheme {
+    display: none !important;
+  }
+
+  /* On a phone the band carries WhatsApp and the cart only: the bell and the
+     wishlist are one tap away in the account sheet. */
+  @media (max-width: 767px) {
+    .site-header__actions :is(.owr-bell, .site-header__wishlist) {
+      display: none !important;
+    }
+
+    /* Salla's cart summary gives way to the theme's cart link, with its count. */
+    .site-header__actions > div:has(> salla-cart-summary, > .s-skeleton-wrapper),
+    .site-header__actions salla-cart-summary {
+      display: none !important;
+    }
+
+    .site-header__actions .owr-cart {
+      position: relative;
+      display: grid !important;
+      place-items: center;
+      order: 9;
+
+      svg {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+  }
+
+  /* The search: white, floating on the band's lower edge. */
+  .owr-search-trigger {
+    border: 0;
+    background: #fff;
+    color: var(--sg-text);
+    box-shadow: var(--sg-lift);
+
+    span {
+      color: var(--sg-muted);
+      font-size: 15px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* The band curves into the page; the search sits half on its edge. */
+    .site-header__bar:is([class]) {
+      border-radius: 0 0 30px 30px;
+    }
+
+    .site-header__bar-inner {
+      padding-top: 18px !important;
+      padding-bottom: 64px !important;
+    }
+
+    .owr-search-trigger {
+      bottom: -29px;
+      inset-inline: 16px !important;
+      height: 58px;
+      padding-inline: 18px;
+      border-radius: 20px;
+    }
+
+    .s-block--games-hero {
+      margin-top: 16px;
+    }
+
+    .owh {
+      margin-block: 0;
+    }
+
+    .owh__dots {
+      margin-top: 6px;
+    }
+
+    .s-block--games-grid {
+      margin-top: 10px;
+    }
+
+    .owg {
+      margin-block: 8px 22px;
+    }
+  }
+
+  /* ---- Home banner ------------------------------------------------------- */
+  .owh__track,
+  .owh__slide {
+    border-radius: 24px;
+  }
+
+  .owh__slide:not(.owh__slide--banner) {
+    background:
+      radial-gradient(90% 120% at 0% 0%, #3b1e94 0%, transparent 60%),
+      #1a0c42;
+  }
+
+  .owh__glow {
+    display: none;
+  }
+
+  .owh__desc {
+    color: #d8ceff;
+  }
+
+  .owh__cta {
+    min-block-size: 40px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: var(--sg-gold);
+    color: var(--sg-gold-ink);
+    font-weight: 700;
+    box-shadow: none;
+  }
+
+  .owh__badge {
+    background: transparent;
+    box-shadow: none;
+    filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.45));
+  }
+
+  .owh__dots button {
+    &::before {
+      inline-size: 6px;
+      block-size: 6px;
+      background: #d9d5e2;
+    }
+
+    &[aria-current='true']::before {
+      inline-size: 22px;
+      background: var(--sg-ink);
+    }
+  }
+
+  /* ---- Filter chips: white tiles, the chosen one in ink ----------------- */
+  .owg__chips {
+    button {
+      color: var(--sg-text);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    i {
+      inline-size: 56px;
+      block-size: 56px;
+      border-radius: 18px;
+      background: #fff;
+      color: var(--sg-ink);
+      box-shadow: inset 0 0 0 1px var(--sg-line);
+    }
+
+    svg {
+      inline-size: 24px;
+      block-size: 24px;
+      stroke-width: 1.9;
+    }
+
+    button[aria-pressed='true'] {
+      color: var(--sg-text);
+      font-weight: 700;
+
+      i {
+        background: var(--sg-ink);
+        color: #fff;
+        box-shadow: 0 10px 22px -8px rgb(23 18 43 / 0.2);
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      button:not([aria-pressed='true']):hover i {
+        background: var(--sg-tint);
+      }
+    }
+
+    @media (min-width: 768px) {
+      button {
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px var(--sg-line);
+      }
+
+      i {
+        inline-size: 36px;
+        block-size: 36px;
+        border-radius: 11px;
+        background: var(--sg-tint);
+        box-shadow: none;
+      }
+
+      button[aria-pressed='true'] {
+        background: var(--sg-ink);
+        color: #fff;
+        box-shadow: none;
+
+        i {
+          background: rgb(255 255 255 / 0.12);
+          box-shadow: none;
+        }
+      }
+    }
+  }
+
+  /* ---- Game tiles: a hairline, no shadow --------------------------------- */
+  .owg__grid {
+    gap: 14px 10px;
+  }
+
+  .owg__icon {
+    border-radius: 20px;
+    background: var(--sg-tint);
+    box-shadow: inset 0 0 0 1px rgb(23 18 43 / 0.08);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px rgb(23 18 43 / 0.08);
+      pointer-events: none;
+    }
+  }
+
+  .owg__name {
+    color: var(--sg-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .owg__badge {
+    inset-block-start: -6px;
+    inset-inline-end: auto;
+    inset-inline-start: -4px;
+    padding: 2px 7px;
+    background: var(--sg-text);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: none;
+  }
+
+  .owg__letter {
+    background: var(--sg-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .owg__tile:hover .owg__icon {
+      box-shadow: inset 0 0 0 1px rgb(23 18 43 / 0.08), 0 10px 20px -12px rgb(23 18 43 / 0.35);
+    }
+
+    .owg__tile:hover .owg__name {
+      color: var(--sg-ink);
+    }
+  }
+
+  .owg__tile:focus-visible .owg__icon {
+    box-shadow: 0 0 0 3px var(--sg-page), 0 0 0 5px var(--sg-ink);
+  }
+
+  /* ---- Installment band: champagne, a hairline, no glow ---------------- */
+  .owi__band {
+    border: 1px solid #ebd08a;
+    border-radius: 24px;
+    background: var(--sg-gold-soft);
+    box-shadow: none;
+  }
+
+  .owi__sub {
+    color: #6e5a1c;
+  }
+
+  .owi__card {
+    border: 1px solid var(--sg-line);
+    background: #fff;
+  }
+
+  /* ---- Section headings and reviews ------------------------------------- */
+  :is(.ow-heading, .s-testimonials__title, .scroll-carousel__heading) {
+    color: var(--sg-text);
+    font-weight: 800;
+  }
+
+  .ow-heading::before {
+    display: none;
+  }
+
+  .testimonial-card {
+    border: 1px solid var(--sg-line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .testimonial-card__stars {
+    color: var(--sg-gold);
+  }
+
+  .testimonial-card__text {
+    color: #2b2640;
+    line-height: 1.7;
+  }
+
+  .testimonial-card__avatar {
+    border-radius: 10px;
+    background: var(--sg-tint);
+    box-shadow: none;
+  }
+
+  .testimonial-card__name {
+    color: var(--sg-text);
+    font-weight: 700;
+  }
+
+  .scroll-carousel__count button,
+  .s-block__dots button {
+    &::before {
+      background: #d9d5e2;
+    }
+
+    &[aria-current='true']::before {
+      background: var(--sg-ink);
+    }
+  }
+
+  /* ---- Footer: the deepest ink, lavender-grey text ---------------------- */
+  .store-footer--ofwow {
+    background: #120c24;
+    color: #cfcbd8;
+
+    .store-footer__menu a,
+    .s-menu-footer-item {
+      color: #cfcbd8;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+
+    h3,
+    .store-footer__col-title {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .social-link,
+    salla-social a {
+      border-radius: 12px;
+      border-color: rgb(255 255 255 / 0.14);
+      background: transparent;
+
+      &:hover {
+        border-color: var(--sg-gold);
+        color: var(--sg-gold);
+      }
+    }
+
+    .s-payments-list-item {
+      border-radius: 8px;
+    }
+
+    .store-footer__bottom {
+      border-top-color: rgb(255 255 255 / 0.1);
+    }
+
+    .copyright-text {
+      color: #8f89a3;
+    }
+  }
+
+  .store-footer__cr-icon,
+  .store-footer .s-contacts-icon {
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.06);
+    color: var(--sg-gold);
+  }
+
+  .owr-footer {
+    background: #120c24;
+
+    a {
+      border-radius: 12px;
+    }
+  }
+
+  /* ---- Mobile dock ------------------------------------------------------- */
+  .mobile-bottom-bar__inner {
+    border-radius: 26px 26px 0 0;
+    background: #fff;
+    box-shadow: 0 -1px 0 var(--sg-line);
+  }
+
+  .mobile-bottom-bar__item {
+    color: var(--sg-muted);
+    font-size: 11.5px;
+
+    &.is-active,
+    &.active {
+      color: var(--sg-ink);
+      font-weight: 700;
+    }
+  }
+
+  .mobile-bottom-bar__item.is-active .mobile-bottom-bar__icon,
+  .mobile-bottom-bar__item.active .mobile-bottom-bar__icon {
+    background: transparent;
+  }
+
+  .mobile-bottom-bar__item--quick {
+    color: var(--sg-text);
+    font-weight: 700;
+
+    .mobile-bottom-bar__icon {
+      inline-size: 60px;
+      block-size: 60px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--sg-ink);
+      color: #fff;
+      box-shadow: 0 0 0 5px var(--sg-page);
+    }
+  }
+
+  /* ---- Buttons and lines everywhere ------------------------------------- */
+  :is(.ow-btn, .s-button-primary, .s-button-solid.s-button-primary) {
+    background: var(--sg-ink) !important;
+    border-color: var(--sg-ink) !important;
+    box-shadow: 0 1px 2px rgb(23 18 43 / 0.18) !important;
+  }
+}

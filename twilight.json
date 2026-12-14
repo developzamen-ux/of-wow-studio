@@ -434,8 +434,8 @@
             "id": "footer_show_on_mobile",
             "format": "switch",
             "required": false,
-            "value": false,
-            "selected": false,
+            "value": true,
+            "selected": true,
             "groups": [
                 "footer"
             ]
@@ -691,12 +691,44 @@
             ]
         },
         {
+            "id": "store_look",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-color-palette",
+            "label": "شكل المتجر",
+            "description": "«فخم» شكل الثيم الخاص: رأس صفحة كحلي غامق، أزرار كحلية، ذهبي للتوفير، وحدود رفيعة موحّدة. «ألوان المتجر» يلوّن كل شي من لون متجرك الأساسي.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "فخم — كحلي وذهبي",
+                    "value": "signature",
+                    "key": "store-look-signature"
+                }
+            ],
+            "options": [
+                {
+                    "label": "فخم — كحلي وذهبي",
+                    "value": "signature",
+                    "key": "store-look-signature"
+                },
+                {
+                    "label": "ألوان المتجر",
+                    "value": "store",
+                    "key": "store-look-store"
+                }
+            ],
+            "groups": [
+                "header"
+            ]
+        },
+        {
             "type": "string",
             "format": "color",
             "icon": "sicon-color-palette",
             "id": "accent_color",
             "label": "لون التمييز",
-            "description": "لون الأزرار البارزة مثل «اشترِ الآن» والفئة المختارة. اتركه فاضي ويطلع تلقائيًا من لون متجرك الأساسي.",
+            "description": "لون الأزرار البارزة مثل «اشترِ الآن» والفئة المختارة، في شكل «ألوان المتجر». اتركه فاضي ويطلع تلقائيًا من لون متجرك الأساسي.",
             "value": "",
             "required": false,
             "groups": [

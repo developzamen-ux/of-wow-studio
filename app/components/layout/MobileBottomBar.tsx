@@ -210,7 +210,7 @@ function normalizeCount(value: unknown): number {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
-function formatCount(count: number): string {
+export function formatCount(count: number): string {
   const formatted = getCartSdk()?.helpers?.number?.(count);
   return typeof formatted === 'string' ? formatted : String(count);
 }
@@ -220,7 +220,7 @@ function formatCount(count: number): string {
  * inside the effect: touching it during render makes the client hydrate a
  * non-zero count over the server's `0` (React hydration mismatch).
  */
-function useCartCount(): number {
+export function useCartCount(): number {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
