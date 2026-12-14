@@ -37,6 +37,7 @@ import { afterNextPaint } from '../../lib/afterNextPaint';
 import { builtInMenuKind, type BuiltInMenuKind } from '../../lib/menuItemKind';
 import { canSwitchScope, openStoreSwitcher, type StoreSwitcher } from '../../lib/storeSwitchers';
 import { pruneUntitled } from '../../lib/menuOverflow';
+import { isCatchAll } from '../../lib/categoryTiles';
 
 interface HeaderNavProps {
   open: boolean;
@@ -433,7 +434,12 @@ function useDrawerTransition(open: boolean) {
  */
 export const HeaderNav = memo(function HeaderNav({ open, onClose }: HeaderNavProps) {
   const { data: rawItems = [] } = useQuery(menu.queries.header());
-  const items = useMemo(() => pruneUntitled(rawItems), [rawItems]);
+  // «جميع المنتجات» heads Salla's automatic menu: a row that lists everything a
+  // game row already leads to. Left out of the drawer, like the game tiles do.
+  const items = useMemo(
+    () => pruneUntitled(rawItems).filter((item) => !isCatchAll(String(item.title))),
+    [rawItems]
+  );
 
   const { rootRef, mounted, entered, itemsIn } = useDrawerTransition(open);
 

@@ -12,7 +12,7 @@ export const categoryImage = (value: unknown): string | undefined =>
  * all-products page stays reachable from its menu.
  */
 const CATCH_ALL = new Set(['جميع المنتجات', 'كل المنتجات', 'كافة المنتجات', 'all products']);
-const isCatchAll = (name: string) => CATCH_ALL.has(name.replace(/\s+/g, ' ').toLowerCase());
+export const isCatchAll = (name: string) => CATCH_ALL.has(name.replace(/\s+/g, ' ').toLowerCase());
 
 export interface CategoryTile {
   image?: string;
