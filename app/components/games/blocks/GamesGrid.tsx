@@ -4,6 +4,7 @@ import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { blockLinkUrl } from '../../../lib/blockLink';
 import { categoryTiles } from '../../../lib/categoryTiles';
+import { categoryArt, linkKey } from '../../../lib/categoryArt';
 import { pickerValue } from '../../../lib/pickerValue';
 import { sallaIcon } from '../../../lib/sallaIcon';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
@@ -61,18 +62,28 @@ const ICONS: Record<string, string> = {
  * HTML; a chip only hides tiles, so nothing loads when filtering.
  */
 export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
-  const manual = useMemo(() => (data.items ?? []).filter((t) => t.image && t.name), [data.items]);
+  /* A picked card needs a name and a picture, or a link to a category whose own
+     picture stands in (the gallery is not always reachable from the editor). */
+  const picked = useMemo(
+    () => (data.items ?? []).filter((t) => t.name?.trim() && (t.image || linkKey(blockLinkUrl(t)))),
+    [data.items]
+  );
   const source = pickerValue(data.grid_source);
-  const auto = source === 'automatic' || (source !== 'curated' && !manual.length);
+  const auto = source === 'automatic' || (source !== 'curated' && !picked.length);
   const storePath = useStorePath();
   const { t } = useTranslation();
   const { theme } = useTwilight();
   const signature = storeLook(theme?.settings) === 'signature';
-  const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto });
-  const tiles: Tile[] = useMemo(
-    () => (auto ? categoryTiles(categories.data ?? [], storePath, { withImageOnly: true }) : manual),
-    [auto, categories.data, storePath, manual]
-  );
+  const needsArt = !auto && picked.some((tile) => !tile.image);
+  const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto || needsArt });
+  const tiles: Tile[] = useMemo(() => {
+    if (auto) return categoryTiles(categories.data ?? [], storePath, { withImageOnly: true });
+    if (!needsArt) return picked;
+    const art = categoryArt(categories.data);
+    return picked
+      .map((tile) => (tile.image ? tile : { ...tile, image: art.get(linkKey(blockLinkUrl(tile)) ?? '') }))
+      .filter((tile) => tile.image);
+  }, [auto, needsArt, categories.data, storePath, picked]);
   const tabs = useMemo(() => {
     const groups = new Set(tiles.map((t) => t.group?.trim()).filter((g): g is string => Boolean(g)));
     const result: { key: string; label: string; path: string; font?: string }[] = [];

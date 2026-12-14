@@ -1,7 +1,10 @@
 import { memo, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { blockLinkUrl } from '../../../lib/blockLink';
+import { categoryArt, linkKey } from '../../../lib/categoryArt';
 
 interface Card {
   image?: string;
@@ -25,10 +28,19 @@ export interface InstallmentRailProps {
  * A gold band of installment categories, each a card that links to its category.
  * The merchant picks the cards: which sections sell in installments is theirs to
  * say, so nothing is guessed from category names, and with no cards it shows nothing.
+ * A card linked to a category may leave its picture empty: the category's is used.
  */
 export const InstallmentRail = memo(function InstallmentRail({ data }: InstallmentRailProps) {
   const { t } = useTranslation();
-  const cards: Card[] = useMemo(() => (data.items ?? []).filter((c) => c.image), [data.items]);
+  /* A card with no picture of its own takes the picture of the category it links to. */
+  const needsArt = (data.items ?? []).some((c) => !c.image && linkKey(blockLinkUrl(c)));
+  const categories = useQuery({ ...categoryApi.queries.list(), enabled: needsArt });
+  const cards: Card[] = useMemo(() => {
+    const art = needsArt ? categoryArt(categories.data) : undefined;
+    return (data.items ?? [])
+      .map((c) => (c.image || !art ? c : { ...c, image: art.get(linkKey(blockLinkUrl(c)) ?? '') }))
+      .filter((c) => c.image);
+  }, [data.items, needsArt, categories.data]);
   if (!cards.length) return null;
   const providers = (data.providers ?? '')
     .split(/[,،]/)

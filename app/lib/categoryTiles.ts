@@ -2,7 +2,7 @@ import { categoryNumber, type GroupableCategory, type QuickBuyGroup } from './qu
 import { isRegionSet } from './regions';
 
 /** Known default artwork is not a merchant category image. */
-const categoryImage = (value: unknown): string | undefined =>
+export const categoryImage = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() && !/\/themes\/default\/|\/placeholder\.[^/?]+(?:[?#]|$)/i.test(value)
     ? value : undefined;
 
