@@ -29,6 +29,18 @@ interface GridTab {
   icon?: unknown;
 }
 
+
+/**
+ * The filter keys a card belongs to. A card may name several, separated by commas
+ * («games, installment»): a game sold both outright and in installments shows once
+ * under «الكل» and also under each of its tabs.
+ */
+export const tileGroups = (tile: { group?: string }): string[] =>
+  (tile.group ?? '')
+    .split(/[,،]/)
+    .map((g) => g.trim())
+    .filter(Boolean);
+
 export interface GamesGridProps {
   data: {
     title?: string;
@@ -85,7 +97,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
       .filter((tile) => tile.image);
   }, [auto, needsArt, categories.data, storePath, picked]);
   const tabs = useMemo(() => {
-    const groups = new Set(tiles.map((t) => t.group?.trim()).filter((g): g is string => Boolean(g)));
+    const groups = new Set(tiles.flatMap(tileGroups));
     const result: { key: string; label: string; path: string; font?: string }[] = [];
     for (const tab of data.tabs ?? []) {
       const key = tab.group?.trim();
@@ -104,7 +116,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   if (!tiles.length) return null;
   const firstScreen = (data.position ?? 99) <= 2;
   const heading = data.title?.trim() || (signature ? t('games.pick_game', 'اختر لعبتك') : '');
-  const shown = group === null ? tiles.length : tiles.filter((tile) => tile.group?.trim() === group).length;
+  const shown = group === null ? tiles.length : tiles.filter((tile) => tileGroups(tile).includes(group)).length;
 
   return (
     <div className={`owg container${data.crop_art === true ? ' owg--crop' : ''}`} id="ow-browse">
@@ -137,7 +149,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
       <ul className="owg__grid">
         {tiles.map((t, i) => {
           const href = blockLinkUrl(t);
-          const hidden = group !== null && t.group?.trim() !== group;
+          const hidden = group !== null && !tileGroups(t).includes(group);
           const badgeStyle = pickerValue(t.badge_style);
           const badgeClass = badgeStyle === 'ink' || badgeStyle === 'light' ? ` owg__badge--${badgeStyle}` : '';
           const inner = (
