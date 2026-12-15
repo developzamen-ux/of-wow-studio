@@ -8,14 +8,14 @@ describe('storeIdentity', () => {
   });
 
   it('reads the picked identity, as a value or a dropdown selection', () => {
-    expect(storeIdentity({ theme_identity: 'emerald' })).toBe('emerald');
-    expect(storeIdentity({ theme_identity: [{ value: 'neon' }] })).toBe('neon');
+    expect(storeIdentity({ theme_identity: 'olive' })).toBe('olive');
+    expect(storeIdentity({ theme_identity: [{ value: 'orchid' }] })).toBe('orchid');
   });
 
   it('paints the primary colour and the accent from the identity, with no navy and gold left', () => {
-    const vars = signatureVars('cyber');
-    expect(vars).toContain(`--color-primary:${IDENTITIES.cyber.ink}`);
-    expect(vars).toContain(`--sg-gold:${IDENTITIES.cyber.accent}`);
+    const vars = signatureVars('lagoon');
+    expect(vars).toContain(`--color-primary:${IDENTITIES.lagoon.ink}`);
+    expect(vars).toContain(`--sg-gold:${IDENTITIES.lagoon.accent}`);
     for (const id of Object.keys(IDENTITIES) as (keyof typeof IDENTITIES)[]) {
       expect(signatureVars(id)).not.toMatch(/#17122B|#EEB32B|Rubik/i);
     }

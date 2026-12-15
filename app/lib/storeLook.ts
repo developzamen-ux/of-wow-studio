@@ -23,9 +23,10 @@ export const SIGNATURE_FONTS =
  * The theme's own identities (`theme_identity`), for the signature look. Each is a
  * dark ink for text, header and buttons, a glow for the header's light, and one
  * accent for what is picked or saved: the way card, the picked pack, savings tags
- * and the announcement. "azhal" comes from the theme's logo and is the default.
+ * and the announcement. Muted, deep inks and one considered accent each, picked to
+ * sit together like a designer's palette rather than a bright default.
  */
-export type Identity = 'azhal' | 'cyber' | 'emerald' | 'neon';
+export type Identity = 'azhal' | 'lagoon' | 'olive' | 'orchid';
 
 interface Palette {
   ink: string;
@@ -46,74 +47,77 @@ interface Palette {
 }
 
 export const IDENTITIES: Record<Identity, Palette> = {
-  // The logo's: plum ink on warm paper, a coral accent, sunflower light in the header.
+  // Aubergine ink on warm ivory, with a copper-rose accent: the default.
   azhal: {
-    ink: '#1D1447',
-    night: '#1D1447',
-    glow: '#7A2E6E',
-    glowSoft: '#FFC9B8',
-    text: '#1D1447',
-    muted: '#6F6580',
-    page: '#FFF8F0',
-    line: '#EEE3D6',
-    lineSoft: '#F5ECE1',
-    tint: '#FFF1E4',
-    accent: '#FF5A5F',
+    ink: '#2B1530',
+    night: '#24112A',
+    glow: '#6E2F57',
+    glowSoft: '#F2C6B4',
+    text: '#2B1530',
+    muted: '#786A74',
+    page: '#FAF6F1',
+    line: '#ECE2D8',
+    lineSoft: '#F3ECE4',
+    tint: '#F7EEE6',
+    accent: '#B8654A',
     accentInk: '#FFFFFF',
-    accentSoft: '#FFE8E4',
-    accentLine: '#FFB3AE',
-    accentDeep: '#B3262C',
+    accentSoft: '#F6E6DE',
+    accentLine: '#DDA791',
+    accentDeep: '#8A4330',
   },
-  cyber: {
-    ink: '#0F172A',
-    night: '#0F172A',
-    glow: '#0E4C6E',
-    glowSoft: '#9FE8F5',
-    text: '#0F172A',
-    muted: '#64748B',
-    page: '#F5F9FD',
-    line: '#DCE6F0',
-    lineSoft: '#EAF1F7',
-    tint: '#E0F2FE',
-    accent: '#00D1B2',
-    accentInk: '#03211C',
-    accentSoft: '#E3FBF6',
-    accentLine: '#7FE6D6',
-    accentDeep: '#007A68',
-  },
-  emerald: {
-    ink: '#0A3D30',
-    night: '#0A3D30',
-    glow: '#12704F',
-    glowSoft: '#A7F0CF',
-    text: '#0A2F25',
-    muted: '#5E7268',
-    page: '#F5FAF7',
-    line: '#DCEAE2',
-    lineSoft: '#E9F3EE',
-    tint: '#ECFDF5',
-    accent: '#F97316',
+  // Deep midnight teal with a turquoise-stone accent.
+  lagoon: {
+    ink: '#102A35',
+    night: '#0C222B',
+    glow: '#1F5C63',
+    glowSoft: '#A9DCD6',
+    text: '#102A35',
+    muted: '#5F7178',
+    page: '#F4F7F6',
+    line: '#DDE6E4',
+    lineSoft: '#EAF0EE',
+    tint: '#E9F3F1',
+    accent: '#1E8C82',
     accentInk: '#FFFFFF',
-    accentSoft: '#FFF1E6',
-    accentLine: '#FDBA8C',
-    accentDeep: '#B4500A',
+    accentSoft: '#E0F2EF',
+    accentLine: '#8CCBC3',
+    accentDeep: '#126159',
   },
-  neon: {
-    ink: '#1E113E',
-    night: '#1E113E',
-    glow: '#5B2BB5',
-    glowSoft: '#D9C8FF',
-    text: '#1E113E',
-    muted: '#6B6385',
-    page: '#F8F6FF',
-    line: '#E6E0F5',
-    lineSoft: '#F0ECFA',
-    tint: '#F5F3FF',
-    accent: '#EC4899',
+  // Forest green on linen, with a terracotta accent.
+  olive: {
+    ink: '#1F3329',
+    night: '#182A21',
+    glow: '#3E5E45',
+    glowSoft: '#D9C9A3',
+    text: '#1F3329',
+    muted: '#6B7166',
+    page: '#F6F3EC',
+    line: '#E4DED0',
+    lineSoft: '#EEEAE0',
+    tint: '#F1ECE1',
+    accent: '#C0603C',
     accentInk: '#FFFFFF',
-    accentSoft: '#FDE7F3',
-    accentLine: '#F5A3CB',
-    accentDeep: '#A61E62',
+    accentSoft: '#F7E6DD',
+    accentLine: '#E0A68C',
+    accentDeep: '#8F4024',
+  },
+  // Royal plum with an orchid accent.
+  orchid: {
+    ink: '#261B3F',
+    night: '#1F1636',
+    glow: '#4C3A7E',
+    glowSoft: '#CFC2F0',
+    text: '#261B3F',
+    muted: '#6E6884',
+    page: '#F7F5FA',
+    line: '#E5E0EE',
+    lineSoft: '#EFECF4',
+    tint: '#F0ECF8',
+    accent: '#8A5CC7',
+    accentInk: '#FFFFFF',
+    accentSoft: '#EEE7F8',
+    accentLine: '#C3A9E6',
+    accentDeep: '#63409A',
   },
 };
 
