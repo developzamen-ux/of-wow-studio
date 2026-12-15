@@ -929,3 +929,32 @@ html body .owr-app .owb__coin svg * {
   fill: var(--sg-gold) !important;
   stroke: var(--sg-gold) !important;
 }
+
+/* ---- Text on the colours: written in the colour's own ink, never the page's dark ink ----
+   Rules from the light-yellow days write --az-ink on the accent; on violet (or any deep
+   identity) that sinks to 3.9:1. The accent's ink is white; the gold's is dark. */
+html body .owr-app :is(.owb__cta, .owq-buynow__btn, .owq-step__n),
+html body .owr-app .owq-tabs .owq-tabs__item.is-active,
+html body .owr-app .owq-tabs .owq-tabs__item.is-active :is(b, small, span):not(.owq-tabs__icon):not(.owq-tabs__icon *) {
+  color: var(--az-accent-ink) !important;
+}
+/* «أوفر» and «الأكثر طلبًا» are value: gold with dark ink, as the announcement. */
+html body .owr-app .owp__tag:not(.owp__tag--top) {
+  background: var(--sg-gold) !important;
+  color: var(--sg-gold-ink) !important;
+}
+html body .owr-app .owp__tag--top {
+  color: var(--sg-gold) !important;
+}
+/* On a computer the whole chip is violet, so its label turns white; on a phone the label
+   sits under the box, on the page, and keeps the page's ink. */
+@media (min-width: 768px) {
+  html body .owr-app .owg .owg__chips > button[aria-pressed='true'],
+  html body .owr-app .owg .owg__chips > button[aria-pressed='true'] *:not(i):not(i *) {
+    color: var(--az-accent-ink) !important;
+  }
+}
+/* The slogan under the name, on the dark header: the light lavender, not the deep accent. */
+html body .owr-app .owr-brand-slogan {
+  color: var(--sg-glow-soft) !important;
+}
