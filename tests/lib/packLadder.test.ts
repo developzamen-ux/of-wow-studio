@@ -126,7 +126,30 @@ describe('buildPackGrid', () => {
     ]);
   });
 
-  it('gives no grid when the sizes are not one unit', () => {
-    expect(buildPackGrid([pack('a', '100 ماسة', 5), pack('b', '50 دولار', 9), pack('c', '20 بطاقة', 3)])).toBeUndefined();
+  it('keeps every pack by name when the sizes are not one unit', () => {
+    const grid = buildPackGrid([pack('a', '100 ماسة', 5), pack('b', '50 دولار', 9), pack('c', '20 بطاقة', 3)]);
+    expect(grid.sized).toEqual([]);
+    expect(grid.named.map((p) => p.name)).toEqual(['100 ماسة', '50 دولار', '20 بطاقة']);
+  });
+
+  it('takes the unit most packs share as the sizes and names the rest (شعبية)', () => {
+    const grid = buildPackGrid([
+      pack('a', '10,000', 5.96),
+      pack('b', '60,000', 20.96),
+      pack('c', 'هيلوكبتر فوري 125 K', 89.96),
+      pack('d', '1,000,000', 284.96),
+      pack('e', '10 كروت دعم شعبية فوري 500 الف', 239.96),
+    ]);
+    expect(grid.sized.map((p) => p.amount)).toEqual([10000, 60000, 1000000]);
+    expect(grid.named.map((p) => p.id)).toEqual(['c', 'e']);
+  });
+
+  it('keeps the names of two packs of one size that differ by more than the size', () => {
+    const grid = buildPackGrid([
+      pack('a', 'شعبية 10', 1), pack('b', 'شعبية 20', 2), pack('c', 'شعبية 30', 3),
+      pack('d', 'شعبية فوري 50', 5), pack('e', 'شعبية جحفلة 50', 5),
+    ]);
+    expect(grid.sized.map((p) => p.amount)).toEqual([10, 20, 30]);
+    expect(grid.named.map((p) => p.id)).toEqual(['d', 'e']);
   });
 });

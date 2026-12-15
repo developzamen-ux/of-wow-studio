@@ -101,7 +101,7 @@ const data = (products: unknown[], next: string | null = null) =>
   }) as never;
 
 const amounts = (view: ReturnType<typeof render>) =>
-  Array.from(view.container.querySelectorAll<HTMLButtonElement>('.owq-option, .owp__pack'));
+  Array.from(view.container.querySelectorAll<HTMLButtonElement>('.owp__pack'));
 const shown = (view: ReturnType<typeof render>) =>
   amounts(view).map((b) =>
     Array.from(b.querySelectorAll(':scope > :not(.sr-only)'))
@@ -175,7 +175,7 @@ describe('QuickBuy', () => {
 
   it('lists the amounts cheapest first, as a grid of sizes and prices', () => {
     const view = renderQuickBuy([item(3), item(1), item(2)]);
-    expect(shown(view)).toEqual(['10 1', '20 2', '30 3']);
+    expect(shown(view)).toEqual(['10 1 SAR', '20 2 SAR', '30 3 SAR']);
   });
 
   it('loads every page of a long category, following each cursor', async () => {
@@ -188,7 +188,7 @@ describe('QuickBuy', () => {
     );
     const view = renderQuickBuy([item(1)], 'page-2');
     await view.findByText('30');
-    expect(shown(view)).toEqual(['10 1', '20 2', '30 3']);
+    expect(shown(view)).toEqual(['10 1 SAR', '20 2 SAR', '30 3 SAR']);
     expect(listMock.mock.calls.map(([p]) => p.cursor)).toEqual([undefined, 'page-2']);
   });
 
@@ -340,14 +340,29 @@ describe('QuickBuy', () => {
     expect(view.container.querySelector('.owq-idhelp')).toBeNull();
   });
 
-  it('strikes the old price only for a real discount', () => {
+  it('draws a mixed list with the same tiles as a list of sizes, picking one or several', () => {
+    const view = renderQuickBuy([
+      item(1, { name: '10,000' }),
+      item(2, { name: '60,000' }),
+      item(3, { name: '70,000' }),
+      item(4, { name: 'هيلوكبتر فوري 125K' }),
+    ]);
+    expect(amounts(view).map((b) => b.querySelector('b')?.textContent)).toEqual(['10,000', '60,000', '70,000', 'هيلوكبتر فوري 125K']);
+    fireEvent.click(view.getByRole('button', { name: /اختيار متعدد/ }));
+    expect(amounts(view)).toHaveLength(4);
+    fireEvent.click(amounts(view)[3]);
+    expect(amounts(view).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'true']);
+  });
+
+  it('marks a saving only for a real discount', () => {
     const view = renderQuickBuy([
       item(1, { sale_price: 1, regular_price: 1 }),
       item(2, { sale_price: 1.5, regular_price: 2 }),
     ]);
     const [same, cut] = amounts(view);
     expect(same.querySelector('s')).toBeNull();
-    expect(cut.querySelector('s')?.textContent).toBe('2 SAR');
+    expect(same.querySelector('.owp__tag')).toBeNull();
+    expect(cut.querySelector('.owp__tag')?.textContent).toBe('أوفر 25%');
   });
 
   describe('a top-up sold by ID, as codes and in parts', () => {
@@ -455,7 +470,7 @@ describe('QuickBuy', () => {
       item(2, { name: 'بطاقة أمازون سعودي 100ريال' }),
       item(3, { name: 'بطاقة أمازون سعودي 200 ريال' }),
     ]);
-    expect(shown(view)).toEqual(['50 1', '100 2', 'أوفر 25% 200 3']);
+    expect(shown(view)).toEqual(['50 1 SAR', '100 2 SAR', 'أوفر 25% 200 3 SAR']);
   });
 
   it('shows every sized pack at once in the grid', () => {
@@ -465,7 +480,7 @@ describe('QuickBuy', () => {
     expect(amounts(grid)).toHaveLength(40);
   });
 
-  it('shows every pack of a usual list at once, folding only a very long one', () => {
+  it('shows every pack of a named list at once, however long', () => {
     const usual = renderQuickBuy(
       Array.from({ length: 33 }, (_, i) => item(i + 1, { name: `بدلة ${i + 1} مقاس ${i + 2}` }))
     );
@@ -474,8 +489,6 @@ describe('QuickBuy', () => {
     const long = renderQuickBuy(
       Array.from({ length: 40 }, (_, i) => item(i + 1, { name: `بدلة ${i + 1} مقاس ${i + 2}` }))
     );
-    expect(amounts(long)).toHaveLength(36);
-    fireEvent.click(long.getByText('عرض كل الخيارات'));
     expect(amounts(long)).toHaveLength(40);
   });
 
@@ -491,7 +504,7 @@ describe('QuickBuy', () => {
   it('says so instead of a total when every pack is sold out', () => {
     const view = renderQuickBuy([item(1, { status: 'out' }), item(2, { status: 'out' })]);
     expect(view.container.querySelector('.owq-confirm')?.textContent).toBe('كل الفئات نافدة حاليًا، ترجع قريب.');
-    expect(view.container.querySelector('.owq-option[aria-pressed="true"]')).toBeNull();
+    expect(view.container.querySelector('.owp__pack[aria-pressed="true"]')).toBeNull();
   });
 });
 
@@ -552,7 +565,7 @@ describe('QuickBuy multi-pick', () => {
 describe('QuickBuy short names and countries', () => {
   it('shows the pack names without the words they all share', () => {
     const view = renderQuickBuy([item(1, { name: 'نشحن لك 10 شدة' }), item(2, { name: 'نشحن لك 60 شدة' })]);
-    expect(amounts(view).map((b) => b.querySelector('.owq-option__name')?.textContent)).toEqual(['10 شدة', '60 شدة']);
+    expect(amounts(view).map((b) => b.querySelector('.owp__name')?.textContent)).toEqual(['10 شدة', '60 شدة']);
   });
 
   it('asks the account country first and lists that country’s packs', async () => {

@@ -727,6 +727,20 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
       border-radius: 13px;
     }
 
+    /* A pack known by its name: two short lines and the price in the same 56px. */
+    .owp__pack--named {
+      padding-block: 4px;
+    }
+
+    .owp__amount.owp__amount--long {
+      font-size: 12px;
+    }
+
+    .owp__name {
+      font-size: 11.5px;
+      line-height: 1.15;
+    }
+
     .owp__pack.is-deal {
       border-color: #ffc72c;
       background: #fffbea;

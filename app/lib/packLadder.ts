@@ -137,28 +137,49 @@ export interface NamedPack {
   out: boolean;
 }
 
+/** A unit's words without their endings, in any order: «شدة ببجي» and «شدات ببجي» are one. */
+const unitKey = (unit: string) => unit.split(/\s+/).filter(Boolean).map(stem).sort().join(' ');
+
 /**
- * The grid of sizes: every pack whose name holds one size, smallest first, and the
- * packs named otherwise («رويال باس 1 - 720 شدة») kept by name after them. Nothing when
- * fewer than three packs have a size or the sizes are not one unit: the names list stays.
+ * The one grid every list of packs is drawn with: the packs whose name is one size of
+ * the list's unit, smallest first, and every other pack kept by its name after them. When
+ * the units differ («10,000» beside «هيلوكبتر فوري 125K») the unit most packs share is
+ * the sizes, and the rest are named. Fewer than three of a kind: all by name.
  */
-export function buildPackGrid(packs: readonly PackInput[]): { sized: LadderPack[]; named: NamedPack[] } | undefined {
-  const sized: LadderPack[] = [];
-  const named: NamedPack[] = [];
-  for (const p of packs) {
-    if (!(p.price > 0)) continue;
-    const was = p.regular && p.regular > p.price ? p.regular : undefined;
-    const size = packAmount(p.name);
-    if (size) sized.push({ id: p.id, amount: size.amount, unit: size.unit, price: p.price, was, out: p.out });
-    else named.push({ id: p.id, name: p.name, price: p.price, was, out: p.out });
-  }
-  if (sized.length < 3) return undefined;
+export function buildPackGrid(packs: readonly PackInput[]): { sized: LadderPack[]; named: NamedPack[] } {
+  const rows = packs
+    .filter((p) => p.price > 0)
+    .map((p) => ({ p, size: packAmount(p.name), was: p.regular && p.regular > p.price ? p.regular : undefined }));
+  const units = rows.flatMap((r) => (r.size ? [r.size.unit] : []));
   // A bare size («325») is the same unit as its neighbours («70 شدة ببجي»): only the
   // sizes that name a unit must share it.
-  const namedUnits = sized.map((r) => r.unit).filter(Boolean);
-  const unit = namedUnits.length ? sharedWords(namedUnits) : '';
-  if (unit === undefined) return undefined;
-  return { sized: sized.map((r) => ({ ...r, unit })).sort((a, b) => a.amount - b.amount), named };
+  // Where most sizes are bare («10,000», «60,000»), one that says more is another thing.
+  const worded = units.filter(Boolean);
+  const mostlyBare = units.length - worded.length > worded.length;
+  const shared = !worded.length ? '' : mostlyBare ? undefined : sharedWords(worded);
+  let unit = shared;
+  let fits = (own: string) => shared !== undefined || !own;
+  if (shared === undefined) {
+    const count = new Map<string, number>();
+    for (const u of units) count.set(unitKey(u), (count.get(unitKey(u)) ?? 0) + 1);
+    const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    unit = units.find((u) => unitKey(u) === top) ?? '';
+    fits = (own) => !own || unitKey(own) === top;
+  }
+  // Two packs of one size that say more than the size («125K فوري», «125K جحفلة») keep their names.
+  const seen = new Map<number, number>();
+  for (const { size } of rows) if (size && fits(size.unit)) seen.set(size.amount, (seen.get(size.amount) ?? 0) + 1);
+  const isSized = ({ size }: (typeof rows)[number]) =>
+    !!size && fits(size.unit) && ((seen.get(size.amount) ?? 0) < 2 || !size.unit || unitKey(size.unit) === unitKey(unit ?? ''));
+  const enough = rows.filter(isSized).length >= 3;
+  const sized: LadderPack[] = [];
+  const named: NamedPack[] = [];
+  for (const row of rows) {
+    const { p, size, was } = row;
+    if (enough && size && isSized(row)) sized.push({ id: p.id, amount: size.amount, unit: unit ?? '', price: p.price, was, out: p.out });
+    else named.push({ id: p.id, name: p.name, price: p.price, was, out: p.out });
+  }
+  return { sized: sized.sort((a, b) => a.amount - b.amount), named };
 }
 
 const unitPrice = (p: LadderPack) => p.price / p.amount;

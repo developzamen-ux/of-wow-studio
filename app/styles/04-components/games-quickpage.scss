@@ -361,7 +361,7 @@ html body .owr-app:has(.qbp) {
   /* Packs: amounts only, two rows that scroll sideways. */
   .owq--embedded .owp {
     display: grid;
-    grid-auto-columns: 96px;
+    grid-auto-columns: minmax(96px, max-content);
     grid-auto-flow: column;
     grid-template-columns: none;
     grid-template-rows: repeat(2, 52px);
@@ -391,6 +391,7 @@ html body .owr-app:has(.qbp) {
   }
 
   .owq--embedded .owp__name {
+    max-inline-size: 170px;
     font-size: 12.5px;
   }
 

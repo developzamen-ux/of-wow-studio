@@ -28,7 +28,6 @@ import { isRegionSet, regionFlag } from '../../lib/regions';
 import { SallaInstallment } from '@salla.sa/twilight-components-react/installment';
 import { useStorePath } from '../../hooks/useStorePath';
 import { useGoBack } from '../../hooks/useGoBack';
-import { scrollStrip, useStripDrag } from '../../hooks/useStripDrag';
 import { useLocation, useNavigate, useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
@@ -64,35 +63,6 @@ export function isQuickBuyListing(
 
 const isSoldOut = (p: Product) => p.status === 'out' || p.status === 'out-and-notify';
 
-/** The amount picker's price: the sale price when there is one. */
-function OptionPrice({ item }: { item: Product }) {
-  const { format } = useMoney();
-  const value = priceOf(item);
-  // A strikethrough only for a real discount: some packs carry a sale price equal to
-  // the regular one, which printed the same number twice.
-  const onSale = Number(item.regular_price) > value && value > 0;
-  return (
-    <span className="owq-option__price">
-      <bdi className="owq-option__now">{format(value)}</bdi>
-      {onSale && <s>{format(Number(item.regular_price) || 0)}</s>}
-    </span>
-  );
-}
-
-/** The real saving, from Salla's regular and sale prices: a small "-20%" corner tag. */
-function OptionOff({ item }: { item: Product }) {
-  const now = priceOf(item);
-  const was = Number(item.regular_price) || 0;
-  if (!(was > now && now > 0)) return null;
-  const off = Math.round((1 - now / was) * 100);
-  if (off < 1) return null;
-  return (
-    <span className="owq-option__off" aria-hidden="true">
-      <bdi dir="ltr">-{off}%</bdi>
-    </span>
-  );
-}
-
 const priceOf = (p: Product) => {
   const onSale = p.sale_price != null && Number(p.sale_price) > 0;
   return Number(onSale ? p.sale_price : p.price) || 0;
@@ -126,9 +96,6 @@ function deliveryText(
             : '';
   return [how, note].filter(Boolean).join(' ');
 }
-
-/** A grid of named packs shows this many before "show all". */
-const NAMES_SHOWN = 36;
 
 /** A placeholder from Salla's default theme: no real picture to show. */
 const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.test(url);
@@ -348,14 +315,9 @@ export function QuickBuy({
   };
   const updating = details.isPlaceholderData;
 
-  // Every pack shows its name as the merchant wrote it: nothing is read out of it.
-  const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? items : items.slice(0, NAMES_SHOWN);
-
   const panel = useRef<HTMLDivElement>(null);
   const [folded, setFolded] = useState(false);
   const amountList = useRef<HTMLUListElement>(null);
-  useStripDrag(amountList);
   const changePackButton = useRef<HTMLButtonElement>(null);
   const restorePackFocus = useRef(false);
   useEffect(() => {
@@ -513,7 +475,7 @@ export function QuickBuy({
     out: isSoldOut(p),
   })));
   const ladder = ladderPicker(theme?.settings) ? packs : undefined;
-  // The grid, as Abady lays packs out: every size four to a row, the named packs after.
+  // The grid, one look for every list: the sizes first, the packs known by name after.
   const grid = buildPackGrid(items.map((p, i) => ({
     id: String(p.id),
     name: shortNames[i],
@@ -844,70 +806,23 @@ export function QuickBuy({
               onPrefetch={prefetch}
               splitOf={splitOf}
             />
-          ) : grid && !multi ? (
+          ) : (
             <PackGrid
               ladder={grid.sized}
-              named={grid.named}
+              named={grid.named.map((pack) => ({ ...pack, name: sized(pack.name) }))}
               selectedId={String(selected.id)}
               picked={explicitlyPicked}
+              pickedIds={multi ? pickedIds : undefined}
               popularId={popularId}
-              onPick={(id) => choose(id, false)}
+              listRef={amountList}
+              onPick={(id, byKeyboard) => {
+                const item = items.find((p) => String(p.id) === id);
+                if (multi && item) togglePick(item);
+                else choose(id, byKeyboard);
+              }}
               onPrefetch={prefetch}
             />
-          ) : <>
-          <ul ref={amountList} className="owq-options owq-options--names">
-            {visible.map((item) => {
-              const id = String(item.id);
-              const out = isSoldOut(item);
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    className="owq-option"
-                    aria-pressed={multi ? pickedIds.has(id) : explicitlyPicked && !out && id === String(selected.id)}
-                    disabled={out}
-                    onClick={(event) => (multi ? togglePick(item) : choose(id, event.detail === 0))}
-                    onPointerEnter={() => prefetch(id)}
-                    onPointerDown={() => prefetch(id)}
-                    onFocus={() => prefetch(id)}
-                  >
-                    {!out && <OptionOff item={item} />}
-                    {multi && !out && <span className="owq-option__check" aria-hidden="true" />}
-                    <span className="owq-option__name">{nameOf(item)}</span>
-                    {out ? (
-                      <span className="owq-option__out">{t('games.sold_out', 'نفذت الكمية')}</span>
-                    ) : (
-                      <OptionPrice item={item} />
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {visible.length > 6 && (
-            <div className="owq-strip-nav">
-              <button type="button" className="owq-strip-nav__btn" aria-label={t('games.qb_prev', 'السابق')} onClick={() => scrollStrip(amountList.current, -1)}>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-              </button>
-              <span className="owq-strip-nav__hint">{t('games.qb_swipe', 'اسحب لباقي الفئات')}</span>
-              <button type="button" className="owq-strip-nav__btn" aria-label={t('games.qb_next', 'التالي')} onClick={() => scrollStrip(amountList.current, 1)}>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-              </button>
-            </div>
-          )}
-          {items.length > NAMES_SHOWN && (
-            <button type="button" className="owq-more" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
-              <span>
-                {showAll ? t('games.qb_show_less', 'عرض أقل') : t('games.qb_show_all', 'عرض كل الخيارات')}
-              </span>
-              {!showAll && <span className="owq-more__count">{items.length}</span>}
-              <svg className="owq-more__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-          )}
-          </>
-          )}
+          ))}
         </section>
 
         {installTab && cashTab && (
