@@ -986,3 +986,33 @@ html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg,
 html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg * {
   fill: var(--az-accent) !important;
 }
+
+/* ---- Quick buy's picked game: the brand's dark card, not a violet slab with dark text ----
+   It was drawn for the yellow accent, where dark ink sat well; on violet that ink sinks. Now
+   charcoal with a violet glow in the corner, as the pack page header: white title, soft
+   lavender line, the picked choice in violet, the others as frosted glass. */
+html body .owr-app .owq--embedded > .owq-hero {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--az-accent) 55%, transparent) 0%, transparent 58%),
+    var(--az-ink) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 14px 30px -14px color-mix(in srgb, var(--az-ink) 60%, transparent) !important;
+  color: #fff !important;
+}
+html body .owr-app .owq--embedded .owq-hero__title { color: #fff !important; }
+html body .owr-app .owq--embedded .owq-hero__desc { color: var(--sg-glow-soft, #cfc2f7) !important; }
+html body .owr-app .owq--embedded .owq-hero__img { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.14) !important; }
+html body .owr-app .owq--embedded .owq-hero__change {
+  background: #fff !important;
+  color: var(--az-ink) !important;
+}
+html body .owr-app .owq--embedded > .owq-hero :is(.owq-tabs__item, .owq-sections__item) {
+  background: rgb(255 255 255 / 0.1) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
+  color: rgb(255 255 255 / 0.86) !important;
+}
+html body .owr-app .owq--embedded > .owq-hero :is(.owq-tabs__item.is-active, .owq-sections__item.is-active, .owq-sections [aria-current]) {
+  background: var(--az-accent) !important;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--az-accent) 80%, transparent) !important;
+  color: #fff !important;
+}
+html body .owr-app .owq--embedded > .owq-hero .owq-tabs__item * { color: inherit !important; }
