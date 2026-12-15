@@ -14,11 +14,11 @@ import { PackLadder, amountText } from './PackLadder';
 import { PackGrid } from './PackGrid';
 import { VictorBolt } from '../common/VictorBolt';
 import { packAmount } from '../../lib/packLadder';
-import { buildLadder, ladderPicker } from '../../lib/packLadder';
+import { buildLadder, buildPackGrid, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { buildQuickBuyGroups, buyWayFor, categoryNumber, gameSections, payPair, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
+import { QUICK_TYPES, buildQuickBuyGroups, buyWayFor, categoryNumber, gameSections, payPair, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
 import { useCategoryChecks, useEmptyWays } from '../../hooks/useEmptyWays';
 import { useSavedIds } from '../../hooks/useSavedIds';
 import { idFieldOf, playerIdFieldOf } from '../../lib/savedIds';
@@ -29,14 +29,12 @@ import { SallaInstallment } from '@salla.sa/twilight-components-react/installmen
 import { useStorePath } from '../../hooks/useStorePath';
 import { useGoBack } from '../../hooks/useGoBack';
 import { scrollStrip, useStripDrag } from '../../hooks/useStripDrag';
-import { useNavigate, useTwilight } from '@salla.sa/twilight-theme-engine/providers';
+import { useLocation, useNavigate, useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
 import { fulfilmentOf, optionPacks, productProfile, type Fulfilment, type ProductProfile } from '../../lib/productProfile';
 import { readFilledForm } from '../../lib/buyNow';
 
-/** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
-const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
 /** 8 pages of 15: more amounts than any category sells. */
 const MAX_PAGES = 8;
 
@@ -251,14 +249,22 @@ export function QuickBuy({
   // A category that mixes units (يلا لودو: gems and gold) asks which first, «ماس | ذهب»,
   // and lists that unit's packs alone: one ladder each instead of a grid of both.
   const units = loadingPacks ? undefined : packUnits(shortPackNames(allItems.map((p) => cleanPackName(p.name))));
+  // A pack opened from its own product page (`?pack=<id>`): the game page opens on it,
+  // as on a store where the packs are one product's choices.
+  const { searchStr } = useLocation();
+  const packParam = embedded ? '' : (new URLSearchParams(searchStr ?? '').get('pack') ?? '');
+  const packIndex = packParam ? allItems.findIndex((p) => String(p.id) === packParam) : -1;
   const [unitKey, setUnitKey] = useState('');
-  const activeUnit = units?.find((u) => u.key === unitKey) ?? units?.[0];
+  const activeUnit =
+    units?.find((u) => u.key === unitKey) ??
+    (packIndex >= 0 && !unitKey ? units?.find((u) => u.indexes.includes(packIndex)) : undefined) ??
+    units?.[0];
   const items = activeUnit ? activeUnit.indexes.map((i) => allItems[i]) : allItems;
 
   // Until the shopper picks, the cheapest pack on sale: of the whole list once the
   // later pages arrive, not of the first page the loader brought.
   const firstAvailable = items.find((p) => !isSoldOut(p)) ?? items[0];
-  const [selectedId, setSelectedId] = useState<string>('');
+  const [selectedId, setSelectedId] = useState<string>(packParam);
   const chosenProduct = items.find((p) => String(p.id) === selectedId);
   const selected = chosenProduct ?? firstAvailable;
   // Several packs at once (theme setting `quick_buy_multi`, on unless the merchant turns it off).
@@ -492,6 +498,14 @@ export function QuickBuy({
     out: isSoldOut(p),
   })));
   const ladder = ladderPicker(theme?.settings) ? packs : undefined;
+  // The grid, as Abady lays packs out: every size four to a row, the named packs after.
+  const grid = buildPackGrid(items.map((p, i) => ({
+    id: String(p.id),
+    name: shortNames[i],
+    price: priceOf(p),
+    regular: Number(p.regular_price) || undefined,
+    out: isSoldOut(p),
+  })));
   // «الأكثر طلبًا»: the pack with the most sales, when Salla counts any.
   const popularId = (() => {
     let best: Product | undefined;
@@ -811,9 +825,10 @@ export function QuickBuy({
               onPrefetch={prefetch}
               splitOf={splitOf}
             />
-          ) : packs && !multi ? (
+          ) : grid && !multi ? (
             <PackGrid
-              ladder={packs}
+              ladder={grid.sized}
+              named={grid.named}
               selectedId={String(selected.id)}
               picked={explicitlyPicked}
               popularId={popularId}

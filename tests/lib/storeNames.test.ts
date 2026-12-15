@@ -51,7 +51,7 @@ describe('category names of the surveyed stores', () => {
   it('lists a game’s parts, its own top-up first', () => {
     const s = build(['شعبية ببجي', 'ببجي نشحنها لك', 'ببجي نشحنها لك - تقسيط', 'اكواد ببجي', 'براين روت ببجي', 'سيارات ببجي', 'يلا لودو']);
     const { sections, current } = gameSections(s.cats as never, s.id('ببجي نشحنها لك - تقسيط'));
-    expect(sections.map((x) => x.label)).toEqual(['شحن', 'شعبية', 'براين روت', 'سيارات']);
+    expect(sections.map((x) => x.label)).toEqual(['شدات', 'شعبية', 'براين روت', 'سيارات']);
     expect(current).toBe(s.id('ببجي نشحنها لك'));
     expect(gameSections(s.cats as never, s.id('يلا لودو')).sections).toEqual([]);
   });

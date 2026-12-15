@@ -62,6 +62,9 @@ export const searchKey = (s: string) =>
     .toLowerCase();
 
 /** The numeric id Salla puts in a category link (…/c123); the API's `id` may be hashed. */
+/** Product types sold as a top-up / code / service: the ones the quick-buy view is for. */
+export const QUICK_TYPES = new Set(['digital', 'codes', 'service']);
+
 export const categoryNumber = (c: GroupableCategory) =>
   c.id_ != null ? String(c.id_) : (/\/c(\d+)\/?(?:[?#]|$)/.exec(String(c.url ?? ''))?.[1] ?? '');
 
@@ -154,6 +157,8 @@ export function buildQuickBuyGroups(
   const index = categoryIndex(categories);
   if (!Array.isArray(ways) || !hasWayRows(ways, index)) return autoQuickBuyGroups(categories, toPath);
   const byGroup = new Map<string, QuickBuyGroup>();
+  // Every installment row of a group, with its category's name, to pair with its way.
+  const installmentRows = new Map<string, Array<{ tab: QuickBuyTab; name: string }>>();
   for (const row of ways) {
     if (!row || typeof row !== 'object') continue;
     const r = row as Record<string, unknown>;
@@ -171,9 +176,33 @@ export function buildQuickBuyGroups(
     };
     const group = byGroup.get(key) ?? { name: key, tabs: [] };
     const isInstallment = field(r, 'installment') === true;
-    if (isInstallment) group.installment ??= tab;
-    else if (!group.tabs.some((t) => t.id === id)) group.tabs.push(tab);
+    if (isInstallment) {
+      group.installment ??= tab;
+      const rows = installmentRows.get(key) ?? [];
+      if (!rows.some((r) => r.tab.id === id)) rows.push({ tab, name: String(category.name ?? '') });
+      installmentRows.set(key, rows);
+    } else if (!group.tabs.some((t) => t.id === id)) group.tabs.push(tab);
     byGroup.set(key, group);
+  }
+  // A game with an installment per way («ماس - تقسيط», «ذهب - تقسيط»): each goes with the
+  // way whose label or category name it carries. One installment keeps the single pairing.
+  for (const [key, rows] of installmentRows) {
+    const group = byGroup.get(key);
+    if (!group || rows.length < 2) continue;
+    const names = new Map(group.tabs.map((t) => [t.id, String(index.get(t.id)?.name ?? '')]));
+    const installments: Record<string, QuickBuyTab> = {};
+    for (const { tab, name } of rows) {
+      const way = group.tabs.find((t) => {
+        const label = t.label.trim();
+        const wayName = (names.get(t.id) ?? '').trim();
+        return (!!label && (tab.label.includes(label) || name.includes(label))) || (!!wayName && name.includes(wayName));
+      });
+      if (way && !installments[way.id]) installments[way.id] = tab;
+    }
+    if (Object.keys(installments).length > 1) {
+      group.installments = installments;
+      group.installment = installments[group.tabs[0].id] ?? group.installment;
+    }
   }
   return [...byGroup.values()].filter((g) => g.tabs.length > 0 && (g.tabs.length > 1 || g.installment));
 }
@@ -433,7 +462,7 @@ export interface GameSection {
 /**
  * The parts of the game a category belongs to («شدات · شعبية · براين روت · سيارات»),
  * from the store's category names: each part is the first way of its group, its label
- * the part's word as the store wrote it (the game's own top-up: «شحن»). Fewer than two
+ * the part's word as the store wrote it (the game's own top-up: «شدات»). Fewer than two
  * parts: none.
  */
 export function gameSections(
@@ -451,7 +480,9 @@ export function gameSections(
     const m = SECTION.exec(key);
     const family = alias ? alias[0] : m ? key.slice(m[0].length) : key;
     const word = alias ? alias[1] : m ? m[1] : '';
-    const label = !word || word === 'شدات' || word === 'شده' ? 'شحن' : word === 'شعبيه' ? 'شعبية' : word;
+    // The game's own top-up is named by what it sells: «شدات» for PUBG, «شحن» otherwise.
+    const topUp = word === 'شدات' || word === 'شده' || (!word && /ببجي|pubg/i.test(family)) ? 'شدات' : 'شحن';
+    const label = !word || word === 'شدات' || word === 'شده' ? topUp : word === 'شعبيه' ? 'شعبية' : word;
     const list = families.get(family) ?? [];
     if (list.some((s) => s.label === label)) return;
     list.push({ key, label, id: tab.id, url: tab.url, ids });
@@ -479,7 +510,8 @@ export function gameSections(
     const here = list.find((s) => s.ids.includes(currentId));
     if (here && list.length > 1) {
       // The game's own top-up first, then the parts as the store lists them.
-      const sections = [...list.filter((s) => s.label === 'شحن'), ...list.filter((s) => s.label !== 'شحن')];
+      const own = (s: { label: string }) => s.label === 'شدات' || s.label === 'شحن';
+      const sections = [...list.filter(own), ...list.filter((s) => !own(s))];
       return { current: here.id, sections: sections.map(({ label, id, url }) => ({ label, id, url })) };
     }
   }

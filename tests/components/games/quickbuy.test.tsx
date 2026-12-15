@@ -43,6 +43,7 @@ vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   // These tests read the grid; the ladder has its own tests.
   useTwilight: () => ({ store: { url: 'https://store.test' }, theme: { settings: { pack_picker: 'grid' } } }),
   useNavigate: () => () => {},
+  useLocation: () => ({ pathname: '/', searchStr: '' }),
 }));
 
 vi.mock('@salla.sa/twilight-components-react/installment', () => ({

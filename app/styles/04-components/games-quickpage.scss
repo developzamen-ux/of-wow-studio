@@ -26,8 +26,15 @@ html body .owr-app:has(.qbp) {
     margin-block-end: 24px;
   }
 
+  /* Shown on phones too, under the top bar, as Abady does (the phone rule that hides
+     page titles behind the bar is undone here). */
   .qbp__title {
     display: block !important;
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip: auto;
     margin: 0;
     color: var(--qp-text);
     font-size: 25px;
@@ -177,6 +184,8 @@ html body .owr-app:has(.qbp) {
   }
 
   .owq--embedded > .owq-hero {
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 10px 12px;
     margin: 0;
@@ -260,14 +269,17 @@ html body .owr-app:has(.qbp) {
   }
 
   .owq--embedded > .owq-hero .owq-tabs__item,
-  .owq--embedded > .owq-hero .owq-sections a,
-  .owq--embedded > .owq-hero .owq-sections span {
+  .owq--embedded > .owq-hero .owq-sections__item {
     display: grid;
     place-items: center;
+    inline-size: auto;
+    block-size: auto;
+    aspect-ratio: auto;
     min-block-size: 38px;
     padding: 0 8px;
     border: 0;
     border-radius: 12px;
+    white-space: nowrap;
     background: rgb(255 255 255 / 0.55);
     box-shadow: none;
     color: var(--qp-ink);
@@ -277,7 +289,7 @@ html body .owr-app:has(.qbp) {
   }
 
   .owq--embedded > .owq-hero .owq-tabs__item.is-active,
-  .owq--embedded > .owq-hero .owq-sections .is-active,
+  .owq--embedded > .owq-hero .owq-sections__item.is-active,
   .owq--embedded > .owq-hero .owq-sections [aria-current] {
     background: var(--qp-ink);
     color: #fff;
@@ -358,6 +370,32 @@ html body .owr-app:has(.qbp) {
     padding: 2px 12px 14px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  /* A short list (six or fewer) fills the card three to a row instead of leaving
+     a sideways strip half empty. */
+  .owq--embedded .owp:not(:has(> li:nth-child(7))),
+  .owq--embedded .owq-options--names:not(:has(> li:nth-child(7))) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    inline-size: auto;
+    margin-inline: 0;
+    padding-inline: 12px;
+    overflow-x: visible;
+  }
+
+  .owq--embedded .owp > li.owp__wide {
+    grid-column: auto;
+  }
+
+  .owq--embedded .owp__name {
+    font-size: 12.5px;
+  }
+
+  .owq--embedded > .owq-hero .owq-sections__item {
+    font-size: 12.5px;
   }
 
   .owq--embedded .owp__pack {

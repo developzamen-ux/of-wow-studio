@@ -266,5 +266,13 @@
   "games.qb_tag_codes": "Code sent right after paying",
   "games.qb_tag_direct": "Straight to your ID, fast",
   "games.qb_id_label": "Player ID",
-  "games.qb_id_placeholder": "Type or paste the ID"
+  "games.qb_id_placeholder": "Type or paste the ID",
+  "games": {
+    "chip_installment": "Installments",
+    "chip_games": "Games",
+    "chip_apps": "Apps",
+    "chip_telecom": "Telecom",
+    "chip_shopping": "Shopping",
+    "chip_soon": "Coming soon"
+  }
 }

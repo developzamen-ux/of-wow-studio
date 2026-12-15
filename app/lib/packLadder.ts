@@ -119,8 +119,43 @@ export function buildLadder(packs: readonly PackInput[]): LadderPack[] | undefin
 function sharedWords(texts: readonly string[]): string | undefined {
   const words = texts.map((t) => t.split(/\s+/).filter(Boolean));
   if (words.every((w) => !w.length)) return '';
-  const shared = words[0].filter((word) => words.every((w) => w.includes(word)));
+  // «شدة» and «شدات» are one unit: a word matches its singular or plural.
+  const stems = words.map((w) => w.map(stem));
+  const shared = words[0].filter((word) => stems.every((w) => w.includes(stem(word))));
   return shared.length ? shared.join(' ') : undefined;
+}
+
+/** A word without its Arabic plural or feminine ending: «شدات», «شدة» → «شد». */
+const stem = (word: string) => word.replace(/(?:ات|ة|ه)$/, '') || word;
+
+/** A pack the grid shows by its name: its name holds no single size. */
+export interface NamedPack {
+  id: string;
+  name: string;
+  price: number;
+  was?: number;
+  out: boolean;
+}
+
+/**
+ * The grid of sizes: every pack whose name holds one size, smallest first, and the
+ * packs named otherwise («رويال باس 1 - 720 شدة») kept by name after them. Nothing when
+ * fewer than three packs have a size or the sizes are not one unit: the names list stays.
+ */
+export function buildPackGrid(packs: readonly PackInput[]): { sized: LadderPack[]; named: NamedPack[] } | undefined {
+  const sized: LadderPack[] = [];
+  const named: NamedPack[] = [];
+  for (const p of packs) {
+    if (!(p.price > 0)) continue;
+    const was = p.regular && p.regular > p.price ? p.regular : undefined;
+    const size = packAmount(p.name);
+    if (size) sized.push({ id: p.id, amount: size.amount, unit: size.unit, price: p.price, was, out: p.out });
+    else named.push({ id: p.id, name: p.name, price: p.price, was, out: p.out });
+  }
+  if (sized.length < 3) return undefined;
+  const unit = sharedWords(sized.map((r) => r.unit));
+  if (unit === undefined) return undefined;
+  return { sized: sized.map((r) => ({ ...r, unit })).sort((a, b) => a.amount - b.amount), named };
 }
 
 const unitPrice = (p: LadderPack) => p.price / p.amount;

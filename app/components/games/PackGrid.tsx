@@ -1,5 +1,5 @@
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { packSaving, topDeals, type LadderPack } from '../../lib/packLadder';
+import { packSaving, topDeals, type LadderPack, type NamedPack } from '../../lib/packLadder';
 import { amountText } from './PackLadder';
 
 /**
@@ -8,6 +8,7 @@ import { amountText } from './PackLadder';
  */
 export function PackGrid({
   ladder,
+  named = [],
   selectedId,
   picked,
   popularId,
@@ -15,6 +16,8 @@ export function PackGrid({
   onPrefetch,
 }: {
   ladder: readonly LadderPack[];
+  /** Packs named otherwise («رويال باس 1 - 720 شدة»): after the sizes, by their name. */
+  named?: readonly NamedPack[];
   selectedId: string;
   /** Whether the customer has picked a pack yet: until then no cell is marked. */
   picked: boolean;
@@ -54,6 +57,37 @@ export function PackGrid({
                 </em>
               ) : null}
               <b className="owp__amount">{amount(pack.amount)}</b>
+              {pack.out ? (
+                <span className="owp__price">{t('games.sold_out', 'نفذت الكمية')}</span>
+              ) : (
+                <span className="owp__price">
+                  <bdi>{price(pack.price)}</bdi> <i className="sicon-sar" aria-hidden="true" />
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+      {named.map((pack) => {
+        const off = pack.was ? Math.round((1 - pack.price / pack.was) * 100) : 0;
+        return (
+          <li key={pack.id} className="owp__wide">
+            <button
+              type="button"
+              className="owp__pack owp__pack--named"
+              aria-pressed={picked && pack.id === selectedId}
+              disabled={pack.out}
+              onClick={() => onPick(pack.id)}
+              onPointerEnter={() => onPrefetch(pack.id)}
+              onPointerDown={() => onPrefetch(pack.id)}
+              onFocus={() => onPrefetch(pack.id)}
+            >
+              {off >= 1 && !pack.out && (
+                <em className="owp__tag">
+                  {t('games.ladder_save', 'أوفر')} <bdi dir="ltr">{off}%</bdi>
+                </em>
+              )}
+              <b className="owp__name">{pack.name}</b>
               {pack.out ? (
                 <span className="owp__price">{t('games.sold_out', 'نفذت الكمية')}</span>
               ) : (

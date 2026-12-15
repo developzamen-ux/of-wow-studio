@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildLadder, ladderPicker, packAmount, packSaving, topDeals, upgradeFor } from '../../app/lib/packLadder';
+import { buildLadder, buildPackGrid, ladderPicker, packAmount, packSaving, topDeals, upgradeFor } from '../../app/lib/packLadder';
 
 const pack = (id: string, name: string, price: number, extra: { regular?: number; out?: boolean } = {}) => ({
   id,
@@ -100,5 +100,24 @@ describe('ladderPicker', () => {
     expect(ladderPicker({ pack_picker: 'grid' })).toBe(false);
     expect(ladderPicker(undefined)).toBe(false);
     expect(ladderPicker({})).toBe(false);
+  });
+});
+
+describe('buildPackGrid', () => {
+  const pack = (id: string, name: string, price: number) => ({ id, name, price, out: false });
+
+  it('takes «شدة» and «شدات» as one unit and keeps named packs after the sizes', () => {
+    const grid = buildPackGrid([
+      pack('a', '60 شدات ببجي', 4.99),
+      pack('b', '10 شدة ببجي', 1.49),
+      pack('c', '1800 شحن شدات', 89.74),
+      pack('d', 'رويال باس 1 - 720 شدة ببجي', 46.99),
+    ]);
+    expect(grid?.sized.map((p) => p.amount)).toEqual([10, 60, 1800]);
+    expect(grid?.named.map((p) => p.id)).toEqual(['d']);
+  });
+
+  it('gives no grid when the sizes are not one unit', () => {
+    expect(buildPackGrid([pack('a', '100 ماسة', 5), pack('b', '50 دولار', 9), pack('c', '20 بطاقة', 3)])).toBeUndefined();
   });
 });

@@ -61,9 +61,12 @@ export function QuickBuyPage() {
 
   const categories = useQuery(categoryApi.queries.list());
   const tiles = useGameTiles(categories.data);
+  // With the merchant's buy ways the tiles are games, so the store's parent categories
+  // («جميع المنتجات», «يلا لودو - تقسيط») are not chips over them.
+  const byGames = Array.isArray(settings?.buy_ways) && (settings?.buy_ways as unknown[]).length > 0;
   const groups = useMemo(
-    () => [...new Set(tiles.map((tile) => tile.group).filter((g): g is string => Boolean(g)))],
-    [tiles]
+    () => (byGames ? [] : [...new Set(tiles.map((tile) => tile.group).filter((g): g is string => Boolean(g)))]),
+    [tiles, byGames]
   );
   const [group, setGroup] = useState(ALL);
   const [query, setQuery] = useState('');

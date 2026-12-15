@@ -3,12 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { blockLinkUrl } from '../../../lib/blockLink';
-import { categoryTiles } from '../../../lib/categoryTiles';
 import { categoryArt, linkKey } from '../../../lib/categoryArt';
 import { pickerValue } from '../../../lib/pickerValue';
 import { sallaIcon } from '../../../lib/sallaIcon';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { useStorePath } from '../../../hooks/useStorePath';
+import { useGameTiles } from '../../../hooks/useGameTiles';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { storeLook } from '../../../lib/storeLook';
 
@@ -82,23 +81,53 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   );
   const source = pickerValue(data.grid_source);
   const auto = source === 'automatic' || (source !== 'curated' && !picked.length);
-  const storePath = useStorePath();
   const { t } = useTranslation();
   const { theme } = useTwilight();
   const signature = storeLook(theme?.settings) === 'signature';
   const needsArt = !auto && picked.some((tile) => !tile.image);
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto || needsArt });
+  /* Automatic: one tile per game, under Abady's chips «ألعاب · تطبيقات · اتصالات · تسوق ·
+     تقسيط». A game is under «ألعاب», and «تقسيط» when sold in installments; a category
+     outside any game keeps its parent's chip. A chip with nothing under it yet says so. */
+  const gameList = useGameTiles(auto ? categories.data : undefined, { withImageOnly: true });
+  const installmentLabel = t('games.chip_installment', 'تقسيط');
+  const gamesLabel = t('games.chip_games', 'ألعاب');
+  const autoChips = useMemo(
+    () => [
+      { key: gamesLabel, path: ICONS.game },
+      { key: t('games.chip_apps', 'تطبيقات'), path: ICONS.phone },
+      { key: t('games.chip_telecom', 'اتصالات'), path: ICONS.card },
+      { key: t('games.chip_shopping', 'تسوق'), path: ICONS.bag },
+      { key: installmentLabel, path: ICONS.pie },
+    ],
+    [t, gamesLabel, installmentLabel]
+  );
   const tiles: Tile[] = useMemo(() => {
-    if (auto) return categoryTiles(categories.data ?? [], storePath, { withImageOnly: true });
+    if (auto)
+      return gameList.map((tile) =>
+        tile.sells
+          ? { ...tile, group: [gamesLabel, tile.sells.installment && installmentLabel].filter(Boolean).join(',') }
+          : tile
+      );
     if (!needsArt) return picked;
     const art = categoryArt(categories.data);
     return picked
       .map((tile) => (tile.image ? tile : { ...tile, image: art.get(linkKey(blockLinkUrl(tile)) ?? '') }))
       .filter((tile) => tile.image);
-  }, [auto, needsArt, categories.data, storePath, picked]);
+  }, [auto, needsArt, categories.data, picked, gameList, gamesLabel, installmentLabel]);
   const tabs = useMemo(() => {
     const groups = new Set(tiles.flatMap(tileGroups));
     const result: { key: string; label: string; path: string; font?: string }[] = [];
+    if (auto) {
+      for (const chip of autoChips) {
+        groups.delete(chip.key);
+        result.push({ key: chip.key, label: chip.key, path: chip.path });
+      }
+      const installment = result.pop();
+      for (const key of groups) result.push({ key, label: key, path: ICONS.game });
+      if (installment) result.push(installment);
+      return result;
+    }
     for (const tab of data.tabs ?? []) {
       const key = tab.group?.trim();
       if (!key || !groups.delete(key)) continue;
@@ -109,9 +138,9 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
     }
     for (const key of groups) result.push({ key, label: key, path: ICONS.game });
     return result;
-  }, [data.tabs, tiles]);
+  }, [data.tabs, tiles, auto, autoChips]);
   const [selected, setSelected] = useState<string | null>(null);
-  const showFilters = data.show_filters !== false && (tabs.length > 1 || (tabs.length > 0 && !!data.tabs?.length));
+  const showFilters = data.show_filters !== false && (tabs.length > 1 || (tabs.length > 0 && (auto || !!data.tabs?.length)));
   const group = showFilters && tabs.some((t) => t.key === selected) ? selected : null;
   if (!tiles.length) return null;
   const firstScreen = (data.position ?? 99) <= 2;
@@ -146,6 +175,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
           <span>{t('games.sections_count', ':count قسم').replace(':count', String(shown))}</span>
         </div>
       )}
+      {shown === 0 && <p className="owg__soon">{t('games.chip_soon', 'قريباً')}</p>}
       <ul className="owg__grid">
         {tiles.map((t, i) => {
           const href = blockLinkUrl(t);

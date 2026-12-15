@@ -413,3 +413,63 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     background: #fff;
   }
 }
+
+/* Home filter chips on wide screens, as Abady's: a centred row of soft pills, the icon
+   in a white circle beside the label, the chosen one yellow. Phones keep the icon boxes. */
+@media (min-width: 768px) {
+  html body .owg .owg__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    inline-size: auto;
+  }
+
+  html body .owg .owg__chips > button {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    inline-size: 222px;
+    min-block-size: 72px;
+    padding: 0 18px;
+    border: 1px solid #e6e6f2;
+    border-radius: 20px;
+    background: #f0f0f8;
+    color: var(--owq-ink, #1e1b4b);
+    font-size: 16px;
+    font-weight: 800;
+    box-shadow: none;
+  }
+
+  html body .owg .owg__chips > button[aria-pressed='true'] {
+    border-color: transparent;
+    background: #ffc72c;
+    box-shadow: 0 10px 24px rgb(255 199 44 / 0.35);
+  }
+
+  html body .owg .owg__chips > button > i {
+    display: grid;
+    place-items: center;
+    inline-size: 42px;
+    block-size: 42px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(30 27 75 / 0.12);
+  }
+
+  html body .owg .owg__chips > button > i svg {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+}
+
+/* A home chip with nothing under it yet. */
+.owg__soon {
+  margin: 18px 0;
+  color: var(--owq-muted, #6b6b80);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}

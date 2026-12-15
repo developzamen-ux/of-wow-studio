@@ -131,14 +131,18 @@ describe('GamesGrid', () => {
       cat(3, 'ستيم'),
     ];
     const view = render(<GamesGrid data={{ items: [] }} />);
-    expect(screen.getByText('أكواد ببجي').closest('a')?.getAttribute('href')).toBe('/s/c10');
+    // One tile per game, as Abady's home: PUBG's codes and installments are one «ببجي» tile.
+    expect(screen.getByText('ببجي').closest('a')?.getAttribute('href')).toBe('/s/c10');
+    expect(screen.queryByText('أكواد ببجي')).toBeNull();
+    expect(screen.getByText('ستيم')).toBeTruthy();
     // No picture, no tile: the grid never falls back to a letter square.
     expect(screen.queryByText('روبلوكس')).toBeNull();
     expect(view.container.querySelector('.owg__icon b')).toBeNull();
     expect(screen.queryByText('فارغ')).toBeNull();
     // Nothing is read from a category's name: no guessed «أكواد» or «تقسيط» badge.
     expect(view.container.querySelector('.owg__badge')).toBeNull();
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['الكل', 'بطاقات الألعاب', 'قسطها معنا']);
+    // Abady's chips, then a section outside the games under its parent's name, installments last.
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['الكل', 'ألعاب', 'تطبيقات', 'اتصالات', 'تسوق', 'تقسيط']);
     storeCategories = [];
   });
 

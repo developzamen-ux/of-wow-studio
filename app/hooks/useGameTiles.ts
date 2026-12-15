@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { categoryTiles, gameTiles, type CategoryTile } from '../lib/categoryTiles';
+import { categoryTiles, foldGameSections, gameTiles, type CategoryTile, type CategoryTileOptions } from '../lib/categoryTiles';
 import { buildQuickBuyGroups, type GroupableCategory } from '../lib/quickBuyGroups';
 import { useStorePath } from './useStorePath';
 
@@ -9,9 +9,13 @@ import { useStorePath } from './useStorePath';
  * The store's categories as quick-browse tiles, as the leading games stores show them:
  * a category sold per country is one tile (setting `region_step`), and a game's ways to
  * buy from the merchant's `buy_ways` are one tile (setting `quick_browse_by_game`).
- * Both are on unless the merchant turns them off.
+ * Both are on unless the merchant turns them off. By game, a game's parts («بدلات ·
+ * سيارات») are sections inside its one tile.
  */
-export function useGameTiles(categories: GroupableCategory[] | undefined): CategoryTile[] {
+export function useGameTiles(
+  categories: GroupableCategory[] | undefined,
+  options: Pick<CategoryTileOptions, 'withImageOnly'> = {}
+): CategoryTile[] {
   const { theme } = useTwilight();
   const { locale } = useTranslation();
   const storePath = useStorePath();
@@ -19,9 +23,12 @@ export function useGameTiles(categories: GroupableCategory[] | undefined): Categ
   const byRegion = settings?.region_step !== false;
   const byGame = settings?.quick_browse_by_game !== false;
   const ways = settings?.buy_ways;
+  const withImageOnly = options.withImageOnly === true;
   return useMemo(() => {
     const list = categories ?? [];
     const tiles = categoryTiles(list, storePath, { regionParents: byRegion });
-    return byGame ? gameTiles(tiles, buildQuickBuyGroups(list, ways, storePath, locale)) : tiles;
-  }, [categories, storePath, byRegion, byGame, ways, locale]);
+    if (!byGame) return withImageOnly ? tiles.filter((t) => t.image) : tiles;
+    const games = foldGameSections(gameTiles(tiles, buildQuickBuyGroups(list, ways, storePath, locale)), list);
+    return withImageOnly ? games.filter((t) => t.image) : games;
+  }, [categories, storePath, byRegion, byGame, ways, locale, withImageOnly]);
 }

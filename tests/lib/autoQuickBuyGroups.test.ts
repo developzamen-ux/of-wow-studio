@@ -70,4 +70,20 @@ describe('groups from names (no buy_ways)', () => {
     expect(groups[0].name).toBe('X');
     expect(groups[0].installments).toBeUndefined();
   });
+
+  it('pairs each of the merchant’s installment rows with its own way', () => {
+    const gems = cat('يلا لودو - ماس');
+    const gold = cat('يلا لودو - ذهب');
+    const gemsI = cat('يلا لودو - ماس - تقسيط');
+    const goldI = cat('يلا لودو - ذهب - تقسيط');
+    const id = (c: ReturnType<typeof cat>) => String(c.id_);
+    const groups = buildQuickBuyGroups([gems, gold, gemsI, goldI], [
+      { group: 'يلا لودو', category: id(gems), label: 'ماس' },
+      { group: 'يلا لودو', category: id(gold), label: 'ذهب' },
+      { group: 'يلا لودو', category: id(gemsI), label: 'ماس - تقسيط', installment: true },
+      { group: 'يلا لودو', category: id(goldI), label: 'ذهب - تقسيط', installment: true },
+    ]);
+    expect(installmentFor(groups[0], id(gems))?.id).toBe(id(gemsI));
+    expect(installmentFor(groups[0], id(gold))?.id).toBe(id(goldI));
+  });
 });

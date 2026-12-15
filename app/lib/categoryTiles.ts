@@ -1,4 +1,4 @@
-import { categoryNumber, type GroupableCategory, type QuickBuyGroup } from './quickBuyGroups';
+import { categoryNumber, gameSections, readCategoryName, type GroupableCategory, type QuickBuyGroup } from './quickBuyGroups';
 import { isRegionSet } from './regions';
 
 /** Known default artwork is not a merchant category image. */
@@ -25,6 +25,8 @@ export interface CategoryTile {
   url: string;
   /** More words a search finds the tile by: its country sections, its other ways to buy. */
   keywords?: string;
+  /** For a game's tile: whether it sells codes and installments (the grid's «أكواد · تقسيط» chips). */
+  sells?: { codes: boolean; installment: boolean };
 }
 
 interface TileSource extends GroupableCategory {
@@ -117,17 +119,54 @@ export function gameTiles(tiles: CategoryTile[], groups: readonly QuickBuyGroup[
     lead.set(first.id, group);
     for (const tab of others) folded.add(tab.id);
     if (group.installment && group.installment.id !== first.id) folded.add(group.installment.id);
+    // Each way's own installment category («ذهب - تقسيط») is that way's, not a tile.
+    for (const tab of Object.values(group.installments ?? {})) if (tab.id !== first.id) folded.add(tab.id);
   }
   const byId = new Map(tiles.filter((t) => t.id).map((t) => [t.id as string, t]));
   return tiles.flatMap((tile) => {
     if (tile.id && folded.has(tile.id) && !lead.has(tile.id)) return [];
     const group = tile.id ? lead.get(tile.id) : undefined;
     if (!group) return [tile];
-    const ways = [...group.tabs.slice(1), ...(group.installment ? [group.installment] : [])];
+    const ways = [
+      ...group.tabs.slice(1),
+      ...(group.installment ? [group.installment] : []),
+      ...Object.values(group.installments ?? {}),
+    ];
     const image = tile.image ?? ways.map((w) => byId.get(w.id)?.image).find(Boolean);
     const keywords = [tile.name, tile.keywords, ...ways.map((w) => byId.get(w.id)?.name ?? w.label)]
       .filter(Boolean)
       .join(' ');
-    return [{ ...tile, name: group.name?.trim() || tile.name, image, keywords }];
+    const codes = group.tabs.some(
+      (t) => readCategoryName(String(byId.get(t.id)?.name ?? t.label)).kind === 'code' || /أكواد|اكواد|codes?/i.test(t.label)
+    );
+    const installment = !!group.installment || Object.keys(group.installments ?? {}).length > 0;
+    return [{ ...tile, name: group.name?.trim() || tile.name, image, keywords, sells: { codes, installment } }];
+  });
+}
+
+/**
+ * A game's other parts («بدلات · سيارات · شعبية ببجي») are sections inside its tile, as
+ * Abady shows the games: their tiles fold into the game's own, their names still found
+ * by search, what they sell added to the game's.
+ */
+export function foldGameSections(tiles: CategoryTile[], categories: readonly GroupableCategory[]): CategoryTile[] {
+  const extra = new Map<string, CategoryTile[]>();
+  const kept = tiles.filter((tile) => {
+    if (!tile.id) return true;
+    const { sections } = gameSections(categories as GroupableCategory[], tile.id);
+    const lead = sections[0];
+    if (sections.length < 2 || !lead || lead.id === tile.id || !tiles.some((t) => t.id === lead.id)) return true;
+    extra.set(lead.id, [...(extra.get(lead.id) ?? []), tile]);
+    return false;
+  });
+  return kept.map((tile) => {
+    const parts = tile.id ? extra.get(tile.id) : undefined;
+    if (!parts) return tile;
+    const keywords = [tile.keywords, ...parts.flatMap((p) => [p.name, p.keywords])].filter(Boolean).join(' ');
+    const sells = [tile, ...parts].reduce(
+      (acc, t) => ({ codes: acc.codes || !!t.sells?.codes, installment: acc.installment || !!t.sells?.installment }),
+      { codes: false, installment: false }
+    );
+    return { ...tile, keywords, sells };
   });
 }

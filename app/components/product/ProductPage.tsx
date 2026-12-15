@@ -23,6 +23,8 @@ import { VictorBolt } from '../common/VictorBolt';
 import { storeLook } from '../../lib/storeLook';
 import { Image } from '@salla.sa/twilight-theme-engine/common';
 import { ProductsSlider } from '../home';
+import { usePackPage } from '../../hooks/usePackPage';
+import { ProductListSkeleton } from './ProductListSkeleton';
 
 /** Start the related fetch well before the section enters the viewport (CLS). */
 const BELOW_FOLD_ROOT_MARGIN = '800px 0px';
@@ -116,6 +118,16 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
       /* sessionStorage unavailable (private mode) */
     }
   });
+
+  // A pack of a buy way opens on its game page (ways, amounts, payment), as on Abady.
+  const packPage = usePackPage(initialProduct);
+  if (packPage !== 'stay') {
+    return (
+      <div className="container py-6" aria-busy="true">
+        <ProductListSkeleton />
+      </div>
+    );
+  }
 
   return (
     // Keyed Fragment (not a wrapper <div>): remounts the whole subtree on a
