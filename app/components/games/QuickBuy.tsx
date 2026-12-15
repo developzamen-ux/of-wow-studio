@@ -506,7 +506,6 @@ export function QuickBuy({
   const twinPack = chosenAmount
     ? (twin.data?.items ?? []).find((p) => amountOf(p) === chosenAmount && priceOf(p) > 0 && !isSoldOut(p))
     : undefined;
-  const twinPrice = twinPack ? priceOf(twinPack) : undefined;
   // The installment price of each size, for the line under the ladder's price: the
   // installment page's own price, or from the cash page its twin's pack of that size.
   const twinBySize = new Map<number, number>();
@@ -836,7 +835,7 @@ export function QuickBuy({
                 <CategoryLink embedded={embedded} id={cashTab.id} to={cashTab.url} pack={twinPack && String(twinPack.id)} className="owq-pay__item">
                   <span className="owq-pay__icon owq-pay__icon--card" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg></span>
                   <strong>{t('games.qb_pay_card', 'بطاقة')}</strong>
-                  <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_once', 'دفعة وحدة')}</> : t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
+                  <span>{t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </CategoryLink>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
@@ -855,7 +854,7 @@ export function QuickBuy({
                 <CategoryLink embedded={embedded} id={installTab.id} to={installTab.url} pack={twinPack && String(twinPack.id)} className="owq-pay__item">
                   <span className="owq-pay__icon owq-pay__icon--split" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-8.5 6" /></svg></span>
                   <strong>{installTab.label}</strong>
-                  <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_split', 'على دفعات')}</> : t('games.qb_pay_split_many', 'على 4 إلى 6 دفعات')}</span>
+                  <span>{t('games.qb_pay_split_many', 'على 4 إلى 6 دفعات')}</span>
                 </CategoryLink>
               )}
             </div>
