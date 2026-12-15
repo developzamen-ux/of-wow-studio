@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isStoreTree, readStoreTree, splitPartWay, treeGameSections, treeQuickBuyGroups } from '../../app/lib/categoryTree';
 import { treeTiles } from '../../app/lib/categoryTiles';
-import { buildQuickBuyGroups, gameSections } from '../../app/lib/quickBuyGroups';
+import { buildQuickBuyGroups, gameSections, payPair, quickBuyGroup } from '../../app/lib/quickBuyGroups';
 
 const c = (id: number, name: string, sub: unknown[] = [], image?: string) => ({
   id_: id,
@@ -82,6 +82,34 @@ describe('store tree', () => {
     ]);
     // The tree speaks over stale `buy_ways` rows.
     expect(buildQuickBuyGroups(STORE, [{ group: 'x', category: ['101'] }, { group: 'x', category: ['104'] }])).toEqual(groups);
+  });
+
+  it('pairs each way with its own installment page, read from the names', () => {
+    const store = (twin: unknown[], own: unknown[] = []) => [
+      c(1, 'ألعاب', [c(10, 'ببجي', [c(101, 'شدات - نشحنها لك'), c(102, 'شدات - أكواد'), ...own])]),
+      c(5, 'تقسيط', [c(50, 'ببجي تقسيط', twin)]),
+    ];
+    const pays = (cats: unknown[], id: string) => {
+      const group = quickBuyGroup(buildQuickBuyGroups(cats as never, undefined), id);
+      const { cash, installment, onInstallment } = payPair(group, id);
+      return [cash?.id, installment?.id, onInstallment];
+    };
+    // Codes first in the list: the order does not decide, the name does.
+    const both = store([c(502, 'شدات - أكواد'), c(501, 'شدات - نشحنها لك')]);
+    expect(pays(both, '101')).toEqual(['101', '501', false]);
+    expect(pays(both, '102')).toEqual(['102', '502', false]);
+    expect(pays(both, '502')).toEqual(['102', '502', true]);
+    expect(pays(both, '501')).toEqual(['101', '501', true]);
+    expect(treeGameSections(readStoreTree(store([c(502, 'شدات - أكواد')], [c(103, 'شعبية')]))!, '502').current).toBe('502');
+    // A plain name is the top-up's; the codes then offer none, and the other way round.
+    expect(pays(store([c(501, 'شدات')]), '102')).toEqual(['102', undefined, false]);
+    const codesOnly = store([c(502, 'شدات - أكواد تقسيط')]);
+    expect(pays(codesOnly, '101')).toEqual(['101', undefined, false]);
+    expect(pays(codesOnly, '102')).toEqual(['102', '502', false]);
+    // The word in the name is enough, beside the cash pages.
+    const beside = store([], [c(104, 'شدات - أكواد - تقسيط'), c(105, 'سيارات تقسيط')]);
+    expect(pays(beside, '104')).toEqual(['102', '104', true]);
+    expect(readStoreTree(beside as never)!.games[0].parts.map((p) => p.label)).toEqual(['شدات', 'سيارات تقسيط']);
   });
 
   it('gives the game’s parts bar, on the cash side and on the installment side', () => {

@@ -1,4 +1,4 @@
-import { categoryNumber, searchKey, type GroupableCategory, type QuickBuyGroup, type QuickBuyTab } from './quickBuyGroups';
+import { categoryNumber, isCodesWay, searchKey, type GroupableCategory, type QuickBuyGroup, type QuickBuyTab } from './quickBuyGroups';
 import { isRegionSet } from './regions';
 
 /**
@@ -12,7 +12,14 @@ import { isRegionSet } from './regions';
  * The section named «تقسيط» holds each game's installment twin: «ببجي تقسيط» is ببجي's,
  * and its «شدات» is the installment of ببجي's «شدات». A part sold more than one way is
  * written «part - way» («شدات - نشحنها لك», «شدات - أكواد»), because Salla stops at three
- * levels. Nothing here guesses from words beyond those two rules: the merchant's own tree
+ * levels.
+ *
+ * The way and the payment are two separate choices. A plain name is paid in full by card; a
+ * name under «تقسيط», or carrying the word itself («شدات - أكواد - تقسيط»), is that same
+ * way in installments: «شدات - أكواد» under «ببجي تقسيط» goes with the codes, «شدات» or
+ * «شدات - نشحنها لك» with the top-up. A way with no such page offers no installment.
+ *
+ * Nothing here guesses from words beyond those two rules: the merchant's own tree
  * says what is a section, a game, a part and a way.
  */
 
@@ -30,6 +37,8 @@ export interface TreePart {
   ways: TreeWay[];
   /** The part's page in the game's installment twin, if it has one. */
   installment?: TreeWay;
+  /** Each way's own installment page, by the way's id, when more than the top-up has one. */
+  installments?: Record<string, TreeWay>;
 }
 
 export interface TreeGame {
@@ -85,6 +94,32 @@ export function splitPartWay(name: string): { part: string; way?: string } {
 /** The game an installment twin is for: «ببجي تقسيط» → «ببجي». */
 const twinKey = (name: string) => searchKey(name.replace(new RegExp(INSTALLMENT_WORD.source, 'g'), ' '));
 
+/** «شدات - أكواد - تقسيط» → part «شدات», way «أكواد»: an installment page without its payment word. */
+const splitInstallment = (name: string) =>
+  splitPartWay(name.replace(new RegExp(INSTALLMENT_WORD.source, 'g'), ' ').replace(/^[\s\-–—|]+|[\s\-–—|]+$/g, ''));
+
+/** The way an installment page with no way in its name is for: the top-up, not the codes. */
+const mainWay = (part: TreePart) => part.ways.find((w) => !isCodesWay(w)) ?? part.ways[0];
+
+/**
+ * Gives an installment page to the way of the part it names. False when the part is not
+ * sold that way: codes in installments are never offered as the top-up's installment.
+ */
+function attachInstallment(part: TreePart, page: TreeWay, wayName?: string): boolean {
+  const way = wayName
+    ? part.ways.find((w) => searchKey(w.label) === searchKey(wayName)) ??
+      part.ways.find((w) => isCodesWay(w) === isCodesWay({ ...page, label: wayName }))
+    : mainWay(part);
+  const main = mainWay(part);
+  if (!way || !main) return false;
+  const pages: Record<string, TreeWay> = part.installments ?? (part.installment ? { [main.id]: part.installment } : {});
+  if (pages[way.id]) return false;
+  pages[way.id] = page;
+  part.installment = pages[main.id] ?? page;
+  if (Object.keys(pages).some((id) => id !== main.id)) part.installments = pages;
+  return true;
+}
+
 export function readStoreTree(
   categories: readonly GroupableCategory[] | null | undefined,
   toPath: (url: string) => string = (u) => u
@@ -119,13 +154,25 @@ export function readStoreTree(
       const byRegion = isRegionSet(children);
       const parts: TreePart[] = [];
       if (!byRegion) {
+        const inParts = children.filter((child) => INSTALLMENT_WORD.test(nameOf(child)));
         for (const child of children) {
+          if (inParts.includes(child)) continue;
           const { part, way: wayName } = splitPartWay(nameOf(child));
           const w = way(child, wayName ?? part);
           if (!w || !part) continue;
           const known = parts.find((p) => searchKey(p.label) === searchKey(part));
           if (known) known.ways.push(w);
           else parts.push({ label: part, ways: [w] });
+        }
+        // «شدات - أكواد - تقسيط» beside the cash pages, not under a «تقسيط» section.
+        for (const child of inParts) {
+          const { part, way: wayName } = splitInstallment(nameOf(child));
+          const page = way(child, 'تقسيط');
+          if (!page) continue;
+          const mine = parts.find((p) => searchKey(p.label) === searchKey(part));
+          if (mine ? attachInstallment(mine, page, wayName) : false) continue;
+          // Sold in installments only: a part of its own, so it stays within reach.
+          parts.push({ label: nameOf(child), ways: [{ ...page, label: nameOf(child) }] });
         }
       }
       // A game with no parts of its own (cards, or cards by country) is one part, «بطاقات»,
@@ -147,14 +194,14 @@ export function readStoreTree(
     const twinParts = kids(c);
     if (!twinParts.length) {
       const part = game.parts.length === 1 ? game.parts[0] : undefined;
-      if (part) part.installment = { id, label: 'تقسيط', url: toPath(c.url) };
+      if (part) attachInstallment(part, { id, label: 'تقسيط', url: toPath(c.url) });
       continue;
     }
     for (const child of twinParts) {
-      const { part } = splitPartWay(nameOf(child));
+      const { part, way: wayName } = splitInstallment(nameOf(child));
       const mine = game.parts.find((p) => searchKey(p.label) === searchKey(part));
       const w = way(child, 'تقسيط');
-      if (mine && w && !mine.installment) mine.installment = w;
+      if (mine && w) attachInstallment(mine, w, wayName);
     }
   }
   return { sections, installmentSection, games };
@@ -172,8 +219,15 @@ export function treeQuickBuyGroups(tree: StoreTree): QuickBuyGroup[] {
     for (const part of game.parts) {
       if (part.ways.length < 2 && !part.installment) continue;
       const tabs: QuickBuyTab[] = part.ways.map(({ id, label, url }) => ({ id, label, url }));
-      const installment = part.installment ? { id: part.installment.id, label: 'تقسيط', url: part.installment.url } : undefined;
-      groups.push({ name: game.name, tabs, ...(installment ? { installment } : {}) });
+      const asTab = (page: TreeWay): QuickBuyTab => ({ id: page.id, label: 'تقسيط', url: page.url });
+      groups.push({
+        name: game.name,
+        tabs,
+        ...(part.installment ? { installment: asTab(part.installment) } : {}),
+        ...(part.installments
+          ? { installments: Object.fromEntries(Object.entries(part.installments).map(([id, page]) => [id, asTab(page)])) }
+          : {}),
+      });
     }
   }
   return groups;
@@ -185,11 +239,12 @@ export function treeQuickBuyGroups(tree: StoreTree): QuickBuyGroup[] {
  * Fewer than two parts: none (no bar for one tab).
  */
 export function treeGameSections(tree: StoreTree, currentId: string): { current?: string; sections: { label: string; id: string; url: string }[] } {
+  const paidInParts = (p: TreePart) => [p.installment, ...Object.values(p.installments ?? {})].some((page) => page?.id === currentId);
   for (const game of tree.games) {
-    const here = game.parts.find((p) => p.ways.some((w) => w.id === currentId) || p.installment?.id === currentId);
+    const here = game.parts.find((p) => p.ways.some((w) => w.id === currentId) || paidInParts(p));
     if (!here) continue;
     if (game.parts.length < 2) return { sections: [] };
-    const onInstallment = here.installment?.id === currentId;
+    const onInstallment = paidInParts(here);
     const sections = game.parts.map((p) => {
       const target = onInstallment && p.installment ? p.installment : p.ways[0];
       return { label: p.label, id: target.id, url: target.url };
