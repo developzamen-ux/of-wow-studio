@@ -48,8 +48,9 @@ export function QuickBuyPage() {
   const settings = theme?.settings as Record<string, unknown> | undefined;
 
   const picked = new URLSearchParams(location.searchStr).get('c') ?? '';
-  const pick = (id: string) => {
-    navigate(`${location.pathname}${id ? `?c=${id}` : ''}`);
+  const pickedPack = new URLSearchParams(location.searchStr).get('pack') ?? '';
+  const pick = (id: string, pack?: string) => {
+    navigate(`${location.pathname}${id ? `?c=${id}${pack ? `&pack=${pack}` : ''}` : ''}`);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   // Clearing the section returns to browsing; hand keyboard users the search field
@@ -157,6 +158,7 @@ export function QuickBuyPage() {
               products={items}
               pagination={{ next }}
               query={{ sort: '' }}
+              initialPack={pickedPack}
               embedded={{ onCategory: pick, onClearCategory: clearPick }}
             />
           ) : (

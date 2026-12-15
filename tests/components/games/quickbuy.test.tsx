@@ -350,6 +350,61 @@ describe('QuickBuy', () => {
     expect(cut.querySelector('s')?.textContent).toBe('2 SAR');
   });
 
+  describe('a top-up sold by ID, as codes and in parts', () => {
+    const cat = (id: number, name: string, sub: unknown[] = []) => ({ id_: id, name, url: `/c${id}`, sub_categories: sub });
+    const tree = [
+      cat(1, 'ألعاب', [cat(10, 'ببجي', [cat(101, 'شدات - نشحنها لك'), cat(102, 'شدات - أكواد'), cat(103, 'شعبية')])]),
+      cat(5, 'تقسيط', [cat(50, 'ببجي تقسيط', [cat(501, 'شدات')])]),
+    ];
+    const open = async (id: number, name: string) => {
+      categoriesMock.mockResolvedValue(tree);
+      // The same sizes everywhere, each page with its own product numbers.
+      listMock.mockImplementation((params) => {
+        const at = Number((params as { sourceValue?: string }).sourceValue);
+        return Promise.resolve({ items: [item(1, { id: at * 10 + 1 }), item(2, { id: at * 10 + 2 })], next: null });
+      });
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const props = {
+        ...(data([item(1, { id: id * 10 + 1 }), item(2, { id: id * 10 + 2 })]) as object),
+        source: { type: 'categories', value: String(id), entity: { id, id_: id, name, url: `/c${id}` } },
+      };
+      const view = render(<QueryClientProvider client={client}><QuickBuy {...(props as never)} /></QueryClientProvider>);
+      await waitFor(() => expect(view.container.querySelectorAll('.owq-tabs__item')).toHaveLength(2));
+      return view;
+    };
+    const state = (view: ReturnType<typeof render>, selector: string) =>
+      Array.from(view.container.querySelectorAll(selector)).map((e) => [
+        e.querySelector('b, strong')?.textContent,
+        e.classList.contains('is-active') ? 'on' : e.getAttribute('href'),
+      ]);
+    const reset = () => {
+      categoriesMock.mockResolvedValue([]);
+      listMock.mockImplementation(() => Promise.resolve({ items: [], next: null }));
+    };
+
+    it('keeps the ways on the installment page, with the top-up marked', async () => {
+      const view = await open(501, 'شدات');
+      expect(state(view, '.owq-tabs__item')).toEqual([['نشحنها لك', 'on'], ['أكواد', '/c102']]);
+      expect(state(view, '.owq-pay__item').map((s) => s[0])).toEqual(['بطاقة', 'تقسيط']);
+      expect(state(view, '.owq-pay__item')[1][1]).toBe('on');
+      reset();
+    });
+
+    it('keeps the picked size when the shopper changes how they pay', async () => {
+      const view = await open(101, 'شدات - نشحنها لك');
+      fireEvent.click(amounts(view)[1]);
+      await waitFor(() => expect(state(view, '.owq-pay__item')).toEqual([['بطاقة', 'on'], ['تقسيط', '/c501?pack=5012']]));
+      reset();
+    });
+
+    it('offers no installment on the codes page', async () => {
+      const view = await open(102, 'شدات - أكواد');
+      expect(state(view, '.owq-tabs__item')).toEqual([['نشحنها لك', '/c101'], ['أكواد', 'on']]);
+      expect(view.container.querySelector('.owq-pay')).toBeNull();
+      reset();
+    });
+  });
+
   it('offers the sections of a parent category instead of mixing their amounts', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const parent = {

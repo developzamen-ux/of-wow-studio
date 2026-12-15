@@ -18,7 +18,7 @@ import { buildLadder, buildPackGrid, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { QUICK_TYPES, buildQuickBuyGroups, buyWayFor, categoryNumber, gameSections, payPair, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
+import { QUICK_TYPES, buildQuickBuyGroups, buyWayFor, categoryNumber, gameSections, installmentFor, isCodesWay, payPair, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
 import { useCategoryChecks, useEmptyWays } from '../../hooks/useEmptyWays';
 import { useSavedIds } from '../../hooks/useSavedIds';
 import { idFieldOf, playerIdFieldOf } from '../../lib/savedIds';
@@ -142,7 +142,7 @@ const isPlaceholder = (url?: string | null) => !url || /\/themes\/default\//.tes
 /** Quick buy inside another page (the quick-buy page): switches category in place. */
 export interface EmbeddedQuickBuy {
   /** A tab, section or payment way was picked: its category number. */
-  onCategory: (id: string) => void;
+  onCategory: (id: string, pack?: string) => void;
   onClearCategory?: () => void;
 }
 
@@ -151,24 +151,27 @@ function CategoryLink({
   embedded,
   id,
   to,
+  pack,
   className,
   children,
 }: {
   embedded?: EmbeddedQuickBuy;
   id: string;
   to: string;
+  /** The pack to open there already picked (its product number). */
+  pack?: string;
   className: string;
   children: ReactNode;
 }) {
   if (embedded && id) {
     return (
-      <button type="button" className={className} onClick={() => embedded.onCategory(id)}>
+      <button type="button" className={className} onClick={() => embedded.onCategory(id, pack)}>
         {children}
       </button>
     );
   }
   return (
-    <Link to={to} className={className}>
+    <Link to={pack ? `${to}${to.includes('?') ? '&' : '?'}pack=${pack}` : to} className={className}>
       {children}
     </Link>
   );
@@ -180,7 +183,8 @@ export function QuickBuy({
   products,
   pagination,
   embedded,
-}: ProductListLoaderData & { embedded?: EmbeddedQuickBuy }) {
+  initialPack,
+}: ProductListLoaderData & { embedded?: EmbeddedQuickBuy; initialPack?: string }) {
   const { format } = useMoney();
   const openSearch = useOpenSearch();
   const { theme, store } = useTwilight();
@@ -253,7 +257,7 @@ export function QuickBuy({
   // A pack opened from its own product page (`?pack=<id>`): the game page opens on it,
   // as on a store where the packs are one product's choices.
   const { searchStr } = useLocation();
-  const packParam = embedded ? '' : (new URLSearchParams(searchStr ?? '').get('pack') ?? '');
+  const packParam = embedded ? (initialPack ?? '') : (new URLSearchParams(searchStr ?? '').get('pack') ?? '');
   const packIndex = packParam ? allItems.findIndex((p) => String(p.id) === packParam) : -1;
   const [unitKey, setUnitKey] = useState('');
   const activeUnit =
@@ -323,10 +327,10 @@ export function QuickBuy({
     ? (earlyPair.onInstallment ? earlyPair.cash.id : earlyPair.installment.id)
     : '';
   const twin = useQuery({
-    queryKey: ['games', 'twin-packs', twinId],
-    queryFn: async () => (await productApi.list({ source: 'categories', sourceValue: twinId })).items,
-    enabled: !!twinId,
-    staleTime: 5 * 60_000,
+    queryKey: ['games', 'quick-buy', 'all', twinId],
+    queryFn: () => loadAll(twinId),
+    enabled: !!twinId && !loadingPacks,
+    staleTime: 60_000,
   });
   // The parts of this game the store sells («شحن · شعبية · براين روت · سيارات»).
   const sectionsBar = useMemo(
@@ -467,14 +471,20 @@ export function QuickBuy({
     ? category?.image
     : items.map((p) => p.image?.url).find((u) => !isPlaceholder(u));
   const group = withoutEmptyWays(quickBuyGroup(groups, currentId), currentId, emptyWays);
-  const way = buyWayFor(
+  // The way being bought stays the same whether it is paid in full or in parts.
+  const { cash: wayTab, installment: splitTab, onInstallment } = earlyPair;
+  const cashTab = wayTab && !emptyWays.has(wayTab.id) ? wayTab : undefined;
+  const installTab = splitTab && !emptyWays.has(splitTab.id) ? splitTab : undefined;
+  const wayOf = (ids: Array<string | undefined>) => buyWayFor(
     categories.data ?? [],
     (theme?.settings as { buy_ways?: unknown } | undefined)?.buy_ways,
-    [currentId, category?.id != null ? String(category.id) : undefined],
+    ids,
     locale
   );
+  const ownWay = wayOf([currentId, category?.id != null ? String(category.id) : undefined]);
+  // «شدات» under «ببجي تقسيط» is bought as «شدات - نشحنها لك» is: same promise, same ID step.
+  const way = onInstallment && wayTab && !ownWay.fulfilment ? { ...wayOf([wayTab.id]), ...(ownWay.note ? { note: ownWay.note } : {}) } : ownWay;
   const idHelp = idHelpFor(theme?.settings, [currentId, category?.id != null ? String(category.id) : undefined], locale);
-  const { cash: cashTab, installment: installTab, onInstallment } = payPair(group, currentId);
   // A parent category (every game's cards under one roof) offers its sections, not
   // one long list of unrelated amounts.
   const subs = regionStep ? [] : liveSubs;
@@ -532,14 +542,14 @@ export function QuickBuy({
   const amountOf = (p: Product) => packAmount(cleanPackName(p.name))?.amount;
   const chosenAmount = selected ? amountOf(selected) : undefined;
   const twinPack = chosenAmount
-    ? (twin.data ?? []).find((p) => amountOf(p) === chosenAmount && priceOf(p) > 0 && !isSoldOut(p))
+    ? (twin.data?.items ?? []).find((p) => amountOf(p) === chosenAmount && priceOf(p) > 0 && !isSoldOut(p))
     : undefined;
   const twinPrice = twinPack ? priceOf(twinPack) : undefined;
   // The installment price of each size, for the line under the ladder's price: the
   // installment page's own price, or from the cash page its twin's pack of that size.
   const twinBySize = new Map<number, number>();
   if (installTab && !onInstallment) {
-    for (const p of twin.data ?? []) {
+    for (const p of twin.data?.items ?? []) {
       const size = amountOf(p);
       if (size && priceOf(p) > 0 && !isSoldOut(p) && !twinBySize.has(size)) twinBySize.set(size, priceOf(p));
     }
@@ -630,11 +640,15 @@ export function QuickBuy({
     </nav>
   );
 
-  const methodTabs = (group && group.tabs.length > 1 && !onInstallment) && (
+  // The ways stay in sight on the installment page too, its own way marked: paying in
+  // parts is a payment choice, not another way to be topped up.
+  const methodTabs = (group && group.tabs.some((tab) => tab.id !== wayTab?.id)) && (
     <nav className="owq-tabs" aria-label={t('games.qb_ways', 'طريقة الشحن')}>
       {group.tabs.map((tab) => {
         // Codes come as a code after paying; every other way charges the player's ID.
-        const codes = /كود|اكواد|أكواد|code/i.test(tab.label);
+        const codes = isCodesWay(tab);
+        // From an installment page to a way that is sold in parts too: still in parts.
+        const target = (onInstallment && group.installments && installmentFor(group, tab.id)) || tab;
         const body = (
           <>
             <span className="owq-tabs__icon" aria-hidden="true">
@@ -650,12 +664,12 @@ export function QuickBuy({
             </span>
           </>
         );
-        return tab.id === currentId ? (
-          <span key={tab.id} className="owq-tabs__item is-active" aria-current="page">
+        return tab.id === wayTab?.id ? (
+          <span key={tab.id} className="owq-tabs__item is-active" aria-current={tab.id === currentId ? 'page' : 'true'}>
             {body}
           </span>
         ) : (
-          <CategoryLink key={tab.id} embedded={embedded} id={tab.id} to={tab.url} className="owq-tabs__item">
+          <CategoryLink key={tab.id} embedded={embedded} id={target.id} to={target.url} className="owq-tabs__item">
             {body}
           </CategoryLink>
         );
@@ -904,10 +918,10 @@ export function QuickBuy({
             </h2>
             <div className="owq-pay">
               {onInstallment ? (
-                <CategoryLink embedded={embedded} id={cashTab.id} to={cashTab.url} className="owq-pay__item">
+                <CategoryLink embedded={embedded} id={cashTab.id} to={cashTab.url} pack={twinPack && String(twinPack.id)} className="owq-pay__item">
                   <span className="owq-pay__icon owq-pay__icon--card" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg></span>
                   <strong>{t('games.qb_pay_card', 'بطاقة')}</strong>
-                  <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_full', 'تدفع المبلغ كامل')}</> : t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
+                  <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_once', 'دفعة وحدة')}</> : t('games.qb_pay_full', 'تدفع المبلغ كامل')}</span>
                 </CategoryLink>
               ) : (
                 <span className="owq-pay__item is-active" aria-current="true">
@@ -923,7 +937,7 @@ export function QuickBuy({
                   <span>{t('games.qb_pay_split_many', 'على 4 إلى 6 دفعات')}</span>
                 </span>
               ) : (
-                <CategoryLink embedded={embedded} id={installTab.id} to={installTab.url} className="owq-pay__item">
+                <CategoryLink embedded={embedded} id={installTab.id} to={installTab.url} pack={twinPack && String(twinPack.id)} className="owq-pay__item">
                   <span className="owq-pay__icon owq-pay__icon--split" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-8.5 6" /></svg></span>
                   <strong>{installTab.label}</strong>
                   <span>{twinPrice != null ? <>{format(twinPrice)} · {t('games.qb_pay_split', 'على دفعات')}</> : t('games.qb_pay_split_many', 'على 4 إلى 6 دفعات')}</span>

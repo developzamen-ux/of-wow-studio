@@ -227,26 +227,33 @@ export function quickBuyGroup(groups: QuickBuyGroup[], categoryId: unknown): Qui
   );
 }
 
+/** Whether a way hands over a code to redeem, read from its tab («أكواد»); any other charges the account. */
+export const isCodesWay = (tab: QuickBuyTab) => /كود|اكواد|أكواد|code/i.test(tab.label);
+
+/** The way a group's single installment page sells: the top-up, not its codes. */
+const splitWay = (group: QuickBuyGroup | undefined) => group?.tabs.find((tab) => !isCodesWay(tab)) ?? group?.tabs[0];
+
 /**
  * The cash page and the installment page of the way a page sells in, and whether the
  * page is the installment one. The way is the tab the page is, or the one whose
- * installment page it is; the first way when neither.
+ * installment page it is. A top-up's installment is not offered on its codes page:
+ * paying in parts there would quietly turn a code into a top-up.
  */
 export function payPair(group: QuickBuyGroup | undefined, currentId: string) {
   const wayTab =
     group?.tabs.find((tab) => tab.id === currentId) ??
-    group?.tabs.find((tab) => installmentFor(group, tab.id)?.id === currentId) ??
-    group?.tabs[0];
-  const installment = group?.installments ? installmentFor(group, wayTab?.id) : group?.installment;
-  const cash = group?.installments ? wayTab : group?.tabs[0];
-  return { cash, installment, onInstallment: !!installment && installment.id === currentId };
+    group?.tabs.find((tab) => group.installments?.[tab.id]?.id === currentId) ??
+    splitWay(group);
+  const codesOnly = !!wayTab && isCodesWay(wayTab) && wayTab.id !== splitWay(group)?.id;
+  const installment = group?.installments ? installmentFor(group, wayTab?.id) : codesOnly ? undefined : group?.installment;
+  return { cash: wayTab, installment, onInstallment: !!installment && installment.id === currentId };
 }
 
 /** The installment page paired with a way (tab) of the group, if it has one. */
 export function installmentFor(group: QuickBuyGroup | undefined, tabId: string | undefined): QuickBuyTab | undefined {
   if (!group || !tabId) return undefined;
   if (group.installments) return group.installments[tabId];
-  return tabId === group.tabs[0]?.id ? group.installment : undefined;
+  return tabId === splitWay(group)?.id ? group.installment : undefined;
 }
 
 /**

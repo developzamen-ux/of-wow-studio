@@ -144,14 +144,14 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     /* Payment: two cards, an icon square at the start, a check on the chosen one. */
     .owq-pay {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
     .owq-pay__item {
       position: relative;
       display: grid;
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: auto auto;
       align-items: center;
       column-gap: 10px;

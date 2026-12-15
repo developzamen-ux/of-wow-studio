@@ -403,7 +403,9 @@ export function ProductListPage(props: ProductListLoaderData) {
   if (!isQuickBuyListing(theme?.settings, props)) return <NativeProductList {...props} />;
   // No store-reviews block here: the quick buy already closes with the store's
   // reviews (PackPageReviews), and a second «آراء العملاء» would repeat them.
-  return <QuickBuy {...props} />;
+  // A page of its own per category: the picks of the one before (cash packs, several at
+  // once) do not follow the shopper to its installment or codes page.
+  return <QuickBuy key={String(props.source.value ?? '')} {...props} />;
 }
 
 function NativeProductList({
