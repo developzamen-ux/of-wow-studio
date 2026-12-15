@@ -9,14 +9,14 @@
 $qp: 'html body .owr-app .qbp.qbp';
 
 html body .owr-app:has(.qbp) {
-  background: #f5f4fa;
+  background: color-mix(in oklab, var(--az-ink) 4%, white);
 }
 
 #{$qp} {
   --qp-ink: var(--az-ink);
-  --qp-text: #1d1b2e;
-  --qp-muted: #7c7a90;
-  --qp-line: #e4e2ee;
+  --qp-text: color-mix(in oklab, var(--az-ink) 94.6%, black);
+  --qp-muted: color-mix(in oklab, var(--az-ink) 54.6%, white);
+  --qp-line: color-mix(in oklab, var(--az-ink) 10.9%, white);
 
   padding-block: 18px 24px;
 
@@ -124,7 +124,7 @@ html body .owr-app:has(.qbp) {
     border: 1px solid rgb(34 34 34 / 0.09);
     border-radius: 22px;
     background: #fff;
-    box-shadow: 0 2px 10px rgb(32 23 71 / 0.05);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--az-ink) 5%, transparent);
     list-style: none;
   }
 
@@ -149,7 +149,7 @@ html body .owr-app:has(.qbp) {
     block-size: 60px;
     border-radius: 15px;
     background: #fff;
-    box-shadow: 0 3px 10px rgb(32 23 71 / 0.13);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--az-ink) 13%, transparent);
 
     img {
       inline-size: 100%;
@@ -207,7 +207,7 @@ html body .owr-app:has(.qbp) {
     block-size: 64px;
     border: 0;
     border-radius: 16px;
-    box-shadow: 0 4px 12px rgb(32 23 71 / 0.18);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--az-ink) 18%, transparent);
   }
 
   .owq--embedded .owq-hero__copy {
@@ -231,7 +231,7 @@ html body .owr-app:has(.qbp) {
 
   .owq--embedded .owq-hero__desc {
     margin: 0;
-    color: rgb(32 23 71 / 0.72);
+    color: color-mix(in srgb, var(--az-ink) 72%, transparent);
     font-size: 12px;
     font-weight: 600;
   }
@@ -319,7 +319,7 @@ html body .owr-app:has(.qbp) {
     border: 1px solid rgb(34 34 34 / 0.09);
     border-radius: 22px;
     background: #fff;
-    box-shadow: 0 2px 10px rgb(32 23 71 / 0.05);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--az-ink) 5%, transparent);
   }
 
   .owq--embedded .owq-step-row {
@@ -403,20 +403,20 @@ html body .owr-app:has(.qbp) {
     min-block-size: 0;
     block-size: 52px;
     padding: 0 8px;
-    border: 1px solid #e1dfea;
+    border: 1px solid color-mix(in oklab, var(--az-ink) 12.2%, white);
     border-radius: 14px;
     background: #fff;
     box-shadow: none;
   }
 
   .owq--embedded .owp__pack.is-deal {
-    border-color: #e1dfea;
+    border-color: color-mix(in oklab, var(--az-ink) 12.2%, white);
     background: #fff;
   }
 
   .owq--embedded .owp__pack[aria-pressed='true'] {
     border: 2px solid var(--qp-ink);
-    background: #f7f6fc;
+    background: color-mix(in oklab, var(--az-ink) 3.2%, white);
   }
 
   .owq--embedded .owp__amount {
@@ -438,7 +438,7 @@ html body .owr-app:has(.qbp) {
     margin: 0;
     padding: 12px 16px;
     border: 0;
-    border-block-end: 1px solid #efedf5;
+    border-block-end: 1px solid color-mix(in oklab, var(--az-ink) 6.7%, white);
     border-radius: 0;
     background: none;
   }
@@ -479,7 +479,7 @@ html body .owr-app:has(.qbp) {
 
   .owq--embedded .owq-form .s-product-options-option-content input.s-form-control {
     block-size: 48px;
-    border: 1px solid #e1dfea;
+    border: 1px solid color-mix(in oklab, var(--az-ink) 12.2%, white);
     border-radius: 14px;
     background: #fff;
   }
@@ -490,7 +490,7 @@ html body .owr-app:has(.qbp) {
     border: 1px solid rgb(34 34 34 / 0.09);
     border-radius: 22px;
     background: #fff;
-    box-shadow: 0 0 0 1px #eceaf3, 0 -6px 24px rgb(32 23 71 / 0.08);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--az-ink) 7.8%, white), 0 -6px 24px color-mix(in srgb, var(--az-ink) 8%, transparent);
   }
 
   .owq--embedded .owq-buynow__thumb {
@@ -532,15 +532,15 @@ html body .owr-app:has(.qbp) {
 
   .owq--embedded .owq-buynow__btn:disabled,
   .owq--embedded .owq-buynow__btn[aria-disabled='true'] {
-    background: #e6e4ef;
-    color: #a9a6bc;
+    background: color-mix(in oklab, var(--az-ink) 10.2%, white);
+    color: color-mix(in oklab, var(--az-ink) 35.3%, white);
     opacity: 1;
   }
 
   .owq--embedded .owq-buynow__btn--cart,
   .owq--embedded .owq-buynow__btn--cart:disabled,
   .owq--embedded .owq-buynow__btn--cart[aria-disabled='true'] {
-    border: 1px solid #d2d0dc;
+    border: 1px solid color-mix(in oklab, var(--az-ink) 18.2%, white);
     border-radius: 23px;
     background: #fff;
     color: var(--qp-ink);
@@ -550,7 +550,7 @@ html body .owr-app:has(.qbp) {
 
   .owq--embedded .owq-buynow__hint {
     margin: 6px 0 0;
-    color: #7d7996;
+    color: color-mix(in oklab, var(--az-ink) 54.5%, white);
     font-size: 12px;
   }
 }
@@ -558,7 +558,7 @@ html body .owr-app:has(.qbp) {
 /* Game names in the grid as Abady's: grey, weight 500 (2026-12-15). */
 @media (max-width: 767px) {
   #{$qp} .qbp__grid .qbp__name {
-    color: #7c7a90;
+    color: color-mix(in oklab, var(--az-ink) 54.6%, white);
     font-weight: 500;
   }
 }
@@ -585,7 +585,7 @@ html body .owr-app:has(.qbp) {
     justify-content: center;
     min-block-size: 52px;
     padding: 0 8px;
-    border: 1px solid #e1dfea;
+    border: 1px solid color-mix(in oklab, var(--az-ink) 12.2%, white);
     border-radius: 14px;
     background: #fff;
     color: var(--qp-text);
@@ -595,7 +595,7 @@ html body .owr-app:has(.qbp) {
 
   .owq-regions__item[aria-pressed='true'] {
     border: 2px solid var(--qp-ink);
-    background: #f7f6fc;
+    background: color-mix(in oklab, var(--az-ink) 3.2%, white);
     color: var(--qp-text);
   }
 
@@ -651,7 +651,7 @@ html body .owr-app:has(.qbp) {
     }
 
     &.is-active {
-      background: #f7f6fc;
+      background: color-mix(in oklab, var(--az-ink) 3.2%, white);
     }
   }
 
@@ -662,7 +662,7 @@ html body .owr-app:has(.qbp) {
     inline-size: 28px;
     block-size: 28px;
     border-radius: 9px;
-    background: #eceaf6;
+    background: color-mix(in oklab, var(--az-ink) 7.7%, white);
     color: var(--qp-ink);
   }
 
@@ -725,7 +725,7 @@ html body .owr-app:has(.qbp) {
     }
 
     .owq-card + .owq-card {
-      border-block-start: 1px solid #efedf5;
+      border-block-start: 1px solid color-mix(in oklab, var(--az-ink) 6.7%, white);
       border-radius: 0;
     }
 
@@ -813,7 +813,7 @@ html body .owr-app:has(.qbp) {
       padding: 10px 12px;
       border-radius: 22px;
       background: #fff;
-      box-shadow: 0 0 0 1px #eceaf3, 0 -6px 24px rgb(32 23 71 / 0.08);
+      box-shadow: 0 0 0 1px color-mix(in oklab, var(--az-ink) 7.8%, white), 0 -6px 24px color-mix(in srgb, var(--az-ink) 8%, transparent);
     }
 
     .owq-buynow--sticky .owq-buynow__summary {

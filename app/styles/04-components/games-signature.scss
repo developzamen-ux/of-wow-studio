@@ -468,11 +468,11 @@ html:not(.dark) .owr-app.ow-sig {
   /* ---- Footer: the deepest ink, lavender-grey text ---------------------- */
   .store-footer--ofwow {
     background: var(--sg-night);
-    color: #cfcbd8;
+    color: color-mix(in oklab, var(--az-ink) 20%, white);
 
     .store-footer__menu a,
     .s-menu-footer-item {
-      color: #cfcbd8;
+      color: color-mix(in oklab, var(--az-ink) 20%, white);
 
       &:hover {
         color: #fff;
@@ -506,7 +506,7 @@ html:not(.dark) .owr-app.ow-sig {
     }
 
     .copyright-text {
-      color: #8f89a3;
+      color: color-mix(in oklab, var(--az-ink) 47.3%, white);
     }
   }
 
@@ -524,7 +524,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .store-footer--ofwow .s-menu-footer-item {
-    color: #cfcbd8 !important;
+    color: color-mix(in oklab, var(--az-ink) 20%, white) !important;
     font-size: 13px;
     font-weight: 400 !important;
   }
@@ -539,7 +539,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .store-footer--ofwow .s-trust-badges-label {
-    color: #8f89a3;
+    color: color-mix(in oklab, var(--az-ink) 47.3%, white);
   }
 
   .store-footer--ofwow .s-trust-badges-number {
@@ -887,7 +887,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
       font-size: 18px;
 
       s {
-        color: #8a85a0;
+        color: color-mix(in oklab, var(--az-ink) 49.1%, white);
         font-size: 13px;
       }
     }
@@ -962,7 +962,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
     block-size: 12px;
     border-radius: 50%;
     background: #fff;
-    box-shadow: inset 0 0 0 2px #cfcbd8;
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--az-ink) 20%, white);
     translate: 50% 0;
   }
 

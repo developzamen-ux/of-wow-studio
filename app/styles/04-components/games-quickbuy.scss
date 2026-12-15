@@ -11,7 +11,7 @@
   --owq-gold-2: color-mix(in oklab, var(--gx-accent) 67%, white);
   --owq-line: color-mix(in oklab, var(--color-primary) 11%, white);
   --owq-wash: color-mix(in oklab, var(--color-primary) 5%, white);
-  --owq-muted: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
+  --owq-muted: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 59.7%, white));
 
   padding-block: 8px 36px;
 }
@@ -102,7 +102,7 @@
   font-weight: 800;
 
   span {
-    color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
+    color: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 38.1%, white));
     font-weight: 700;
   }
 }
@@ -145,7 +145,7 @@
   &[aria-pressed='true'] {
     border-color: color-mix(in oklab, var(--gx-accent) 88%, black);
     background: linear-gradient(180deg, var(--owq-gold-2), var(--owq-gold));
-    box-shadow: 0 8px 20px rgb(217 161 26 / 0.3);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--az-accent) 30%, transparent);
   }
 
   &:disabled {
@@ -462,7 +462,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     place-items: center;
     min-block-size: 42px;
     border-radius: 12px;
-    color: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
+    color: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 59.7%, white));
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
@@ -704,7 +704,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 
     svg {
       flex: none;
-      color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
+      color: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 38.1%, white));
     }
   }
 }
@@ -843,7 +843,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
   }
 
   .owq-option__price {
-    color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
+    color: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 38.1%, white));
     font-size: 11.5px;
     font-weight: 700;
 
@@ -876,7 +876,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     justify-content: center;
     gap: 10px;
     margin: 12px 0 0;
-    color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
+    color: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 38.1%, white));
     font-size: 12px;
     font-weight: 600;
 
@@ -1263,7 +1263,7 @@ html body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
 
 .owq-buynow__hint {
   margin-block-start: 8px;
-  color: color-mix(in oklab, var(--color-primary) 22%, #9ca3af);
+  color: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 38.1%, white));
   font-size: 13px;
   text-align: center;
 
@@ -2294,7 +2294,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 
     p {
       margin: 2px 0 0;
-      color: color-mix(in oklab, #9f1239 70%, #6b7280);
+      color: color-mix(in oklab, #9f1239 70%, color-mix(in oklab, var(--az-ink) 59.7%, white));
       font-size: 12px;
       line-height: 1.5;
     }
@@ -3082,11 +3082,11 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
    price under it; the best deals tinted gold with a tag over the top edge. */
 .owq .owp {
   --owp-ink: var(--az-ink);
-  --owp-muted: #5b5676;
-  --owp-line: #dad7e8;
+  --owp-muted: color-mix(in oklab, var(--az-ink) 70.4%, white);
+  --owp-line: color-mix(in oklab, var(--az-ink) 15.1%, white);
   --owp-gold: var(--az-accent);
   --owp-gold-soft: #fffbea;
-  --owp-on: #f7f6fc;
+  --owp-on: color-mix(in oklab, var(--az-ink) 3.2%, white);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 11px 7px;
@@ -3297,12 +3297,12 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
       border: 1px solid rgb(34 34 34 / 0.09);
       border-radius: 22px;
       box-shadow:
-        0 0 0 1px #eceaf3,
-        0 10px 26px rgb(32 23 71 / 0.16);
+        0 0 0 1px color-mix(in oklab, var(--az-ink) 7.8%, white),
+        0 10px 26px color-mix(in srgb, var(--az-ink) 16%, transparent);
     }
 
     .qbp__guide-copy p {
-      color: #7d7996;
+      color: color-mix(in oklab, var(--az-ink) 54.5%, white);
       font-size: 12px;
       font-weight: 500;
     }
@@ -3319,14 +3319,14 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
       flex: 1 1 auto;
       padding-inline: 18px;
       border: 0;
-      background: #e6e4ef;
-      color: #a9a6bc;
+      background: color-mix(in oklab, var(--az-ink) 10.2%, white);
+      color: color-mix(in oklab, var(--az-ink) 35.3%, white);
     }
 
     .qbp__guide-actions button:last-child {
       flex: 0 0 128px;
       padding-inline: 16px;
-      border: 1px solid #d2d0dc;
+      border: 1px solid color-mix(in oklab, var(--az-ink) 18.2%, white);
       background: #fff;
       color: var(--az-ink);
       font-size: 14px;

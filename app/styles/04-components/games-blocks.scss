@@ -11,7 +11,7 @@
   --ow-gold-2: color-mix(in oklab, var(--gx-accent) 67%, white);
   --ow-wash: color-mix(in oklab, var(--color-primary) 6%, white);
   --ow-line: color-mix(in oklab, var(--color-primary) 11%, white);
-  --ow-muted: color-mix(in oklab, var(--color-primary) 22%, #6b7280);
+  --ow-muted: color-mix(in oklab, var(--color-primary) 22%, color-mix(in oklab, var(--az-ink) 59.7%, white));
 }
 
 .ow-heading {
@@ -447,7 +447,7 @@
   overflow: hidden;
   border-radius: 22%;
   background: color-mix(in oklab, var(--color-primary) 9%, white);
-  box-shadow: 0 6px 16px -8px rgb(32 23 71 / 0.4);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--az-ink) 40%, transparent);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   img {
@@ -484,7 +484,7 @@
 @media (hover: hover) and (pointer: fine) {
   .owg__tile:hover .owg__icon {
     transform: translateY(-3px);
-    box-shadow: 0 12px 22px -8px rgb(65 41 122 / 0.45);
+    box-shadow: 0 12px 22px -8px color-mix(in srgb, var(--az-ink) 45%, transparent);
   }
 
   .owg__tile:hover .owg__name {
@@ -520,13 +520,13 @@
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
 
   &--ink {
-    background: color-mix(in oklab, var(--color-primary) 35%, #111827);
+    background: color-mix(in oklab, var(--color-primary) 35%, color-mix(in oklab, var(--az-ink) 84.9%, black));
     color: #fff;
   }
 
   &--light {
     background: #fff;
-    color: color-mix(in oklab, var(--color-primary) 35%, #111827);
+    color: color-mix(in oklab, var(--color-primary) 35%, color-mix(in oklab, var(--az-ink) 84.9%, black));
   }
 }
 
@@ -549,7 +549,7 @@
   padding: clamp(16px, 3vw, 28px);
   border-radius: 28px;
   background: linear-gradient(135deg, var(--ow-gold-2), var(--ow-gold) 60%, color-mix(in oklab, var(--gx-accent) 94%, black));
-  box-shadow: 0 16px 36px rgb(238 178 31 / 0.25);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--az-accent) 25%, transparent);
 }
 
 .owi__head {
@@ -752,7 +752,7 @@
   }
 
   .owg__letter {
-    background: linear-gradient(145deg, var(--ow-raised), #0d0d10);
+    background: linear-gradient(145deg, var(--ow-raised), color-mix(in oklab, var(--az-ink) 64.8%, black));
     color: var(--ow-accent);
   }
 

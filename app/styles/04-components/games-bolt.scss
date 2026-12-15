@@ -6,8 +6,8 @@
    ========================================================================= */
 
 $bolt-gold: var(--az-accent);
-$bolt-ink: #120828;
-$bolt-violet: #3a1d8f;
+$bolt-ink: color-mix(in oklab, var(--az-ink) 69.6%, black);
+$bolt-violet: color-mix(in oklab, var(--az-ink) 85.8%, white);
 
 .ow-bolt {
   position: absolute;
@@ -28,7 +28,7 @@ $bolt-violet: #3a1d8f;
     inset-block-start: -62%;
     inset-inline-end: -22%;
     block-size: 225%;
-    color: #b7a5ff;
+    color: color-mix(in oklab, var(--az-ink) 30.3%, white);
     opacity: 0.14;
   }
 
@@ -70,7 +70,7 @@ $bolt-violet: #3a1d8f;
       inset-inline: 0;
       inset-block-end: 0;
       block-size: 1px;
-      background: linear-gradient(90deg, transparent, rgb(255 199 44 / 0.7), transparent);
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--az-accent) 70%, transparent), transparent);
     }
   }
 }
@@ -123,8 +123,8 @@ html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
 
 @media (min-width: 768px) {
   html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) .owq-hero {
-    background: radial-gradient(70% 160% at 100% 0%, $bolt-violet 0%, rgb(58 29 143 / 0) 62%), $bolt-ink;
-    box-shadow: 0 18px 40px rgb(26 12 66 / 0.3);
+    background: radial-gradient(70% 160% at 100% 0%, $bolt-violet 0%, color-mix(in srgb, var(--az-ink) 0%, transparent) 62%), $bolt-ink;
+    box-shadow: 0 18px 40px color-mix(in srgb, var(--az-ink) 30%, transparent);
 
     .ow-bolt__v {
       inset-inline-end: 6%;
@@ -145,7 +145,7 @@ html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
   isolation: isolate;
   border-radius: 18px;
   background: var(--az-ink);
-  box-shadow: 0 10px 26px rgb(32 23 71 / 0.22);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--az-ink) 22%, transparent);
   color: #fff;
 
   > :not(.ow-bolt, .ow-pbanner__glow) {

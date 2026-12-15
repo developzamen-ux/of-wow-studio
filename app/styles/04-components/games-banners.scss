@@ -44,7 +44,7 @@ $bn: 'html:not(.dark) body .owr-app.owr-app.owr-app .owh__slide.owh__slide--sig'
 
   .owb__desc {
     margin: 0;
-    color: #eeedf5;
+    color: color-mix(in oklab, var(--az-ink) 6.8%, white);
     font-size: 10px;
     line-height: 13.5px;
   }
@@ -84,7 +84,7 @@ $bn: 'html:not(.dark) body .owr-app.owr-app.owr-app .owh__slide.owh__slide--sig'
     inline-size: 118px;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: #2b2163;
+    background: color-mix(in oklab, var(--az-ink) 92.7%, white);
     transform: translate(-50%, -50%);
   }
 
@@ -112,7 +112,7 @@ $bn: 'html:not(.dark) body .owr-app.owr-app.owr-app .owh__slide.owh__slide--sig'
     block-size: 84px;
     border: 2px solid rgb(255 255 255 / 0.9);
     border-radius: 16px;
-    background: #2b2163;
+    background: color-mix(in oklab, var(--az-ink) 92.7%, white);
     box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
     transform: translate(-50%, -50%) rotate(-8deg);
 
@@ -141,7 +141,7 @@ $bn: 'html:not(.dark) body .owr-app.owr-app.owr-app .owh__slide.owh__slide--sig'
     place-items: center;
     inline-size: 40px;
     block-size: 40px;
-    border: 3px solid #e9a912;
+    border: 3px solid var(--az-accent);
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--az-accent) 55%, white), var(--az-accent) 55%, color-mix(in oklab, var(--az-accent) 88%, black));
     box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);

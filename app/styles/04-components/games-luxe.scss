@@ -15,13 +15,13 @@
 @include dark-root {
   --px-brand: var(--theme-brand, var(--color-primary));
   --px-glow: color-mix(in oklab, var(--px-brand) 62%, white);
-  --px-cool: color-mix(in oklab, var(--px-glow) 72%, #4d8dff);
+  --px-cool: color-mix(in oklab, var(--px-glow) 72%, color-mix(in oklab, var(--az-ink) 45.4%, white));
   --px-warm: color-mix(in oklab, var(--px-glow) 70%, #ff5fd2);
   --px-deep: color-mix(in oklab, var(--px-brand) 80%, black);
   --px-ink: #ffffff;
-  --px-text: #ecebf5;
-  --px-muted: #9d9bb0;
-  --px-page: #07060c;
+  --px-text: color-mix(in oklab, var(--az-ink) 7.5%, white);
+  --px-muted: color-mix(in oklab, var(--az-ink) 40.1%, white);
+  --px-page: color-mix(in oklab, var(--az-ink) 51.5%, black);
   --px-glass: rgb(255 255 255 / 0.035);
   --px-glass-2: rgb(255 255 255 / 0.06);
   --px-hair: rgb(255 255 255 / 0.08);
@@ -53,7 +53,7 @@
 
   /* ---- Header: glass over the page, an aurora thread underneath ----------- */
   .owr-app {
-    --owr-hd-bg: rgb(7 6 12 / 0.72);
+    --owr-hd-bg: color-mix(in srgb, var(--az-ink) 72%, transparent);
     --owr-hd-btn: var(--px-glass-2);
     --owr-hd-btn-line: var(--px-hair);
   }
@@ -93,7 +93,7 @@
   }
 
   .ow-announce {
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--px-brand) 22%, transparent) 50%, transparent), #05040a !important;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--px-brand) 22%, transparent) 50%, transparent), color-mix(in oklab, var(--az-ink) 45.8%, black) !important;
     color: var(--px-glow) !important;
     box-shadow: inset 0 -1px 0 var(--px-hair) !important;
   }
@@ -137,7 +137,7 @@
   }
 
   .mobile-bottom-bar__inner {
-    background: rgb(10 9 18 / 0.82) !important;
+    background: color-mix(in srgb, var(--az-ink) 82%, transparent) !important;
     backdrop-filter: saturate(140%) blur(16px);
     box-shadow: inset 0 1px 0 var(--px-hair), 0 -10px 30px rgb(0 0 0 / 0.5) !important;
   }
@@ -187,7 +187,7 @@
   /* The chosen pack: an aurora ring and a halo, the card itself stays glass. */
   .owq-option[aria-pressed='true'] {
     background:
-      linear-gradient(#141221, #141221) padding-box,
+      linear-gradient(color-mix(in oklab, var(--az-ink) 77.8%, black), color-mix(in oklab, var(--az-ink) 77.8%, black)) padding-box,
       var(--px-aurora) border-box !important;
     border: 1.5px solid transparent !important;
     color: var(--px-text) !important;
@@ -251,7 +251,7 @@
   .qbp__chosen {
     border: 1px solid transparent !important;
     background:
-      linear-gradient(rgb(17 15 27 / 0.8), rgb(17 15 27 / 0.8)) padding-box,
+      linear-gradient(color-mix(in srgb, var(--az-ink) 80%, transparent), color-mix(in srgb, var(--az-ink) 80%, transparent)) padding-box,
       var(--px-edge) border-box !important;
     backdrop-filter: blur(10px);
   }
@@ -267,7 +267,7 @@
   .owq-summary,
   .qbp__search {
     border: 1px solid var(--px-hair) !important;
-    background: rgb(22 20 34 / 0.9) !important;
+    background: color-mix(in srgb, var(--az-ink) 90%, transparent) !important;
   }
 
   .owh__slide {
@@ -275,14 +275,14 @@
     background:
       radial-gradient(70% 140% at 90% 20%, color-mix(in srgb, var(--px-brand) 38%, transparent), transparent 65%) padding-box,
       radial-gradient(50% 100% at 0% 100%, color-mix(in srgb, var(--px-cool) 18%, transparent), transparent 70%) padding-box,
-      linear-gradient(#0d0b17, #0d0b17) padding-box,
+      linear-gradient(color-mix(in oklab, var(--az-ink) 64.2%, black), color-mix(in oklab, var(--az-ink) 64.2%, black)) padding-box,
       var(--px-edge) border-box !important;
     box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--px-brand) 60%, black) !important;
   }
 
   /* The store's logo tile glows in the brand's light. */
   .owh__badge {
-    background: linear-gradient(160deg, color-mix(in srgb, var(--px-brand) 55%, #14112a), #0d0b17);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--px-brand) 55%, color-mix(in oklab, var(--az-ink) 79.4%, black)), color-mix(in oklab, var(--az-ink) 64.2%, black));
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--px-glow) 40%, transparent),
       0 22px 44px -14px rgb(0 0 0 / 0.85),
@@ -305,7 +305,7 @@
   .owg__icon {
     border: 1px solid transparent !important;
     background:
-      linear-gradient(#12101d, #12101d) padding-box,
+      linear-gradient(color-mix(in oklab, var(--az-ink) 73.7%, black), color-mix(in oklab, var(--az-ink) 73.7%, black)) padding-box,
       var(--px-edge) border-box !important;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
@@ -354,7 +354,7 @@
     background:
       radial-gradient(60% 160% at 100% 0%, color-mix(in srgb, var(--px-brand) 45%, transparent), transparent 65%) padding-box,
       radial-gradient(40% 120% at 0% 100%, color-mix(in srgb, var(--px-cool) 20%, transparent), transparent 70%) padding-box,
-      linear-gradient(120deg, #0d0b17, #141024) padding-box,
+      linear-gradient(120deg, color-mix(in oklab, var(--az-ink) 64.2%, black), color-mix(in oklab, var(--az-ink) 76.6%, black)) padding-box,
       var(--px-edge) border-box !important;
     box-shadow: 0 30px 70px -35px color-mix(in srgb, var(--px-brand) 70%, black) !important;
     color: var(--px-ink) !important;
@@ -482,7 +482,7 @@
      instead of showing through. */
   .ow-search__field {
     border: 1px solid var(--px-hair) !important;
-    background: rgb(16 14 26 / 0.86) !important;
+    background: color-mix(in srgb, var(--az-ink) 86%, transparent) !important;
     backdrop-filter: saturate(140%) blur(16px);
     box-shadow: 0 12px 30px -16px rgb(0 0 0 / 0.8) !important;
     color: var(--px-text) !important;
@@ -540,7 +540,7 @@
   .ow-search__icon {
     border: 1px solid transparent !important;
     background:
-      linear-gradient(#12101d, #12101d) padding-box,
+      linear-gradient(color-mix(in oklab, var(--az-ink) 73.7%, black), color-mix(in oklab, var(--az-ink) 73.7%, black)) padding-box,
       var(--px-edge) border-box !important;
     color: var(--px-glow) !important;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -581,7 +581,7 @@
     .store-footer__basic-links a {
       position: relative;
       padding-inline: 14px !important;
-      color: #b9b7cc !important;
+      color: color-mix(in oklab, var(--az-ink) 28.2%, white) !important;
       white-space: nowrap;
       opacity: 1 !important;
 
@@ -658,7 +658,7 @@
       overflow: hidden;
       border: 1px solid color-mix(in srgb, var(--px-glow) 35%, transparent);
       border-radius: 10px !important;
-      background: #f7f6fb !important;
+      background: color-mix(in oklab, var(--az-ink) 3.3%, white) !important;
       box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.9);
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
@@ -680,7 +680,7 @@
       [class^='sicon-'] {
         font-size: 18px !important;
         line-height: 1;
-        color: #1f1a2e;
+        color: color-mix(in oklab, var(--az-ink) 94.4%, black);
       }
     }
   }
@@ -688,7 +688,7 @@
   /* ---- Phone page title bar (search, account, quick buy…) -------------------- */
   .mobile-page-title {
     border-color: var(--px-hair) !important;
-    background: rgb(10 9 18 / 0.85) !important;
+    background: color-mix(in srgb, var(--az-ink) 85%, transparent) !important;
     backdrop-filter: saturate(140%) blur(16px);
     color: var(--px-text) !important;
 
@@ -715,7 +715,7 @@
 
     .s-product-options-option-content :is(input, textarea, select) {
       border: 1px solid var(--px-hair) !important;
-      background: rgb(16 14 26 / 0.9) !important;
+      background: color-mix(in srgb, var(--az-ink) 90%, transparent) !important;
       color: var(--px-text) !important;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
@@ -744,7 +744,7 @@
   .ow-cart-item {
     border: 1px solid transparent !important;
     background:
-      linear-gradient(rgb(16 14 26 / 0.92), rgb(16 14 26 / 0.92)) padding-box,
+      linear-gradient(color-mix(in srgb, var(--az-ink) 92%, transparent), color-mix(in srgb, var(--az-ink) 92%, transparent)) padding-box,
       var(--px-edge) border-box !important;
     box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.9);
   }
@@ -782,7 +782,7 @@
   .ow-cart {
     .form-input {
       border: 1px solid var(--px-hair) !important;
-      background: rgb(16 14 26 / 0.9) !important;
+      background: color-mix(in srgb, var(--az-ink) 90%, transparent) !important;
       color: var(--px-text) !important;
 
       &::placeholder {
@@ -806,7 +806,7 @@
   .ow-testimonials-page div.bg-white.rounded:has(salla-comments) {
     border: 1px solid transparent;
     background:
-      linear-gradient(rgb(16 14 26 / 0.92), rgb(16 14 26 / 0.92)) padding-box,
+      linear-gradient(color-mix(in srgb, var(--az-ink) 92%, transparent), color-mix(in srgb, var(--az-ink) 92%, transparent)) padding-box,
       var(--px-edge) border-box !important;
     box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.9);
   }
@@ -863,14 +863,14 @@
   .owr-app .site-header .owr-search-trigger {
     background:
       linear-gradient(var(--px-glass-2), var(--px-glass-2)),
-      #0c0a14 !important;
+      color-mix(in oklab, var(--az-ink) 61.7%, black) !important;
     box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.9), 0 0 0 1px var(--px-hair) !important;
   }
 
   /* The packs page top bar: dark glass with a violet hairline, not a slab of the
      store colour. */
   .owq-topbar {
-    background: rgb(10 8 18 / 0.9) !important;
+    background: color-mix(in srgb, var(--az-ink) 90%, transparent) !important;
     backdrop-filter: saturate(140%) blur(14px);
     box-shadow: inset 0 -1px 0 var(--px-hair);
   }
@@ -878,7 +878,7 @@
   .owq-hero {
     background:
       radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--px-brand) 38%, transparent), transparent 70%),
-      #0a0812 !important;
+      color-mix(in oklab, var(--az-ink) 57.7%, black) !important;
   }
 
   /* The reviews band: the page's own black, not a gray strip between two blacks. */
@@ -889,7 +889,7 @@
 
   /* The buy bar before Salla's button wakes up: dark, not a white box. */
   body .sticky-product-bar.sticky-product-bar.sticky-product-bar {
-    background: #0c0a14 !important;
+    background: color-mix(in oklab, var(--az-ink) 61.7%, black) !important;
     box-shadow: 0 -14px 30px -10px rgb(0 0 0 / 0.85), inset 0 1px 0 var(--px-hair) !important;
     border-color: var(--px-hair) !important;
   }
@@ -902,7 +902,7 @@
      not a white card. */
   @media (max-width: 767px) {
     .owq-layout {
-      background: rgb(12 10 20 / 0.96) !important;
+      background: color-mix(in srgb, var(--az-ink) 96%, transparent) !important;
       box-shadow: 0 -1px 0 var(--px-hair), 0 -18px 40px -20px color-mix(in srgb, var(--px-glow) 55%, transparent);
     }
   }
@@ -911,7 +911,7 @@
   .owq-subs__item {
     border-color: var(--px-hair) !important;
     background:
-      linear-gradient(rgb(16 14 26 / 0.92), rgb(16 14 26 / 0.92)) padding-box,
+      linear-gradient(color-mix(in srgb, var(--az-ink) 92%, transparent), color-mix(in srgb, var(--az-ink) 92%, transparent)) padding-box,
       var(--px-edge) border-box !important;
     border: 1px solid transparent !important;
     color: var(--px-text) !important;
@@ -959,7 +959,7 @@
   .s-add-product-toast {
     border: 1px solid transparent;
     background:
-      linear-gradient(rgb(16 14 26 / 0.96), rgb(16 14 26 / 0.96)) padding-box,
+      linear-gradient(color-mix(in srgb, var(--az-ink) 96%, transparent), color-mix(in srgb, var(--az-ink) 96%, transparent)) padding-box,
       var(--px-edge) border-box;
     box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85);
     color: var(--px-text);
@@ -1039,7 +1039,7 @@
     background:
       linear-gradient(90deg, transparent, var(--px-warm) 30%, var(--px-glow) 50%, var(--px-cool) 70%, transparent) top / 100% 1px no-repeat,
       radial-gradient(60% 140% at 50% 100%, color-mix(in srgb, var(--px-brand) 16%, transparent), transparent 70%),
-      #05040a !important;
+      color-mix(in oklab, var(--az-ink) 45.8%, black) !important;
 
     .store-footer__menu a:hover,
     .s-menu-footer-item:hover {
@@ -1092,7 +1092,7 @@
     --owl-track: rgb(255 255 255 / 0.1);
 
     &::-webkit-slider-thumb {
-      border-color: #0c0a14;
+      border-color: color-mix(in oklab, var(--az-ink) 61.7%, black);
       box-shadow: 0 0 0 2px var(--px-brand), 0 0 18px var(--px-glow);
     }
   }
