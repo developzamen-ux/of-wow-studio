@@ -255,3 +255,30 @@
     color: inherit !important;
   }
 }
+
+/* WhatsApp keeps its own green at night. */
+@include dark-root {
+  body .owr-app.ow-sig .site-header__actions .owr-whatsapp {
+    color: #25d366 !important;
+  }
+}
+
+/* ---- Desktop at night: header icons in light, section chips as night cards ---- */
+@include dark-root {
+  body .owr-app.ow-sig {
+    .site-header__actions :is(.owr-bell, .site-header__wishlist, .owr-cart, .owr-search-trigger) {
+      color: var(--n-text) !important;
+    }
+    .site-header__actions .owr-search-trigger {
+      background: var(--n-raised) !important;
+    }
+
+    @media (min-width: 768px) {
+      .owg .owg__chips > button:not([aria-pressed='true']) {
+        background: var(--n-card) !important;
+        box-shadow: inset 0 0 0 1px var(--n-line) !important;
+        color: var(--n-text) !important;
+      }
+    }
+  }
+}

@@ -1059,3 +1059,34 @@ html body .owr-app .owq--embedded .owq-card > .owp-pages {
 html body .owr-app .qbp:has(.qbp__guide) {
   padding-block-end: 96px !important;
 }
+
+/* ---- Light / night switch: an icon in the header, on the home page only ----
+   A quiet glass circle beside WhatsApp, the moon by day and the sun at night. Other
+   pages keep the header clean; the shopper's choice still holds on every page. */
+html body.index .owr-app.ow-sig .site-header__actions .site-header__color-scheme.site-header__color-scheme {
+  display: grid !important;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
+  color: #fff !important;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+html body.index .owr-app.ow-sig .site-header__actions .site-header__color-scheme svg {
+  inline-size: 19px;
+  block-size: 19px;
+}
+html body.index .owr-app.ow-sig .site-header__actions .site-header__color-scheme:hover {
+  background: rgb(255 255 255 / 0.14) !important;
+}
+html body.index .owr-app.ow-sig .site-header__actions .site-header__color-scheme:active {
+  transform: scale(0.94);
+}
+/* At night the sun takes the gold, the one warm light in the header. */
+html.dark body.index .owr-app.ow-sig .site-header__actions .site-header__color-scheme {
+  color: var(--sg-gold) !important;
+}
