@@ -977,6 +977,19 @@ html body .owr-app .owg .owg__chips > button > i .owg__ic-art { stroke: var(--az
 html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i { --az-ink: #fff; }
 html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i .owg__ic-art { stroke: #fff !important; }
 
+/* The picked way's coin: a lit violet disc with a top shine and a white bolt, not a black hole. */
+html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon {
+  background:
+    radial-gradient(90% 70% at 35% 22%, rgb(255 255 255 / 0.5) 0%, transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--az-accent) 55%, #fff) 0%, var(--az-accent) 100%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 4px color-mix(in srgb, var(--az-accent-deep, #4a32b0) 45%, transparent), 0 0 0 1.5px rgb(255 255 255 / 0.35) !important;
+  color: #fff !important;
+}
+html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg,
+html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg * {
+  fill: #fff !important;
+}
+
 /* ---- Quick buy's picked game: the brand's dark card, not a violet slab with dark text ----
    It was drawn for the yellow accent, where dark ink sat well; on violet that ink sinks. Now
    charcoal with a violet glow in the corner, as the pack page header: white title, soft
