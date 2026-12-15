@@ -958,3 +958,15 @@ html body .owr-app .owp__tag--top {
 html body .owr-app .owr-brand-slogan {
   color: var(--sg-glow-soft) !important;
 }
+
+/* Section row, sharper: a fuller tint, the icon drawn in the gem's deep shade, a firmer label. */
+html body .owr-app .owg .owg__chips > button:not(:first-child):not([aria-pressed='true']) > i {
+  background: color-mix(in srgb, var(--az-accent) 24%, #fff) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--az-accent) 45%, transparent) !important;
+  color: var(--az-accent-lo) !important;
+}
+html body .owr-app .owg .owg__chips > button { font-weight: 600 !important; }
+html body .owr-app .owg .owg__chips > button[aria-pressed='true'] { font-weight: 800 !important; }
+html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i { color: #fff !important; }
+/* The card icon on its violet tile draws in white. */
+html body .owr-app .owq-pay__icon--card { color: var(--az-accent-ink) !important; }
