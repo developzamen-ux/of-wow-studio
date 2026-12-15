@@ -282,3 +282,44 @@
     }
   }
 }
+
+/* ---- Quick buy's catalog at night: search, section chips, the game grid, the guide ---- */
+@include dark-root {
+  body .owr-app.ow-sig .qbp {
+    .qbp__title { color: var(--n-text) !important; }
+    .qbp__lead { color: var(--n-muted) !important; }
+
+    .qbp__search-wrap {
+      background: var(--n-card) !important;
+      border-color: var(--n-line) !important;
+      box-shadow: inset 0 0 0 1px var(--n-line) !important;
+    }
+    .qbp__search-wrap input { color: var(--n-text) !important; }
+    .qbp__search-wrap input::placeholder { color: var(--n-muted) !important; }
+
+    .qbp__chips > button {
+      background: var(--n-raised) !important;
+      border-color: var(--n-line) !important;
+      box-shadow: inset 0 0 0 1px var(--n-line) !important;
+      color: var(--n-text) !important;
+    }
+    .qbp__chips > button:is([aria-pressed='true'], .is-active, [aria-current]) {
+      background: var(--n-text) !important;
+      color: var(--n-page) !important;
+      box-shadow: none !important;
+    }
+
+    .qbp__grid {
+      background: var(--n-card) !important;
+      border-color: var(--n-line) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
+    }
+    .qbp__icon { background: var(--n-raised) !important; }
+    .qbp__name,
+    .qbp__tile { color: var(--n-text) !important; }
+
+    .qbp__guide p { color: var(--n-muted) !important; }
+  }
+
+  body .owr-app.ow-sig .mobile-bottom-bar__label { color: inherit !important; }
+}
