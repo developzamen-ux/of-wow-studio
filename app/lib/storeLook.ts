@@ -28,7 +28,7 @@ export function signatureFonts(identity: Identity = 'azhal'): string {
  * and the announcement. Muted, deep inks and one considered accent each, picked to
  * sit together like a designer's palette rather than a bright default.
  */
-export type Identity = 'azhal' | 'lagoon' | 'olive' | 'orchid' | 'maydan';
+export type Identity = 'azhal' | 'lagoon' | 'olive' | 'orchid';
 
 interface Palette {
   /** The headings' face, from Google Fonts. */
@@ -132,27 +132,6 @@ export const IDENTITIES: Record<Identity, Palette> = {
     accentSoft: '#EEE7F8',
     accentLine: '#C3A9E6',
     accentDeep: '#63409A',
-  },
-  // «ميدان»: field olive on map sand, an airdrop-flare accent written in ink, never white,
-  // and Changa's square headings. A battle-royale mood, no game's marks. docs/DESIGN-maydan.md.
-  maydan: {
-    display: 'Changa',
-    ink2: '#3A4630',
-    ink: '#1F2A1C',
-    night: '#161E13',
-    glow: '#4B5A35',
-    glowSoft: '#E8C58A',
-    text: '#1D2219',
-    muted: '#5E5E50',
-    page: '#F3EFE4',
-    line: '#D6CFBC',
-    lineSoft: '#E8E2D2',
-    tint: '#EEE9DB',
-    accent: '#E8902A',
-    accentInk: '#1D2219',
-    accentSoft: '#FCEFDD',
-    accentLine: '#EDB777',
-    accentDeep: '#9A5512',
   },
 };
 

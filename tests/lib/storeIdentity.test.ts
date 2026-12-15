@@ -10,7 +10,6 @@ describe('storeIdentity', () => {
   it('reads the picked identity, as a value or a dropdown selection', () => {
     expect(storeIdentity({ theme_identity: 'olive' })).toBe('olive');
     expect(storeIdentity({ theme_identity: [{ value: 'orchid' }] })).toBe('orchid');
-    expect(storeIdentity({ theme_identity: [{ value: 'maydan' }] })).toBe('maydan');
   });
 
   it('paints the primary colour and the accent from the identity, with no navy and gold left', () => {
