@@ -919,3 +919,13 @@ html body .owr-app .owg .owg__chips > button:not(:first-child):not([aria-pressed
   background: color-mix(in srgb, var(--az-accent) 16%, #fff) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--az-accent) 28%, transparent) !important;
 }
+
+/* The bolt is the mark: gold on the violet circle, in the bottom bar and the banner. */
+html body .owr-app .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon svg,
+html body .owr-app .mobile-bottom-bar__item--quick .mobile-bottom-bar__icon svg *,
+html body .owr-app .owb__coin svg,
+html body .owr-app .owb__coin svg * {
+  color: var(--sg-gold) !important;
+  fill: var(--sg-gold) !important;
+  stroke: var(--sg-gold) !important;
+}
