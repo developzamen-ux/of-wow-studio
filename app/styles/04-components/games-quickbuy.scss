@@ -2923,6 +2923,27 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   mask-image: linear-gradient(to left, transparent 0, #000 72px);
 }
 
+/* Slid on: the near end fades too, its arrow going back to the first parts. Either
+   end alone, or both together when the strip is in the middle. */
+.owq-sections-wrap.has-back > .owq-sections {
+  mask-image: linear-gradient(to left, transparent 0, #000 72px);
+  padding-inline-start: 40px;
+}
+
+.owq-sections-wrap.has-back.has-more > .owq-sections {
+  mask-image: linear-gradient(to right, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%);
+}
+
+[dir='ltr'] .owq-sections-wrap.has-back:not(.has-more) > .owq-sections {
+  mask-image: linear-gradient(to right, transparent 0, #000 72px);
+}
+
+.owq-sections__more--back {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  animation: none;
+}
+
 .owq-sections__more {
   position: absolute;
   inset-block: 0;
