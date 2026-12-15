@@ -976,14 +976,3 @@ html body .owr-app .owg .owg__chips > button > i { --az-ink: var(--az-accent-lo)
 html body .owr-app .owg .owg__chips > button > i .owg__ic-art { stroke: var(--az-accent-lo) !important; }
 html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i { --az-ink: #fff; }
 html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i .owg__ic-art { stroke: #fff !important; }
-
-/* The picked way's mark: the gold bolt on its dark coin, with a soft gold glint, as in the bar and banner. */
-html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon {
-  color: var(--sg-gold) !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 0 0 2px color-mix(in srgb, var(--sg-gold) 28%, transparent) !important;
-}
-html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg,
-html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg * {
-  fill: var(--sg-gold) !important;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sg-gold) 55%, transparent));
-}
