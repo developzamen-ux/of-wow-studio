@@ -242,18 +242,7 @@
         "title": "قسم التقسيط",
         "subtitle": "اشحن الحين وقسّطها براحتك",
         "providers": "مزوّد التقسيط حسب المتاح في متجرك",
-        "items": [
-          {
-            "image": "https://cdn.salla.sa/eEmzO/80f6eba2-b003-4c07-956e-6ed671ceacad-1000x948-9Jxqn0oQFGtC85WlgY6tB47ELAIDPtdpnJBqBopB.png",
-            "title": "تقسيط ببجي",
-            "url": "/category/YWvQWa"
-          },
-          {
-            "image": "https://cdn.salla.sa/eEmzO/jC5Feqlo6krOWq7s11T8z4HqFo2sH3FdBmjb2Ldn.png",
-            "title": "تقسيط يلا لودو",
-            "url": "/category/jxYbxV"
-          }
-        ]
+        "items": []
       }
     },
     {

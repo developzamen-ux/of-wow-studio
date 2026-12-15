@@ -6,7 +6,9 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { blockLinkUrl } from '../../../lib/blockLink';
 import { categoryArt, linkKey } from '../../../lib/categoryArt';
 import { categoryImage } from '../../../lib/categoryTiles';
-import { readCategoryName } from '../../../lib/quickBuyGroups';
+import { readCategoryName, type GroupableCategory } from '../../../lib/quickBuyGroups';
+import { useGameTiles } from '../../../hooks/useGameTiles';
+import { useStorePath } from '../../../hooks/useStorePath';
 
 interface Card {
   image?: string;
@@ -16,30 +18,59 @@ interface Card {
 }
 
 interface StoreCategory {
+  id_?: number | string | null;
   name?: string | null;
   url?: string | null;
   image?: string | null;
   sub_categories?: StoreCategory[] | null;
 }
 
+/** A section that only gathers the installment games: «تقسيط», «قسم التقسيط». */
+const BARE_SECTION = /^(?:قسم\s+)?(?:ال)?(?:تقسيط|[اأ]قساط)$/;
+
 /**
  * The store's installment categories («ببجي - تقسيط», «تقسيط يلا لودو»), as cards: a
- * category named so is one card, and its own sections are not listed again under it.
+ * category named so is one card, and its own sections are not listed again under it. A
+ * section that only gathers them («تقسيط» → «ببجي تقسيط», «يلا لودو تقسيط») is not a
+ * card itself: the games under it are.
  */
-export function installmentCards(categories: StoreCategory[] | null | undefined, max = 8): Card[] {
+export function installmentCards(
+  categories: StoreCategory[] | null | undefined,
+  max = 8,
+  toPath: (url: string) => string = (u) => u
+): Card[] {
   const cards: Card[] = [];
   const visit = (c: StoreCategory) => {
     if (cards.length >= max) return;
     const name = c.name?.trim() ?? '';
-    if (name && c.url && readCategoryName(name).installment) {
+    const gathers = BARE_SECTION.test(name) && (c.sub_categories ?? []).length > 0;
+    if (name && c.url && !gathers && readCategoryName(name).installment) {
       const image = categoryImage(c.image);
-      if (image) cards.push({ image, title: name, url: c.url });
+      if (image) cards.push({ image, title: name, url: toPath(c.url) });
       return;
     }
     for (const child of c.sub_categories ?? []) visit(child);
   };
   for (const c of categories ?? []) visit(c);
   return cards;
+}
+
+const HASHED = /\/category\/[^/?#]+\/?(?:[?#]|$)/;
+
+/**
+ * Whether a card links to a category the store no longer has. A category link is
+ * `…/c123` or `/category/<handle>`; the second can be told only where the store's own
+ * categories are linked that way too. Any other link is left alone.
+ */
+function isDeadCard(card: Card, categories: StoreCategory[]): boolean {
+  const url = blockLinkUrl(card) ?? '';
+  const key = linkKey(url);
+  if (!key) return false;
+  const all: StoreCategory[] = [];
+  const visit = (list: StoreCategory[]) => list.forEach((c) => (all.push(c), visit(c.sub_categories ?? [])));
+  visit(categories);
+  if (!/^c\d+$/.test(key) && !(HASHED.test(url) && all.some((c) => HASHED.test(c.url ?? '')))) return false;
+  return !all.some((c) => linkKey(c.url) === key || `c${c.id_}` === key);
 }
 
 export interface InstallmentRailProps {
@@ -56,23 +87,30 @@ export interface InstallmentRailProps {
 /**
  * A gold band of installment categories, each a card that links to its category.
  * The merchant picks the cards; with none picked (a theme just installed, or a block
- * added and left as is) the store's categories named for installments are shown, so
- * the band is never an empty slot. A card linked to a category may leave its picture
+ * added and left as is), or none of them usable any more (their categories deleted, no
+ * picture), the store's categories named for installments are shown, so the band is
+ * never an empty slot. A card linked to a category may leave its picture
  * empty: the category's is used.
  */
 export const InstallmentRail = memo(function InstallmentRail({ data }: InstallmentRailProps) {
   const { t } = useTranslation();
   /* A card with no picture of its own takes the picture of the category it links to. */
-  const picked = (data.items ?? []).length > 0;
-  const needsArt = (data.items ?? []).some((c) => !c.image && linkKey(blockLinkUrl(c)));
-  const categories = useQuery({ ...categoryApi.queries.list(), enabled: needsArt || !picked });
-  const cards: Card[] = useMemo(() => {
-    if (!picked) return installmentCards(categories.data as StoreCategory[] | undefined);
-    const art = needsArt ? categoryArt(categories.data) : undefined;
-    return (data.items ?? [])
-      .map((c) => (c.image || !art ? c : { ...c, image: art.get(linkKey(blockLinkUrl(c)) ?? '') }))
-      .filter((c) => c.image);
-  }, [data.items, picked, needsArt, categories.data]);
+  const categories = useQuery(categoryApi.queries.list());
+  const storePath = useStorePath();
+  const tiles = useGameTiles(categories.data as GroupableCategory[] | undefined, { withImageOnly: true });
+  const { cards, picked } = useMemo(() => {
+    const store = (categories.data ?? []) as StoreCategory[];
+    const art = categoryArt(categories.data);
+    const chosen = (data.items ?? [])
+      .map((c) => (c.image ? c : { ...c, image: art.get(linkKey(blockLinkUrl(c)) ?? '') }))
+      .filter((c) => c.image && !(store.length && isDeadCard(c, store)));
+    if (chosen.length) return { cards: chosen, picked: true };
+    // A store laid out as a tree: the games under its «تقسيط» chip, opening the same pages.
+    const twins = tiles
+      .filter((tile) => tile.only)
+      .map((tile): Card => ({ image: tile.image, title: `${t('games.chip_installment', 'تقسيط')} ${tile.name}`, url: tile.url }));
+    return { cards: twins.length ? twins : installmentCards(store, 8, storePath), picked: false };
+  }, [data.items, categories.data, tiles, storePath, t]);
   if (!cards.length) return null;
   const providers = (data.providers ?? '')
     .split(/[,،]/)

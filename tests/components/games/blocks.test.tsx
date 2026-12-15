@@ -230,5 +230,25 @@ describe('InstallmentRail with no cards set up', () => {
       storeCategories = [];
     }
   });
-});
 
+  it('falls back to them when the cards picked earlier have no picture or a deleted category', () => {
+    storeCategories = [
+      cat(1, 'تقسيط', { sub_categories: [cat(20, 'ببجي تقسيط'), cat(21, 'يلا لودو تقسيط')] }),
+    ];
+    const items = [
+      { title: 'كرت بلا صورة', url: '/old/c900' },
+      { title: 'كرت قسم محذوف', image: 'old.png', url: '/old/c901' },
+    ];
+    try {
+      const html = renderToString(<InstallmentRail data={{ items }} />);
+      expect(html).toContain('ببجي تقسيط');
+      expect(html).toContain('يلا لودو تقسيط');
+      expect(html).not.toContain('كرت');
+      const live = renderToString(<InstallmentRail data={{ items: [...items, { title: 'كرت حي', url: '/x/c20' }] }} />);
+      expect(live).toContain('كرت حي');
+      expect(live).not.toContain('يلا لودو تقسيط');
+    } finally {
+      storeCategories = [];
+    }
+  });
+});
