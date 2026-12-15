@@ -3045,6 +3045,63 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   }
 }
 
+/* A long list on a phone: pages of four by five that slide sideways, the next page's
+   edge showing, so the packs take five rows and the payment choice under them stays
+   in sight (the confusion between card and installment came from scrolling past it). */
+@media (max-width: 767px) {
+  .owq .owp.owp--paged {
+    grid-template-columns: none;
+    grid-template-rows: repeat(5, auto);
+    grid-auto-columns: calc((100% - 4 * 7px) / 4.3);
+    column-gap: 7px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Room for the «أوفر» tags over the top row, which the scroller would clip. */
+    padding-block-start: 12px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > li {
+      grid-row: var(--owp-row);
+      grid-column: var(--owp-col);
+    }
+
+    > li.owp__page-start {
+      scroll-snap-align: start;
+    }
+  }
+
+  .owp-pages {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-block-start: 10px;
+
+    span {
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--owp-ink, #201747) 20%, transparent);
+      transition: inline-size 0.2s ease, background 0.2s ease;
+    }
+
+    .is-on {
+      inline-size: 16px;
+      background: var(--owp-ink, #201747);
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .owp-pages {
+    display: none;
+  }
+}
+
 .owp__pack {
   position: relative;
   display: flex;

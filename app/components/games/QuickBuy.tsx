@@ -846,7 +846,7 @@ export function QuickBuy({
             // Pack-shaped while they load, as many as the first page, so the grid that
             // follows takes the same place instead of pushing the page down.
             <ul className="owp owp--loading" aria-busy="true" aria-label={t('games.qb_loading', 'جاري تحميل الفئات')}>
-              {Array.from({ length: Math.min(Math.max(products.length, 8), 24) }, (_, i) => (
+              {Array.from({ length: Math.min(Math.max(products.length, 8), 20) }, (_, i) => (
                 <li key={i}><span className="owp__ghost" /></li>
               ))}
             </ul>
