@@ -50,28 +50,31 @@ interface Palette {
   accentSoft: string;
   accentLine: string;
   accentDeep: string;
+  /** A second accent for value (deals, the announcement, banner buttons, stars): the accent when absent. */
+  gold?: { base: string; ink: string; soft: string; line: string; deep: string };
 }
 
 export const IDENTITIES: Record<Identity, Palette> = {
-  // Obsidian ink on warm stone, a rosé-copper accent and Alexandria headings: the default.
+  // Obsidian ink on warm stone, royal violet for what is picked, gold for value, and Alexandria headings: the default.
   azhal: {
     display: 'Alexandria',
     ink2: '#3A2440',
     ink: '#1A1622',
     night: '#15111C',
-    glow: '#5A2F4F',
-    glowSoft: '#F1C9B8',
+    glow: '#3B2E6B',
+    glowSoft: '#CFC2F7',
     text: '#1A1622',
-    muted: '#77707E',
+    muted: '#6B6580',
     page: '#F7F3EE',
     line: '#E9E1D8',
     lineSoft: '#F1EBE4',
     tint: '#F6EEE7',
-    accent: '#C8775C',
+    accent: '#7C5CE8',
     accentInk: '#FFFFFF',
-    accentSoft: '#F8E7DF',
-    accentLine: '#E3AE99',
-    accentDeep: '#93492F',
+    accentSoft: '#EFEAFD',
+    accentLine: '#C3B3F6',
+    accentDeep: '#5A3DC0',
+    gold: { base: '#E4B04A', ink: '#1A1622', soft: '#FBF2DC', line: '#EDCF8C', deep: '#8A6100' },
   },
   // Deep midnight teal with a turquoise-stone accent.
   lagoon: {
@@ -175,11 +178,11 @@ export function signatureVars(identity: Identity = 'azhal'): string {
     `--sg-line:${c.line}`,
     `--sg-line-soft:${c.lineSoft}`,
     `--sg-tint:${c.tint}`,
-    `--sg-gold:${c.accent}`,
-    `--sg-gold-ink:${c.accentInk}`,
-    `--sg-gold-soft:${c.accentSoft}`,
-    `--sg-gold-line:${c.accentLine}`,
-    `--sg-gold-deep:${c.accentDeep}`,
+    `--sg-gold:${c.gold?.base ?? c.accent}`,
+    `--sg-gold-ink:${c.gold?.ink ?? c.accentInk}`,
+    `--sg-gold-soft:${c.gold?.soft ?? c.accentSoft}`,
+    `--sg-gold-line:${c.gold?.line ?? c.accentLine}`,
+    `--sg-gold-deep:${c.gold?.deep ?? c.accentDeep}`,
   ].join(';');
 }
 

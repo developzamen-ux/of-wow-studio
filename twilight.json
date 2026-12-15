@@ -733,14 +733,14 @@
             "required": true,
             "selected": [
                 {
-                    "label": "أزهل: باذنجاني ونحاسي على عاجي",
+                    "label": "أزهل: فحمي وبنفسجي ملكي وذهبي",
                     "value": "azhal",
                     "key": "theme-identity-azhal"
                 }
             ],
             "options": [
                 {
-                    "label": "أزهل: باذنجاني ونحاسي على عاجي",
+                    "label": "أزهل: فحمي وبنفسجي ملكي وذهبي",
                     "value": "azhal",
                     "key": "theme-identity-azhal"
                 },

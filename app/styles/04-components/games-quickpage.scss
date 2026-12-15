@@ -907,14 +907,14 @@ html body .owr-app:has(.qbp) {
 }
 
 /* ---- Section chips: each section its own gem, as the packs' tiers ------------------
-   «الكل» keeps the identity's accent; the sections after it take purple, blue, teal,
-   gold and rose, at one lightness so none shouts. The icon fills with its gem on a soft
+   «الكل» keeps the identity's accent; the sections after it take gold, blue, teal,
+   rose and a light violet, at one lightness so none shouts. The icon fills with its gem on a soft
    wash of the same hue, and the picked chip takes the gem whole. */
-html body .owr-app .owg .owg__chips > button:nth-child(5n + 2) { --az-accent: #9b7bea; --az-accent-lo: #6a45c9; }
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 2) { --az-accent: #e4b04a; --az-accent-lo: #8a6100; }
 html body .owr-app .owg .owg__chips > button:nth-child(5n + 3) { --az-accent: #6fa8f0; --az-accent-lo: #2f6fc4; }
 html body .owr-app .owg .owg__chips > button:nth-child(5n + 4) { --az-accent: #4cc3a5; --az-accent-lo: #1f8c70; }
-html body .owr-app .owg .owg__chips > button:nth-child(5n + 5) { --az-accent: #f0b93e; --az-accent-lo: #9a6a00; }
-html body .owr-app .owg .owg__chips > button:nth-child(5n + 6) { --az-accent: #ee8aa6; --az-accent-lo: #b84a6c; }
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 5) { --az-accent: #ee8aa6; --az-accent-lo: #b84a6c; }
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 6) { --az-accent: #b49cf2; --az-accent-lo: #6a45c9; }
 html body .owr-app .owg .owg__chips > button:not(:first-child):not([aria-pressed='true']) > i {
   background: color-mix(in srgb, var(--az-accent) 16%, #fff) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--az-accent) 28%, transparent) !important;
