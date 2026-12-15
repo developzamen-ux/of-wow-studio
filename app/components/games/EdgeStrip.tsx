@@ -3,14 +3,29 @@ import { useStripDrag, scrollStrip } from '../../hooks/useStripDrag';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 
 /**
- * A game's parts in one sideways strip. When some parts sit past the edge, the far end
+ * A sideways strip of chips (a game's parts, quick buy's sections). When some parts sit past the edge, the far end
  * fades and an arrow there slides the strip on, so a shopper on a phone sees there is
  * more than the four in sight. Once slid, the near end does the same the other way,
  * back to the first parts. The picked part is brought into view on arrival.
  */
-export function SectionStrip({ label, children }: { label: string; children: ReactNode }) {
+export function EdgeStrip({
+  label,
+  className,
+  frame,
+  role,
+  children,
+}: {
+  label: string;
+  /** The strip's own class, which lays out its chips. */
+  className: string;
+  /** The frame's extra class, for its spacing. */
+  frame?: string;
+  /** `toolbar` for a row of filter buttons; a row of links is a `nav`. */
+  role?: 'toolbar';
+  children: ReactNode;
+}) {
   const { t } = useTranslation();
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
   const [back, setBack] = useState(false);
   useStripDrag(ref);
@@ -22,7 +37,7 @@ export function SectionStrip({ label, children }: { label: string; children: Rea
       setMore(el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft) > 4);
       setBack(Math.abs(el.scrollLeft) > 4);
     };
-    const current = el.querySelector<HTMLElement>('[aria-current]');
+    const current = el.querySelector<HTMLElement>('[aria-current], [aria-pressed="true"]');
     if (current) {
       // Into view without moving the page: only the strip scrolls.
       const box = el.getBoundingClientRect();
@@ -42,12 +57,12 @@ export function SectionStrip({ label, children }: { label: string; children: Rea
   }, [children]);
 
   return (
-    <div className={`owq-sections-wrap${more ? ' has-more' : ''}${back ? ' has-back' : ''}`}>
+    <div className={`ow-strip${frame ? ` ${frame}` : ''}${more ? ' has-more' : ''}${back ? ' has-back' : ''}`}>
       {back && (
         <button
           type="button"
-          className="owq-sections__more owq-sections__more--back"
-          aria-label={t('games.qb_sections_back', 'الأجزاء الأولى')}
+          className="ow-strip__arrow ow-strip__arrow--back"
+          aria-label={t('games.strip_back', 'الرجوع للبداية')}
           onClick={() => scrollStrip(ref.current, -1)}
         >
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -55,14 +70,20 @@ export function SectionStrip({ label, children }: { label: string; children: Rea
           </svg>
         </button>
       )}
-      <nav className="owq-sections" aria-label={label} ref={ref}>
-        {children}
-      </nav>
+      {role ? (
+        <div className={`${className} ow-strip__track`} role={role} aria-label={label} ref={ref}>
+          {children}
+        </div>
+      ) : (
+        <nav className={`${className} ow-strip__track`} aria-label={label} ref={ref}>
+          {children}
+        </nav>
+      )}
       {more && (
         <button
           type="button"
-          className="owq-sections__more"
-          aria-label={t('games.qb_sections_more', 'أجزاء أكثر')}
+          className="ow-strip__arrow"
+          aria-label={t('games.strip_more', 'المزيد')}
           onClick={() => scrollStrip(ref.current, 1)}
         >
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">

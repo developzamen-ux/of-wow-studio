@@ -13,7 +13,7 @@ import { PackExtras } from './PackExtras';
 import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackLadder, amountText } from './PackLadder';
 import { PackGrid } from './PackGrid';
-import { SectionStrip } from './SectionStrip';
+import { EdgeStrip } from './EdgeStrip';
 import { VictorBolt } from '../common/VictorBolt';
 import { packAmount } from '../../lib/packLadder';
 import { buildLadder, buildPackGrid, ladderPicker } from '../../lib/packLadder';
@@ -643,7 +643,7 @@ export function QuickBuy({
   };
 
   const sectionNav = sectionsBar.sections.length > 1 && (
-    <SectionStrip label={t('games.qb_sections', 'أقسام اللعبة')}>
+    <EdgeStrip className="owq-sections" frame="owq-sections-wrap" label={t('games.qb_sections', 'أقسام اللعبة')}>
       {sectionsBar.sections.map((sec) =>
         sec.id === sectionsBar.current ? (
           <span key={sec.id} className="owq-sections__item is-active" aria-current="page">{sec.label}</span>
@@ -653,7 +653,7 @@ export function QuickBuy({
           </CategoryLink>
         )
       )}
-    </SectionStrip>
+    </EdgeStrip>
   );
 
   // The ways stay in sight on the installment page too, its own way marked: paying in

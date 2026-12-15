@@ -2903,49 +2903,50 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   margin-block: 2px 14px;
 }
 
-/* The parts strip's frame: when parts sit past the edge, its far end fades and an
-   arrow there slides it on, so a phone shows there is more than what is in sight. */
-.owq-sections-wrap {
+/* A sideways strip's frame (EdgeStrip): when chips sit past the edge, the far end
+   fades and an arrow there slides the strip on; once slid, the near end does the same
+   the other way. Either end alone, or both when the strip is in the middle. */
+.ow-strip {
   position: relative;
-  margin-bottom: 14px;
 
-  > .owq-sections {
-    margin-bottom: 0;
+  > .ow-strip__track {
+    margin-block: 0;
   }
 
-  &.has-more > .owq-sections {
+  &.has-more > .ow-strip__track {
     mask-image: linear-gradient(to right, transparent 0, #000 72px);
     padding-inline-end: 40px;
   }
+
+  &.has-back > .ow-strip__track {
+    mask-image: linear-gradient(to left, transparent 0, #000 72px);
+    padding-inline-start: 40px;
+  }
+
+  &.has-back.has-more > .ow-strip__track {
+    mask-image: linear-gradient(to right, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%);
+  }
 }
 
-[dir='ltr'] .owq-sections-wrap.has-more > .owq-sections {
+[dir='ltr'] .ow-strip.has-more:not(.has-back) > .ow-strip__track {
   mask-image: linear-gradient(to left, transparent 0, #000 72px);
 }
 
-/* Slid on: the near end fades too, its arrow going back to the first parts. Either
-   end alone, or both together when the strip is in the middle. */
-.owq-sections-wrap.has-back > .owq-sections {
-  mask-image: linear-gradient(to left, transparent 0, #000 72px);
-  padding-inline-start: 40px;
-}
-
-.owq-sections-wrap.has-back.has-more > .owq-sections {
-  mask-image: linear-gradient(to right, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%);
-}
-
-[dir='ltr'] .owq-sections-wrap.has-back:not(.has-more) > .owq-sections {
+[dir='ltr'] .ow-strip.has-back:not(.has-more) > .ow-strip__track {
   mask-image: linear-gradient(to right, transparent 0, #000 72px);
 }
 
-.owq-sections__more--back {
-  inset-inline-end: auto;
-  inset-inline-start: 0;
-  animation: none;
+.owq-sections-wrap {
+  margin-bottom: 14px;
 }
 
-.owq-sections__more {
+.qbp__chips-wrap {
+  margin-block: 12px;
+}
+
+.ow-strip__arrow {
   position: absolute;
+  z-index: 1;
   inset-block: 0;
   inset-inline-end: 0;
   display: grid;
@@ -2954,10 +2955,10 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   block-size: 34px;
   margin-block: auto;
   padding: 0;
-  border: 1px solid var(--owq-line);
+  border: 1px solid var(--owq-line, #e6e3ef);
   border-radius: 999px;
   background: #fff;
-  color: var(--owq-ink);
+  color: var(--owq-ink, #201747);
   box-shadow: 0 4px 12px -4px rgb(32 23 71 / 30%);
   cursor: pointer;
   animation: owq-nudge 1.6s ease-in-out 0.4s 2;
@@ -2965,15 +2966,21 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   [dir='ltr'] & svg {
     transform: scaleX(-1);
   }
+
+  &--back {
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+    animation: none;
+  }
 }
 
-/* Twice on arrival: a small push toward the hidden parts. */
+/* Twice on arrival: a small push toward the hidden chips. */
 @keyframes owq-nudge {
   0%, 100% { translate: 0; }
   50% { translate: -4px; }
 }
 
-[dir='ltr'] .owq-sections__more {
+[dir='ltr'] .ow-strip__arrow:not(.ow-strip__arrow--back) {
   animation-name: owq-nudge-ltr;
 }
 
@@ -2983,7 +2990,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .owq-sections__more {
+  .ow-strip__arrow {
     animation: none;
   }
 }

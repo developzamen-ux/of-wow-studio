@@ -17,6 +17,7 @@ import { isStoreTree } from '../../lib/categoryTree';
 import { localText } from '../../lib/localText';
 import { useStorePath } from '../../hooks/useStorePath';
 import { QuickBuy, isQuickBuyListing } from './QuickBuy';
+import { EdgeStrip } from './EdgeStrip';
 
 const ALL = '__all';
 
@@ -206,13 +207,13 @@ export function QuickBuyPage() {
             />
           </div>
           {groups.length > 1 && (
-            <div className="qbp__chips" role="toolbar" aria-label={t('games.sections', 'الأقسام')}>
+            <EdgeStrip className="qbp__chips" frame="qbp__chips-wrap" role="toolbar" label={t('games.sections', 'الأقسام')}>
               {[ALL, ...groups].map((g) => (
                 <button key={g} type="button" aria-pressed={activeGroup === g} onClick={() => setGroup(g)}>
                   {g === ALL ? t('games.all', 'الكل') : g}
                 </button>
               ))}
-            </div>
+            </EdgeStrip>
           )}
           {categories.isPending ? (
             <ul className="qbp__grid" aria-busy="true">
