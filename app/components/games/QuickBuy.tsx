@@ -137,8 +137,10 @@ function CategoryLink({
       </button>
     );
   }
+  // Moving inside one game (its parts, top-up / codes, card / installment) replaces the
+  // page in history, so back leaves the game in one step instead of retracing each switch.
   return (
-    <Link to={pack ? `${to}${to.includes('?') ? '&' : '?'}pack=${pack}` : to} className={className}>
+    <Link replace to={pack ? `${to}${to.includes('?') ? '&' : '?'}pack=${pack}` : to} className={className}>
       {children}
     </Link>
   );
