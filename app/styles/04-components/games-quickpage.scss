@@ -976,3 +976,13 @@ html body .owr-app .owg .owg__chips > button > i { --az-ink: var(--az-accent-lo)
 html body .owr-app .owg .owg__chips > button > i .owg__ic-art { stroke: var(--az-accent-lo) !important; }
 html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i { --az-ink: #fff; }
 html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i .owg__ic-art { stroke: #fff !important; }
+
+/* The picked way's mark: a white coin with the violet bolt, light on the violet card. */
+html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon {
+  background: #fff !important;
+  color: var(--az-accent) !important;
+}
+html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg,
+html body .owr-app .owq-tabs .owq-tabs__item.is-active .owq-tabs__icon svg * {
+  fill: var(--az-accent) !important;
+}
