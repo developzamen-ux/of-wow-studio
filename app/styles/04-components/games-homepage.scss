@@ -506,3 +506,116 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
   font-weight: 700;
   text-align: center;
 }
+
+/* =========================================================================
+   Home on phones, measured against Abady's page part by part (2026-12-15):
+   16px page edges, the search hint at the start, 12px under the game
+   pictures, and the installment shelf's titled bar and 5:4 cards.
+   ========================================================================= */
+@media (max-width: 767px) {
+  #{$hp} {
+    .owg.container,
+    .owh,
+    .owi.container {
+      padding-inline: 16px;
+    }
+
+    .owg__grid {
+      margin-inline: 4px;
+    }
+
+    .owg__tile {
+      gap: 12px;
+    }
+
+    .owr-search-trigger {
+      justify-content: flex-start;
+      gap: 4px;
+      padding-inline: 12px;
+      color: #9ca3af;
+      font-size: 14px;
+      text-align: start;
+
+      span {
+        color: #9ca3af;
+        font-size: 14px;
+      }
+    }
+
+    /* The installment shelf: its title behind a short navy bar, no line under it. */
+    .owi__band {
+      margin-inline: -4px;
+    }
+
+    .owi__head {
+      margin-block-end: 14px;
+    }
+
+    .owi__head .ow-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      line-height: 28px;
+
+      &::before {
+        content: '';
+        display: block !important;
+        flex: none;
+        inline-size: 4px;
+        block-size: 24px;
+        border-radius: 2px;
+        background: var(--hp-ink);
+      }
+    }
+
+    .owi__sub {
+      display: none;
+    }
+
+    /* Cards: a 5:4 picture with 12px corners and the name under it. */
+    .owi__track {
+      grid-auto-columns: 161px;
+      gap: 12px;
+    }
+
+    .owi__card {
+      gap: 8px;
+      padding: 6px 6px 10px;
+      border: 4px solid transparent;
+      border-radius: 18px;
+    }
+
+    .owi__media {
+      overflow: hidden;
+      aspect-ratio: 5 / 4;
+      border-radius: 12px;
+      background: var(--hp-ink);
+
+      img {
+        inline-size: 100%;
+        block-size: 100%;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+    }
+
+    .owi__providers,
+    .owi__title .ow-arrow {
+      display: none;
+    }
+
+    .owi__title {
+      padding: 0;
+      color: var(--hp-ink);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 26px;
+    }
+
+    .mobile-bottom-bar__inner {
+      min-block-size: 64px;
+      padding: 3px 5px 11px;
+    }
+  }
+}

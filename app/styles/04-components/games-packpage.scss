@@ -661,3 +661,133 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
   }
 }
+
+/* =========================================================================
+   Pack page on phones, re-measured against Abady's live page (2026-12-15):
+   54px way cards, 77×56 pack tiles with a 15.5px amount over an 11px grey
+   price, 11px rows, 62px pay cards with a 28px icon, a 14px sheet edge.
+   ========================================================================= */
+@media (max-width: 767px) {
+  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+    .owq-layout {
+      padding-inline: 14px;
+    }
+
+    .owq-tabs {
+      gap: 8px;
+    }
+
+    .owq-tabs .owq-tabs__item {
+      gap: 9px;
+      min-block-size: 54px;
+      block-size: 54px;
+      padding: 0 11px;
+      border-radius: 15px;
+      background: #f1eff9;
+    }
+
+    .owq-tabs .owq-tabs__item.is-active {
+      background: #ffc72c;
+      box-shadow: 0 4px 12px rgb(255 199 44 / 0.5);
+    }
+
+    .owq-tabs .owq-tabs__icon {
+      inline-size: 30px;
+      block-size: 30px;
+    }
+
+    .owq-tabs .owq-tabs__text {
+      line-height: 18px;
+
+      b {
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 18px;
+      }
+
+      small {
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 13.65px;
+      }
+    }
+
+    .owq-tabs .owq-tabs__item.is-active .owq-tabs__text small {
+      color: #4f4100;
+    }
+
+    .owp {
+      gap: 11px 7px;
+    }
+
+    .owp__pack {
+      block-size: 56px;
+      padding: 10px 1px 8px;
+      border: 1px solid #dad7e8;
+      border-radius: 13px;
+    }
+
+    .owp__pack.is-deal {
+      border-color: #ffc72c;
+      background: #fffbea;
+    }
+
+    .owp__pack[aria-pressed='true'] {
+      border: 2px solid #201747;
+      background: #f7f6fc;
+    }
+
+    .owp__amount {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 17.05px;
+    }
+
+    .owp__price {
+      color: #5b5676;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 13.2px;
+    }
+
+    .owp__tag {
+      padding: 3px 6px 3.5px;
+      font-size: 8px;
+      line-height: 8px;
+    }
+
+    .owq-step {
+      color: #6b6885;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .owq-pay {
+      gap: 7px;
+    }
+
+    .owq-pay__item {
+      column-gap: 7px;
+      min-block-size: 62px;
+      padding: 9px 8px;
+
+      strong {
+        font-size: 15.5px;
+        font-weight: 800;
+        line-height: 18.6px;
+      }
+
+      > span:not(.owq-pay__icon) {
+        color: #5b5676;
+        font-size: 11.5px;
+        font-weight: 500;
+      }
+    }
+
+    .owq-pay__icon {
+      inline-size: 28px;
+      block-size: 28px;
+      border-radius: 9px;
+    }
+  }
+}
