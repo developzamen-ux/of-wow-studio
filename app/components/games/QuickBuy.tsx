@@ -142,8 +142,11 @@ function CategoryLink({
   const path = /^\d+$/.test(id) ? `/-/c${id}` : to;
   // Moving inside one game (its parts, top-up / codes, card / installment) replaces the
   // page in history, so back leaves the game in one step instead of retracing each switch.
+  // And it is a switch in place, as a tab is: no fade of the whole page (the store's page
+  // transition) and no jump back to the top, so the buttons stay under the finger.
+  const inPlace = { resetScroll: false, viewTransition: false } as Record<string, unknown>;
   return (
-    <Link replace to={pack ? `${path}${path.includes('?') ? '&' : '?'}pack=${pack}` : path} className={className}>
+    <Link replace {...inPlace} to={pack ? `${path}${path.includes('?') ? '&' : '?'}pack=${pack}` : path} className={className}>
       {children}
     </Link>
   );
