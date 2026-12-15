@@ -249,6 +249,8 @@
   "games.qb_multi_count": "عدد الفئات",
   "games.qb_multi_add_all": "أضف الكل للسلة",
   "games.qb_region": "بلد الحساب",
+  "games.qb_region_short": "البلد.",
+  "games.qb_region_ask": "وين حسابك؟",
   "games.qb_region_warn": "لازم يطابق بلد حسابك، وإلا ما يشتغل الكود.",
   "games.qb_region_empty": "ما فيه بطاقات لهذا البلد حاليًا.",
   "games.ids_saved": "آيدياتك المحفوظة",

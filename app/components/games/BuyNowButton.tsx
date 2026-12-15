@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { missingRequired, readFilledForm, type RequiredSource } from '../../lib/buyNow';
+import { BagIcon, BoltIcon } from './BuyIcons';
 
 // The SDK's form.submit returns the operation's result, unlike onSubmit, which
 // starts it and returns immediately. The engine types expose only onSubmit.
@@ -110,6 +111,7 @@ export function BuyNowButton({
           aria-describedby={blocked ? 'owq-buynow-hint' : undefined}
           onClick={() => void buy()}
         >
+          {sticky && <BoltIcon />}
           {sticky ? t('games.qb_add_and_pay', 'أضف وادفع') : t('games.qb_buy_now', 'اشترِ الآن')}
         </button>
         {sticky && (
@@ -119,6 +121,7 @@ export function BuyNowButton({
             disabled={blocked || busy || unavailable}
             onClick={() => void buy(false)}
           >
+            <BagIcon />
             {t('games.qb_add_to_cart', 'أضف للسلة')}
           </button>
         )}

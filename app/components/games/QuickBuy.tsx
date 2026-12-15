@@ -34,6 +34,7 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
 import { fulfilmentOf, optionPacks, productProfile, type Fulfilment, type ProductProfile } from '../../lib/productProfile';
 import { readFilledForm } from '../../lib/buyNow';
+import { BagIcon, BoltIcon } from './BuyIcons';
 
 /** 8 pages of 15: more amounts than any category sells. */
 const MAX_PAGES = 8;
@@ -413,7 +414,11 @@ export function QuickBuy({
     <section className="owq-card" aria-labelledby="owq-region">
       <h2 id="owq-region" className="owq-step">
         <i className="owq-step__n" aria-hidden="true">1</i>
-        {t('games.qb_region', 'بلد الحساب')}
+        {embedded ? (
+          <>
+            {t('games.qb_region_short', 'البلد.')} <span className="owq-step__ask">{t('games.qb_region_ask', 'وين حسابك؟')}</span>
+          </>
+        ) : t('games.qb_region', 'بلد الحساب')}
       </h2>
       <div className="owq-regions">
         {sections.map((c) => {
@@ -431,7 +436,7 @@ export function QuickBuy({
                 setFolded(false);
               }}
             >
-              <span aria-hidden="true">{regionFlag(c.name)}</span>
+              <span className="owq-regions__flag" aria-hidden="true">{regionFlag(c.name)}</span>
               {c.name}
             </button>
           );
@@ -947,7 +952,7 @@ export function QuickBuy({
             />
           </section>
         )}
-        {showPanel && !multi && !loadingPacks && <section className="owq-card owq-panel" ref={panel} aria-labelledby="owq-buy">
+        {showPanel && !multi && !loadingPacks && <section className={`owq-card owq-panel${allSoldOut ? ' owq-panel--out' : ''}`} ref={panel} aria-labelledby="owq-buy">
           <h2 id="owq-buy" className="owq-step">
             <i className="owq-step__n" aria-hidden="true">
               {(installTab && cashTab ? 3 : 2) + step}
@@ -1080,8 +1085,8 @@ export function QuickBuy({
             </div>
           </div>
           <div className="qbp__guide-actions">
-            <button type="button" disabled>{t('games.qb_add_and_pay', 'أضف وادفع')}</button>
-            <button type="button" disabled>{t('games.qb_add_to_cart', 'أضف للسلة')}</button>
+            <button type="button" disabled><BoltIcon />{t('games.qb_add_and_pay', 'أضف وادفع')}</button>
+            <button type="button" disabled><BagIcon />{t('games.qb_add_to_cart', 'أضف للسلة')}</button>
           </div>
         </aside>
       )}

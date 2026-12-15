@@ -561,3 +561,280 @@ html body .owr-app:has(.qbp) {
     font-weight: 500;
   }
 }
+
+/* Country step (cards sold per country): boxes like the packs under it, no flag
+   (Windows draws a flag emoji as the letters «SA»). */
+#{$qp} .owq--embedded {
+  .owq-card > .owq-step {
+    padding: 14px 16px 10px;
+  }
+
+  .owq-panel > .owq-step {
+    padding: 0 0 10px;
+  }
+
+  .owq-regions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 2px 12px 12px;
+  }
+
+  .owq-regions__item {
+    justify-content: center;
+    min-block-size: 52px;
+    padding: 0 8px;
+    border: 1px solid #e1dfea;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--qp-text);
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .owq-regions__item[aria-pressed='true'] {
+    border: 2px solid var(--qp-ink);
+    background: #f7f6fc;
+    color: var(--qp-text);
+  }
+
+  .owq-regions__flag {
+    display: none;
+  }
+
+  .owq-regions__warn {
+    margin: 0;
+    padding: 0 16px 14px;
+    color: var(--qp-muted);
+    font-size: 12.5px;
+  }
+
+  /* Payment: Abady's 62px cards, the icon square at the start and one line under
+     the name; the border says which one is on. */
+  .owq-pay {
+    gap: 7px;
+    margin: 0;
+    padding: 2px 12px 14px;
+  }
+
+  .owq-pay__item {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    gap: 0 7px;
+    min-block-size: 62px;
+    padding: 9px 8px;
+    border-radius: 16px;
+    text-align: start;
+
+    &::after {
+      display: none;
+    }
+
+    strong {
+      grid-column: 2;
+      font-size: 15.5px;
+      line-height: 1.25;
+    }
+
+    > span:not(.owq-pay__icon) {
+      grid-column: 2;
+      color: var(--qp-muted);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &.is-active {
+      background: #f7f6fc;
+    }
+  }
+
+  .owq-pay__icon {
+    display: grid;
+    grid-row: 1 / span 2;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 9px;
+    background: #eceaf6;
+    color: var(--qp-ink);
+  }
+
+  .owq-pay__icon--card {
+    background: #ffc72c;
+  }
+
+  /* Every pack sold out: the notice alone, with no order to complete. */
+  .owq-panel--out > .owq-step,
+  .owq-panel--out > .owq-summary {
+    display: none;
+  }
+
+  .owq-panel--out > .owq-confirm {
+    display: block;
+    margin: 0;
+  }
+
+  /* Abady's buttons: the icon sits before the label. */
+  .owq-buynow__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+
+  .owq-buyicon {
+    flex: none;
+  }
+}
+
+/* From tablets up, as on Abady: the gold card and its steps are one 700px card in
+   the middle of the page. */
+@media (min-width: 768px) {
+  #{$qp} .owq--embedded {
+    max-inline-size: 700px;
+    margin-inline: auto;
+    border: 1px solid rgb(34 34 34 / 0.09);
+    border-radius: 20px;
+    background: #fff;
+
+    > .owq-hero {
+      max-inline-size: none;
+    }
+
+    .owq-layout {
+      display: block;
+      max-inline-size: none;
+      margin: 0;
+    }
+
+    .owq-card {
+      margin: 0;
+      border: 0;
+      border-radius: 20px;
+      background: none;
+      box-shadow: none;
+    }
+
+    .owq-card + .owq-card {
+      border-block-start: 1px solid #efedf5;
+      border-radius: 0;
+    }
+
+    .owq-picked {
+      border-block-end: 0;
+    }
+  }
+}
+
+/* Choosing a game: search, chips and grid share the same 700px, eight games to a row. */
+@media (min-width: 768px) {
+  #{$qp}.qbp--browse {
+    max-inline-size: 720px !important; /* the signature skin forces 1440px on .container */
+    margin-inline: auto;
+  }
+
+  #{$qp} .qbp__grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px 4px;
+  }
+
+  #{$qp} .qbp__icon {
+    inline-size: 60px;
+    block-size: 60px;
+  }
+}
+
+#{$qp} .qbp__guide-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Desktop: the bar before a choice, as tall and wide as the order bar after it. */
+@media (min-width: 1024px) {
+  #{$qp} {
+    .qbp__guide {
+      max-inline-size: 720px;
+      border-radius: 22px;
+    }
+
+    .qbp__guide-actions > button {
+      block-size: 46px;
+      font-size: 14px;
+      font-weight: 700;
+
+      &:first-child {
+        font-size: 15px;
+        font-weight: 800;
+      }
+    }
+
+    .owq--embedded > .owq-hero .owq-sections__item {
+      font-size: 13.5px;
+    }
+
+    .owq--embedded .owq-buynow__btn--cart {
+      flex: none;
+      min-inline-size: 127px;
+    }
+
+    .qbp__guide-actions > button:last-child {
+      min-inline-size: 127px;
+    }
+  }
+}
+
+/* Desktop: the order bar is pinned under the card, 720px wide, with the pack and its
+   price; the panel does not repeat them. */
+@media (min-width: 1024px) {
+  #{$qp} .owq--embedded {
+    .owq-panel:not(.owq-multi *) > .owq-summary,
+    .owq-confirm__total {
+      display: none;
+    }
+
+    .owq-buynow--sticky {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: calc(var(--twilight-bottom-inset, var(--ow-bottom-alert, 0px)) + 16px);
+      inline-size: min(720px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 10px 12px;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 0 0 1px #eceaf3, 0 -6px 24px rgb(32 23 71 / 0.08);
+    }
+
+    .owq-buynow--sticky .owq-buynow__summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .owq-buynow--sticky .owq-buynow__thumb {
+      display: block;
+      inline-size: 44px;
+      block-size: 44px;
+      border-radius: 12px;
+    }
+
+    .owq-buynow--sticky .owq-buynow__what {
+      flex: 1;
+      text-align: start;
+    }
+  }
+
+  #{$qp}:has(.owq-buynow--sticky) {
+    padding-block-end: calc(170px + var(--twilight-bottom-inset, var(--ow-bottom-alert, 0px)));
+  }
+}

@@ -16,6 +16,7 @@ import { isStoreTree } from '../../lib/categoryTree';
 import { localText } from '../../lib/localText';
 import { useStorePath } from '../../hooks/useStorePath';
 import { QuickBuy, isQuickBuyListing } from './QuickBuy';
+import { BagIcon, BoltIcon } from './BuyIcons';
 
 const ALL = '__all';
 
@@ -223,8 +224,8 @@ export function QuickBuyPage() {
             </div>
           </div>
           <div className="qbp__guide-actions">
-            <button type="button" disabled>{t('games.qb_add_and_pay', 'أضف وادفع')}</button>
-            <button type="button" disabled>{t('games.qb_add_to_cart', 'أضف للسلة')}</button>
+            <button type="button" disabled><BoltIcon />{t('games.qb_add_and_pay', 'أضف وادفع')}</button>
+            <button type="button" disabled><BagIcon />{t('games.qb_add_to_cart', 'أضف للسلة')}</button>
           </div>
         </aside>
       )}
