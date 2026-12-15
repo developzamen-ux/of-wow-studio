@@ -117,6 +117,15 @@ describe('buildPackGrid', () => {
     expect(grid?.named.map((p) => p.id)).toEqual(['d']);
   });
 
+  it('counts a bare size («325») in the unit of its neighbours', () => {
+    const grid = buildPackGrid([pack('a', '70 شدة ببجي', 10), pack('b', '325', 29.99), pack('c', '180 شدة ببجي', 19.99)]);
+    expect(grid?.sized.map((p) => [p.amount, p.unit])).toEqual([
+      [70, 'شدة ببجي'],
+      [180, 'شدة ببجي'],
+      [325, 'شدة ببجي'],
+    ]);
+  });
+
   it('gives no grid when the sizes are not one unit', () => {
     expect(buildPackGrid([pack('a', '100 ماسة', 5), pack('b', '50 دولار', 9), pack('c', '20 بطاقة', 3)])).toBeUndefined();
   });

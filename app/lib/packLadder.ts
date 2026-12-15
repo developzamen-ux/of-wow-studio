@@ -153,7 +153,10 @@ export function buildPackGrid(packs: readonly PackInput[]): { sized: LadderPack[
     else named.push({ id: p.id, name: p.name, price: p.price, was, out: p.out });
   }
   if (sized.length < 3) return undefined;
-  const unit = sharedWords(sized.map((r) => r.unit));
+  // A bare size («325») is the same unit as its neighbours («70 شدة ببجي»): only the
+  // sizes that name a unit must share it.
+  const namedUnits = sized.map((r) => r.unit).filter(Boolean);
+  const unit = namedUnits.length ? sharedWords(namedUnits) : '';
   if (unit === undefined) return undefined;
   return { sized: sized.map((r) => ({ ...r, unit })).sort((a, b) => a.amount - b.amount), named };
 }

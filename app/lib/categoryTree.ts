@@ -58,6 +58,8 @@ const INSTALLMENT_WORD = /(?:^|[\s\-–—|/])(?:تقسيط|بالتقسيط|[ا
 const CATCH_ALL = new Set(['جميع المنتجات', 'كل المنتجات', 'كافة المنتجات', 'all products']);
 const isCatchAll = (name: string) => CATCH_ALL.has(name.replace(/\s+/g, ' ').trim().toLowerCase());
 const PART_WAY = /\s+[-–—|]\s+/;
+/** The one part of a game the merchant did not split (iTunes, Sawa Play): sold as cards, as Abady labels it. */
+export const DEFAULT_PART = 'بطاقات';
 
 const nameOf = (c: GroupableCategory) => String(c.name ?? '').trim();
 const kids = (c: GroupableCategory) => c.sub_categories ?? [];
@@ -126,6 +128,9 @@ export function readStoreTree(
           else parts.push({ label: part, ways: [w] });
         }
       }
+      // A game with no parts of its own (cards, or cards by country) is one part, «بطاقات»,
+      // on the game's own page: its tab, and the «بطاقات | تقسيط» switch once it has a twin.
+      if (!parts.length) parts.push({ label: DEFAULT_PART, ways: [{ id, label: DEFAULT_PART, url: toPath(game.url) }] });
       const image = imageOf(game) ?? parts.flatMap((p) => p.ways).find((w) => w.image)?.image;
       games.push({ id, name, url: toPath(game.url), ...(image ? { image } : {}), section: sectionName, parts, byRegion });
     }
@@ -141,9 +146,6 @@ export function readStoreTree(
     game.installment = { id, name: nameOf(c), url: toPath(c.url), section, ...(image ? { image } : {}) };
     const twinParts = kids(c);
     if (!twinParts.length) {
-      if (!game.parts.length && !game.byRegion) {
-        game.parts.push({ label: game.name, ways: [{ id: game.id, label: game.name, url: game.url }] });
-      }
       const part = game.parts.length === 1 ? game.parts[0] : undefined;
       if (part) part.installment = { id, label: 'تقسيط', url: toPath(c.url) };
       continue;

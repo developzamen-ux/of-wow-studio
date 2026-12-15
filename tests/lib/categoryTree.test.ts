@@ -61,10 +61,14 @@ describe('store tree', () => {
     ]);
     const ludo = tree.games.find((g) => g.name === 'يلا لودو')!;
     expect(ludo.parts.map((p) => [p.label, p.installment?.id])).toEqual([['ماس', '511'], ['ذهب', '512']]);
-    // A game with no parts: the game itself is its one part, paired with its twin.
+    // A game with no parts is one part, «بطاقات», on its own page, paired with its twin.
     const genshin = tree.games.find((g) => g.name === 'قنشن امباكت')!;
-    expect(genshin.parts).toEqual([{ label: 'قنشن امباكت', ways: [{ id: '12', label: 'قنشن امباكت', url: '/c12' }], installment: { id: '52', label: 'تقسيط', url: '/c52' } }]);
-    expect(tree.games.find((g) => g.name === 'ايتونز')?.byRegion).toBe(true);
+    expect(genshin.parts).toEqual([{ label: 'بطاقات', ways: [{ id: '12', label: 'بطاقات', url: '/c12' }], installment: { id: '52', label: 'تقسيط', url: '/c52' } }]);
+    // Cards by country and games with nothing under them are «بطاقات» too.
+    const itunes = tree.games.find((g) => g.name === 'ايتونز')!;
+    expect(itunes.byRegion).toBe(true);
+    expect(itunes.parts).toEqual([{ label: 'بطاقات', ways: [{ id: '20', label: 'بطاقات', url: '/c20' }] }]);
+    expect(tree.games.find((g) => g.name === 'روبلكس')?.parts.map((p) => p.label)).toEqual(['بطاقات']);
   });
 
   it('gives quick-buy groups per part, with the ways as tabs and the installment switch', () => {
@@ -74,7 +78,7 @@ describe('store tree', () => {
       ['ببجي', ['شعبية'], '502'],
       ['يلا لودو', ['ماس'], '511'],
       ['يلا لودو', ['ذهب'], '512'],
-      ['قنشن امباكت', ['قنشن امباكت'], '52'],
+      ['قنشن امباكت', ['بطاقات'], '52'],
     ]);
     // The tree speaks over stale `buy_ways` rows.
     expect(buildQuickBuyGroups(STORE, [{ group: 'x', category: ['101'] }, { group: 'x', category: ['104'] }])).toEqual(groups);
