@@ -8,7 +8,7 @@
    The palette itself (`--sg-*`, `--color-primary`) comes from ThemeLayout.
    ========================================================================= */
 
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   --ow-ink: var(--sg-text);
   --ow-violet: var(--sg-ink);
   --ow-violet-2: var(--sg-ink);
@@ -779,7 +779,7 @@ html:not(.dark) .owr-app.ow-sig {
 }
 
 /* ---- A game's packs page (Quick Buy / pack ladder) ----------------------- */
-html:not(.dark) .owr-app.ow-sig .owq {
+html .owr-app.ow-sig .owq {
   --owq-ink: var(--sg-text);
   --owq-violet: var(--sg-ink);
   --owq-gold: var(--sg-gold);
@@ -1189,7 +1189,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
 }
 
 /* The design's display face: headings, the store name and every figure. */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   :is(h1, h2, h3, .ow-heading, .owr-brand-text, .owh__title, .owq-hero__title, .owq-step, .owg__head h2,
     .s-testimonials__title, .owl-deal__amount, .owl-deal__price, .owl-screen__amount strong, .owl-screen__price,
     .owl-ruler__ticks li, .owq-step__n, .price-bump__now, .owr-cart__count, .owg__head span) {
@@ -1198,7 +1198,7 @@ html:not(.dark) .owr-app.ow-sig {
 }
 
 /* ---- The design's three banners (HeroBanner in the signature look) -------- */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   .owh__slide--sig {
     display: block;
     min-block-size: 204px;
@@ -1419,7 +1419,7 @@ html:not(.dark) .owr-app.ow-sig {
 
 /* ---- Reviews carousel, as the design: a swipe row of 260px cards on the page,
    the next one peeking, no «view all», no arrows or dots. ------------------ */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   :is(.s-block--custom-testimonials, .s-block--auto-reviews, .s-block--testimonial) {
     background: transparent !important;
   }
@@ -1466,13 +1466,13 @@ html:not(.dark) .owr-app.ow-sig {
 
 /* One reviews section, as in the design: when the store's real Salla reviews show,
    the hand-written testimonials block (often still the demo text) gives way. */
-html:not(.dark) .owr-app.ow-sig:has(.s-block--auto-reviews .testimonial-card) .s-block--custom-testimonials {
+html .owr-app.ow-sig:has(.s-block--auto-reviews .testimonial-card) .s-block--custom-testimonials {
   display: none;
 }
 
 /* Banner 1 on any width: the copy keeps the start half, the mark the end half,
    and the copy draws over the art so nothing can cover the title. */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   .owh__slide--sig {
     container-type: inline-size;
   }
@@ -1524,7 +1524,7 @@ html:not(.dark) .owr-app.ow-sig {
 
 /* Narrow phones (under ~360px): the banner copy scales with its card, the button
    stays on one line, and the header brand gives way so the actions never clip. */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   .owh-sig__copy {
     padding: clamp(16px, 6cqi, 22px) clamp(14px, 5.5cqi, 20px);
 
@@ -1572,7 +1572,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 }
 
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   .site-header__bar-inner > .site-header__brand {
     flex: 0 1 auto !important;
     overflow: hidden;
@@ -1595,7 +1595,7 @@ html:not(.dark) .owr-app.ow-sig {
 }
 
 /* Banners 2 and 3: the art keeps to the end 40% of the card so it never reaches the copy. */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   .owh__slide--sig2 .owh-sig__copy,
   .owh__slide--sig3 .owh-sig__copy {
     max-inline-size: 57%;
@@ -1622,7 +1622,7 @@ html:not(.dark) .owr-app.ow-sig {
 
 /* Bottom bar cart count, as the design's: a gold pill with the night ring, on the
    bag's top corner, clear of the bag. */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   .mobile-bottom-bar__item--cart .mobile-bottom-bar__icon {
     position: relative;
   }
@@ -1655,7 +1655,7 @@ html:not(.dark) .owr-app.ow-sig {
 }
 
 /* The name and its line show beside the mark at every width, not only on phones. */
-html:not(.dark) .owr-app.ow-sig {
+html .owr-app.ow-sig {
   .site-header__brand {
     display: flex !important;
     align-items: center;
@@ -1697,14 +1697,14 @@ html:not(.dark) .owr-app.ow-sig {
 /* Desktop: the band spans the screen but its row lines up with the page's container
    (logo over the banner's edge, the cart over its other edge), not the screen edges. */
 @media (min-width: 1024px) {
-  html:not(.dark) .owr-app.ow-sig .site-header__bar-inner {
+  html .owr-app.ow-sig .site-header__bar-inner {
     max-inline-size: 1280px !important;
     margin-inline: auto !important;
     padding-inline: 10px !important;
   }
 
   /* The actions sat 30px in from the row's end; they now meet the banner's edge. */
-  html:not(.dark) .owr-app.ow-sig .site-header__actions {
+  html .owr-app.ow-sig .site-header__actions {
     margin-inline-end: 0 !important;
   }
 }
@@ -1713,7 +1713,7 @@ html:not(.dark) .owr-app.ow-sig {
    empty margin on each side, and the home grows with it: bigger game tiles and a
    taller banner. The header row keeps lining up with the page. */
 @media (min-width: 1500px) {
-  html:not(.dark) .owr-app.ow-sig {
+  html .owr-app.ow-sig {
     .container,
     .site-header__bar-inner {
       max-inline-size: 1440px !important;
@@ -1759,7 +1759,7 @@ html:not(.dark) .owr-app.ow-sig {
 }
 
 /* The press that matters most deepens into the identity's second ink. */
-html:not(.dark) .owr-app.ow-sig .owq-buynow__btn:not(.owq-buynow__btn--cart) {
+html .owr-app.ow-sig .owq-buynow__btn:not(.owq-buynow__btn--cart) {
   background: linear-gradient(135deg, var(--sg-ink-2, var(--sg-ink)), var(--sg-ink)) !important;
   box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--sg-ink) 70%, transparent) !important;
 }

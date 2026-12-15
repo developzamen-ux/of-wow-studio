@@ -89,7 +89,7 @@ $bolt-violet: color-mix(in oklab, var(--az-ink) 85.8%, white);
 }
 
 /* ---- Pack page: the bar (phones) and the hero card (wide screens) ------- */
-html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
+html body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
   .owq-topbar {
     overflow: hidden;
     background: var(--az-ink);
@@ -116,13 +116,13 @@ html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
 
 @media (max-width: 767px) {
   /* On phones the hero sits inside the bar, which already carries the V. */
-  html:not(.dark) body .owr-app.owr-app.owr-app .owq .ow-bolt--hero {
+  html body .owr-app.owr-app.owr-app .owq .ow-bolt--hero {
     display: none;
   }
 }
 
 @media (min-width: 768px) {
-  html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) .owq-hero {
+  html body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) .owq-hero {
     background: radial-gradient(70% 160% at 100% 0%, $bolt-violet 0%, color-mix(in srgb, var(--az-ink) 0%, transparent) 62%), $bolt-ink;
     box-shadow: 0 18px 40px color-mix(in srgb, var(--az-ink) 30%, transparent);
 

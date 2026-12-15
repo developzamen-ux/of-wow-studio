@@ -1,0 +1,257 @@
+@import '../01-settings/dark-root';
+
+/* =========================================================================
+   Azhal at night: the same signature look, in night colours.
+   Not a second design: every block, chip and card keeps its shape; only the
+   palette turns. Charcoal with a violet cast for the page, one step lighter for
+   cards, hairlines that read as light on dark, the royal violet lifted a shade so
+   it glows rather than sinks, and gold kept for value as by day.
+   ========================================================================= */
+
+@include dark-root {
+  body .owr-app.ow-sig {
+    --n-page: #100e16;
+    --n-card: #1a1722;
+    --n-raised: #231f2e;
+    --n-line: #2e2840;
+    --n-line-soft: #241f31;
+    --n-text: #eeebf6;
+    --n-muted: #a7a0bc;
+
+    --sg-page: var(--n-page);
+    --sg-text: var(--n-text);
+    --sg-muted: var(--n-muted);
+    --sg-line: var(--n-line);
+    --sg-line-soft: var(--n-line-soft);
+    --sg-tint: var(--n-raised);
+    --sg-night: #0a0910;
+    --sg-ink: #2c2639;
+    --sg-ink-2: #3a3250;
+    --color-title: var(--n-text);
+    /* Ink becomes the night's text; violet one step brighter, still 4.6:1 under white. */
+    --az-ink: var(--n-text);
+    --hp-ink: var(--n-text);
+    --qp-text: var(--n-text);
+    --qp-muted: var(--n-muted);
+    --qp-line: var(--n-line);
+    --az-accent: #7a5cec;
+    --az-accent-hi: #b6a3f7;
+    --az-accent-lo: #c9bbfa;
+    --gx-accent: #7a5cec;
+    --sg-lift: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 26px -14px rgb(0 0 0 / 0.7);
+
+    background: var(--n-page);
+    color: var(--n-text);
+  }
+}
+
+/* ---- Surfaces that were white by day ---- */
+@include dark-root {
+  body .owr-app.ow-sig {
+    .mobile-bottom-bar__inner,
+    .testimonial-card,
+    .owi__card {
+      background: var(--n-card) !important;
+      border-color: var(--n-line) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 24px -16px rgb(0 0 0 / 0.8) !important;
+      color: var(--n-text);
+    }
+
+    .owg__name,
+    .owg__chips > button,
+    .testimonial-card__name {
+      color: var(--n-text) !important;
+    }
+
+    /* Section gems sit as tinted glass on the night, not as pastel tiles. */
+    .owg .owg__chips > button:not(:first-child):not([aria-pressed='true']) > i {
+      background: color-mix(in srgb, var(--az-accent) 20%, var(--n-card)) !important;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--az-accent) 40%, transparent) !important;
+    }
+  }
+}
+
+/* ---- The dark bands keep their night: header and banners were painted with the ink,
+   which at night is the text colour. ---- */
+@include dark-root {
+  body .owr-app.ow-sig {
+    .site-header__bar:is([class]),
+    .site-header__bar.is-scrolled:is([class]) {
+      background:
+        radial-gradient(circle at 2px 2px, rgb(207 194 247 / 0.12) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
+        radial-gradient(120% 95% at 100% 0%, #2d2350 0%, transparent 62%),
+        #0a0910 !important;
+      box-shadow: inset 0 -1px 0 var(--n-line-soft) !important;
+    }
+
+    .owh__slide.owh__slide--sig {
+      background:
+        radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--az-accent) 30%, transparent) 0%, transparent 60%),
+        var(--n-card) !important;
+      box-shadow: inset 0 0 0 1px var(--n-line), 0 14px 30px -18px rgb(0 0 0 / 0.9) !important;
+    }
+
+    /* The installment band: gold glass on the night instead of a cream slab. */
+    .owi__band {
+      background: color-mix(in srgb, var(--sg-gold) 9%, var(--n-card)) !important;
+      border-color: color-mix(in srgb, var(--sg-gold) 30%, transparent) !important;
+    }
+
+    .owi__sub {
+      color: var(--sg-gold) !important;
+    }
+
+    .owi__media {
+      background: var(--n-raised) !important;
+    }
+  }
+}
+
+/* ---- Bottom bar: the active tab lit in violet glass, labels readable ---- */
+@include dark-root {
+  body .owr-app.ow-sig {
+    .mobile-bottom-bar__item { color: var(--n-muted) !important; }
+    .mobile-bottom-bar__item.is-active { color: var(--n-text) !important; }
+    .mobile-bottom-bar__item.is-active:not(.mobile-bottom-bar__item--quick) .mobile-bottom-bar__icon {
+      background: color-mix(in srgb, var(--az-accent) 26%, var(--n-card)) !important;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--az-accent) 45%, transparent) !important;
+      color: #fff !important;
+    }
+  }
+}
+
+/* ---- Game page and quick buy ---- */
+@include dark-root {
+  body .owr-app.ow-sig {
+    .owq-topbar {
+      background:
+        radial-gradient(120% 95% at 100% 0%, #2d2350 0%, transparent 62%),
+        #0a0910 !important;
+    }
+
+    .owq-layout,
+    .owq--embedded {
+      background: var(--n-card) !important;
+      border-color: var(--n-line) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
+    }
+
+    /* Game parts: hairline glass; the picked one a light pill with night ink. */
+    .owq-sections__item,
+    .ow-strip__arrow {
+      background: var(--n-raised) !important;
+      border-color: var(--n-line) !important;
+      box-shadow: none !important;
+      color: var(--n-text) !important;
+    }
+    .owq-sections__item.is-active,
+    .owq-sections [aria-current] {
+      background: var(--n-text) !important;
+      border-color: var(--n-text) !important;
+      color: var(--n-page) !important;
+    }
+
+    /* Ways and payment cards. */
+    .owq-tabs__item:not(.is-active),
+    .owq-pay__item {
+      background: var(--n-raised) !important;
+      border-color: var(--n-line) !important;
+      color: var(--n-text) !important;
+    }
+    .owq-pay__item.is-active {
+      background: color-mix(in srgb, var(--az-accent) 14%, var(--n-card)) !important;
+      border-color: var(--az-accent-hi) !important;
+    }
+    .owq-tabs__item:not(.is-active) .owq-tabs__icon,
+    .owq-pay__item:not(.owq-pay__icon--card) .owq-pay__icon:not(.owq-pay__icon--card) {
+      background: var(--n-card) !important;
+      color: var(--n-text) !important;
+    }
+    .owq-tabs__item small,
+    .owq-pay__item small {
+      color: var(--n-muted) !important;
+    }
+
+    /* Pack tiles: night glass; rarity glows in its own colour. */
+    .owp__pack.owp__pack.owp__pack.owp__pack:not([aria-pressed='true']):not(:disabled):not([data-rarity='rare']):not([data-rarity='epic']):not([data-rarity='legendary']) {
+      border-color: var(--n-line) !important;
+      background: linear-gradient(180deg, var(--n-raised) 0%, var(--n-card) 100%) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 6px 14px -10px rgb(0 0 0 / 0.9) !important;
+      color: var(--n-text);
+    }
+    .owp__pack.owp__pack.owp__pack[data-rarity]:is([data-rarity='rare'], [data-rarity='epic'], [data-rarity='legendary']):not([aria-pressed='true']):not(:disabled) {
+      border-color: color-mix(in srgb, var(--r-line) 70%, transparent) !important;
+      background: linear-gradient(to top, color-mix(in srgb, var(--r-line) 22%, var(--n-card)) 0%, var(--n-card) 70%) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 6px 16px -10px color-mix(in srgb, var(--r-line) 60%, transparent) !important;
+    }
+    .owp__pack[data-rarity]:is([data-rarity='rare'], [data-rarity='epic'], [data-rarity='legendary']) .owp__price {
+      color: var(--r-line) !important;
+    }
+    .owp__pack.owp__pack.owp__pack[aria-pressed='true'] {
+      border-color: var(--az-accent-hi) !important;
+      background: color-mix(in srgb, var(--az-accent) 18%, var(--n-card)) !important;
+      box-shadow: 0 0 0 1px var(--az-accent-hi), 0 8px 20px -10px color-mix(in srgb, var(--az-accent) 70%, transparent) !important;
+    }
+    .owp__amount,
+    .owp__name {
+      color: var(--n-text) !important;
+    }
+    .owp__price {
+      color: var(--n-muted);
+    }
+    .owp__tag--top {
+      background: #0a0910 !important;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-gold) 45%, transparent);
+    }
+  }
+}
+
+/* ---- Quick buy, and the buy bar ---- */
+@include dark-root {
+  body .owr-app.ow-sig {
+    .owq--embedded > .owq-hero {
+      background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--az-accent) 45%, transparent) 0%, transparent 58%),
+        #0a0910 !important;
+      box-shadow: inset 0 0 0 1px var(--n-line), 0 14px 30px -16px rgb(0 0 0 / 0.9) !important;
+    }
+    .owq--embedded .owq-hero__change {
+      background: var(--n-text) !important;
+      color: var(--n-page) !important;
+    }
+
+    .owq-card,
+    .qbp__guide {
+      background: var(--n-card) !important;
+      border-color: var(--n-line) !important;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
+      color: var(--n-text);
+    }
+    .owq-multi-toggle {
+      background: var(--n-raised) !important;
+      border-color: var(--n-line) !important;
+      color: var(--n-text) !important;
+    }
+  }
+
+  /* The buy bar lives outside the app root. Buy now in violet; cart as night glass. */
+  body:has(.owr-app.ow-sig) .sticky-product-bar {
+    background: var(--n-card, #1a1722) !important;
+    border-color: #2e2840 !important;
+    box-shadow: 0 -10px 24px -12px rgb(0 0 0 / 0.8) !important;
+  }
+  body:has(.owr-app.ow-sig) .sticky-product-bar .s-fast-checkout-button.s-fast-checkout-button {
+    background: #7a5cec !important;
+    border-color: #7a5cec !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px -8px rgb(122 92 236 / 0.7) !important;
+  }
+  body:has(.owr-app.ow-sig) .sticky-product-bar :is(.s-button-primary, .s-quantity-input-button) {
+    background: #231f2e !important;
+    border-color: #2e2840 !important;
+    color: #eeebf6 !important;
+  }
+  body:has(.owr-app.ow-sig) .sticky-product-bar :is(.s-button-primary, .s-fast-checkout-button) * {
+    color: inherit !important;
+  }
+}

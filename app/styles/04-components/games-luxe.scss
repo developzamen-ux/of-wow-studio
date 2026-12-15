@@ -12,7 +12,7 @@
    Here the brand is lifted toward light instead, so it glows on black.
    ========================================================================= */
 
-@include dark-root {
+@include dark-root-legacy {
   --px-brand: var(--theme-brand, var(--color-primary));
   --px-glow: color-mix(in oklab, var(--px-brand) 62%, white);
   --px-cool: color-mix(in oklab, var(--px-glow) 72%, color-mix(in oklab, var(--az-ink) 45.4%, white));
@@ -1109,7 +1109,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @include dark-root {
+  @include dark-root-legacy {
     .owg__tile:hover .owg__icon,
     .qbp__tile:hover .qbp__icon,
     .owh__cta:hover,

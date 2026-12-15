@@ -144,6 +144,15 @@ describe('buildPackGrid', () => {
     expect(grid.named.map((p) => p.id)).toEqual(['c', 'e']);
   });
 
+  it('puts a few packs that name the unit among many bare sizes in their place', () => {
+    const grid = buildPackGrid([
+      pack('a', '325', 29.99), pack('b', '660', 59.99), pack('c', '1,800', 149.99), pack('d', '3,850', 299.99),
+      pack('e', '70 شدة ببجي', 6.99), pack('f', '120 شدة ببجي', 9.98), pack('g', '180 شدة ببجي', 14.99),
+    ]);
+    expect(grid.sized.map((p) => p.amount)).toEqual([70, 120, 180, 325, 660, 1800, 3850]);
+    expect(grid.named).toEqual([]);
+  });
+
   it('keeps the names of two packs of one size that differ by more than the size', () => {
     const grid = buildPackGrid([
       pack('a', 'شعبية 10', 1), pack('b', 'شعبية 20', 2), pack('c', 'شعبية 30', 3),

@@ -5,7 +5,7 @@
    with a small gold «شراء سريع». Loaded last.
    ========================================================================= */
 
-$hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
+$hp: 'html body .owr-app.owr-app.owr-app';
 
 #{$hp} {
   --hp-ink: var(--az-ink);

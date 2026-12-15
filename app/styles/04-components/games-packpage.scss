@@ -401,7 +401,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
   }
 
-  html:not(.dark) body:has(.owq:not(.owq--embedded)) .sticky-product-bar.sticky-product-bar.sticky-product-bar {
+  html body:has(.owq:not(.owq--embedded)) .sticky-product-bar.sticky-product-bar.sticky-product-bar {
     .s-add-product-button-main {
       gap: 8px;
     }
@@ -443,7 +443,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
   }
 
-  html[dir='ltr']:not(.dark) body:has(.owq:not(.owq--embedded)) .sticky-product-bar.sticky-product-bar.sticky-product-bar salla-button .s-button-element {
+  html[dir='ltr'] body:has(.owq:not(.owq--embedded)) .sticky-product-bar.sticky-product-bar.sticky-product-bar salla-button .s-button-element {
     padding-inline: 16px 42px !important;
     background-position: left 14px center !important;
 
@@ -464,7 +464,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
 }
 
 @media (max-width: 767px) {
-  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+  html body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
     .owq-topbar {
       background: var(--az-ink);
 
@@ -563,8 +563,8 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
 }
 
 @media (max-width: 767px) {
-  [dir='ltr'] html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) .owq-form .s-product-options-option-label b:has(span)::after,
-  html[dir='ltr']:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) .owq-form .s-product-options-option-label b:has(span)::after {
+  [dir='ltr'] html body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) .owq-form .s-product-options-option-label b:has(span)::after,
+  html[dir='ltr'] body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) .owq-form .s-product-options-option-label b:has(span)::after {
     content: 'Required';
   }
 }
@@ -572,7 +572,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
 /* No extra words on the phone, as on Abady's: the hint under the ID label
    repeats the field's own placeholder, and «وين ألقى الآيدي؟» goes. */
 @media (max-width: 767px) {
-  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+  html body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
     .owq-idhelp,
     .owq-form .s-product-options-option-label small {
       display: none;
@@ -583,7 +583,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
 /* Pack tiles at Abady's size: 46px tall, the amount at 14px over a 10px
    price, 8px rows and 7px columns, 11px corners, a hairline grey border. */
 @media (max-width: 767px) {
-  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+  html body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
     .owp {
       gap: 8px 7px;
       padding-block-start: 8px;
@@ -669,7 +669,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
    price, 11px rows, 62px pay cards with a 28px icon, a 14px sheet edge.
    ========================================================================= */
 @media (max-width: 767px) {
-  html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
+  html body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
     .owq-layout {
       padding-inline: 14px;
     }

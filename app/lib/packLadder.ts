@@ -155,7 +155,10 @@ export function buildPackGrid(packs: readonly PackInput[]): { sized: LadderPack[
   // sizes that name a unit must share it.
   // Where most sizes are bare («10,000», «60,000»), one that says more is another thing.
   const worded = units.filter(Boolean);
-  const mostlyBare = units.length - worded.length > worded.length;
+  // …unless those that say more all say the same thing («70 شدة ببجي», «120 شدة ببجي»
+  // among «325», «660»): then that is the store's one unit, worded on a few only.
+  const oneWorded = worded.length >= 2 && worded.every((u) => unitKey(u) === unitKey(worded[0]));
+  const mostlyBare = !oneWorded && units.length - worded.length > worded.length;
   const shared = !worded.length ? '' : mostlyBare ? undefined : sharedWords(worded);
   let unit = shared;
   let fits = (own: string) => shared !== undefined || !own;

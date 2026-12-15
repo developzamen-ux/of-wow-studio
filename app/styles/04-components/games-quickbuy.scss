@@ -3288,7 +3288,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
    edges, grey 500 tile names, the bottom card at 12px with a 46px pay pill and
    a 128px outlined cart pill. */
 @media (max-width: 767px) {
-  html:not(.dark) body .qbp {
+  html body .qbp {
     padding-inline: 16px;
 
     .qbp__guide {

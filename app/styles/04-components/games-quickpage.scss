@@ -1040,3 +1040,12 @@ html body .owr-app .owp__pack[data-rarity]:is([data-rarity='rare'], [data-rarity
     inset 0 1px 0 rgb(255 255 255 / 0.9),
     0 4px 12px -6px color-mix(in srgb, var(--r-deep, var(--az-ink)) 35%, transparent) !important;
 }
+
+/* Quick buy: the page dots sit inside the card with room under them, and the page ends
+   with room for the pinned guide bar, so it never covers the payment cards. */
+html body .owr-app .owq--embedded .owq-card > .owp-pages {
+  margin-block: 6px 14px !important;
+}
+html body .owr-app .qbp:has(.qbp__guide) {
+  padding-block-end: 96px !important;
+}
