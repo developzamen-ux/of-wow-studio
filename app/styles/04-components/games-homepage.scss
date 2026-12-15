@@ -598,6 +598,13 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
         border-radius: 12px;
         object-fit: cover;
       }
+
+      /* The letter fills the 5:4 frame like a picture would. */
+      .owi__letter {
+        aspect-ratio: auto;
+        block-size: 100%;
+        border-radius: 12px;
+      }
     }
 
     .owi__providers,

@@ -11,6 +11,8 @@ describe('installment band with no cards picked', () => {
       { name: 'منتجات التقسيط', url: '/c5', image: img, sub_categories: [{ name: 'تقسيط شدات ببجي', url: '/c6', image: img }] },
       { name: 'شعبية ببجي اقساط', url: '/c7' },
     ]);
-    expect(cards.map((c) => c.url)).toEqual(['/c2', '/c3', '/c6']);
+    // One with no picture still gets its card (Salla's preview store has no pictures).
+    expect(cards.map((c) => c.url)).toEqual(['/c2', '/c3', '/c6', '/c7']);
+    expect(cards[3].image).toBeUndefined();
   });
 });

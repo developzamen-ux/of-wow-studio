@@ -45,14 +45,21 @@ export function installmentCards(
     const name = c.name?.trim() ?? '';
     const gathers = BARE_SECTION.test(name) && (c.sub_categories ?? []).length > 0;
     if (name && c.url && !gathers && readCategoryName(name).installment) {
+      // A category with no picture still makes a card: its name's letter stands in.
       const image = categoryImage(c.image);
-      if (image) cards.push({ image, title: name, url: toPath(c.url) });
+      cards.push({ ...(image ? { image } : {}), title: name, url: toPath(c.url) });
       return;
     }
     for (const child of c.sub_categories ?? []) visit(child);
   };
   for (const c of categories ?? []) visit(c);
   return cards;
+}
+
+/** The first letter of a card's game, past «تقسيط» / «اقساط» in its name. */
+function initialOf(title: string | undefined): string {
+  const name = (title ?? '').replace(/(?:^|\s)(?:ال)?(?:تقسيط|[اأ]قساط)(?=\s|$)/g, ' ').replace(/[-–|]/g, ' ').trim();
+  return (name || title || '').trim().charAt(0);
 }
 
 const HASHED = /\/category\/[^/?#]+\/?(?:[?#]|$)/;
@@ -89,7 +96,7 @@ export interface InstallmentRailProps {
  * The merchant picks the cards; with none picked (a theme just installed, or a block
  * added and left as is), or none of them usable any more (their categories deleted, no
  * picture), the store's categories named for installments are shown, so the band is
- * never an empty slot. A card linked to a category may leave its picture
+ * never an empty slot. A category with no picture shows its first letter instead. A card linked to a category may leave its picture
  * empty: the category's is used.
  */
 export const InstallmentRail = memo(function InstallmentRail({ data }: InstallmentRailProps) {
@@ -97,13 +104,13 @@ export const InstallmentRail = memo(function InstallmentRail({ data }: Installme
   /* A card with no picture of its own takes the picture of the category it links to. */
   const categories = useQuery(categoryApi.queries.list());
   const storePath = useStorePath();
-  const tiles = useGameTiles(categories.data as GroupableCategory[] | undefined, { withImageOnly: true });
+  const tiles = useGameTiles(categories.data as GroupableCategory[] | undefined);
   const { cards, picked } = useMemo(() => {
     const store = (categories.data ?? []) as StoreCategory[];
     const art = categoryArt(categories.data);
     const chosen = (data.items ?? [])
       .map((c) => (c.image ? c : { ...c, image: art.get(linkKey(blockLinkUrl(c)) ?? '') }))
-      .filter((c) => c.image && !(store.length && isDeadCard(c, store)));
+      .filter((c) => (c.image || c.title) && !(store.length && isDeadCard(c, store)));
     if (chosen.length) return { cards: chosen, picked: true };
     // A store laid out as a tree: the games under its «تقسيط» chip, opening the same pages.
     const twins = tiles
@@ -136,7 +143,15 @@ export const InstallmentRail = memo(function InstallmentRail({ data }: Installme
             const inner = (
               <>
                 <span className="owi__media">
-                  <Image src={c.image} alt="" aspectRatio="1/1" sizes="(min-width: 768px) 260px, 44vw" srcSetWidths={[320, 520]} />
+                  {c.image ? (
+                    <Image src={c.image} alt="" aspectRatio="1/1" sizes="(min-width: 768px) 260px, 44vw" srcSetWidths={[320, 520]} />
+                  ) : (
+                    // A category the merchant left without a picture (Salla's preview
+                    // store has none): its first letter on the store's colour.
+                    <b className="owi__letter" aria-hidden="true">
+                      {initialOf(c.title)}
+                    </b>
+                  )}
                   {/* Like a shelf tag: the ways to pay in parts, on every card. */}
                   {providers.length > 0 && (
                     <span className="owi__providers" aria-label={t('games.installment_providers', 'طرق التقسيط')}>
