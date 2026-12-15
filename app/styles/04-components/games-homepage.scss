@@ -8,10 +8,10 @@
 $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
 
 #{$hp} {
-  --hp-ink: #201747;
+  --hp-ink: var(--az-ink);
   --hp-muted: #7c7a90;
-  --hp-gold: #ffc72c;
-  --hp-gold-deep: #f0b429;
+  --hp-gold: var(--az-accent);
+  --hp-gold-deep: color-mix(in oklab, var(--az-accent) 88%, black);
   --hp-lav: #f0f0f9;
   --hp-on: #eeedf5;
 }
@@ -164,7 +164,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
           }
 
           .owg__ic-fill--deep {
-            fill: #ed8b00;
+            fill: var(--az-accent-lo, #ed8b00);
           }
         }
 
@@ -186,7 +186,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
             }
 
             .owg__ic-fill--deep {
-              fill: #ed8b00;
+              fill: var(--az-accent-lo, #ed8b00);
             }
           }
 
@@ -447,7 +447,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     border-radius: 18px;
     background: #f0f0f9;
     box-shadow: inset 0 0 0 1px #e2e2f3;
-    color: #201747;
+    color: var(--az-ink);
     font-size: 15.5px;
     font-weight: 700;
     white-space: nowrap;
@@ -455,7 +455,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     > span {
       display: block;
       overflow: hidden;
-      color: #201747;
+      color: var(--az-ink);
       font-size: 15.5px;
       font-weight: 700;
       opacity: 1;
@@ -464,7 +464,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
   }
 
   #{$hp} .owg .owg__chips > button[aria-pressed='true'] {
-    background: #ffc72c;
+    background: var(--az-accent);
     box-shadow: 0 8px 20px rgb(255 199 44 / 0.45);
   }
 
@@ -479,7 +479,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 3px 9px rgb(32 23 71 / 0.14);
-    color: #201747;
+    color: var(--az-ink);
   }
 
   #{$hp} .owg .owg__chips > button > i svg {
@@ -489,12 +489,12 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
   }
 
   #{$hp} .owg .owg__chips > button > i .owg__ic-fill {
-    fill: #ffc72c;
+    fill: var(--az-accent);
     fill-opacity: 1;
   }
 
   #{$hp} .owg .owg__chips > button > i .owg__ic-fill--deep {
-    fill: #ed8b00;
+    fill: var(--az-accent-lo, #ed8b00);
   }
 }
 
@@ -705,7 +705,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     }
 
     .owg__name {
-      color: #201747;
+      color: var(--az-ink);
       font-size: 15px;
       font-weight: 600;
     }
@@ -735,7 +735,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
         inline-size: 4px;
         block-size: 24px;
         border-radius: 2px;
-        background: #201747;
+        background: var(--az-ink);
       }
     }
 
@@ -756,7 +756,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
       overflow: hidden;
       aspect-ratio: 5 / 4;
       border-radius: 12px;
-      background: #201747;
+      background: var(--az-ink);
 
       img {
         inline-size: 100%;
@@ -769,7 +769,7 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     .owi__title {
       margin-block-start: 12px;
       padding: 0;
-      color: #201747;
+      color: var(--az-ink);
       font-size: 16px;
       font-weight: 600;
     }

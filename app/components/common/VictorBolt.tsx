@@ -29,16 +29,16 @@ export function VictorBolt({ bar = false, className = '' }: { bar?: boolean; cla
             <stop offset="1" stopColor="#8E86A8" />
           </linearGradient>
           <linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#FFE7A3" />
-            <stop offset=".55" stopColor="#EEB32B" />
-            <stop offset="1" stopColor="#B9790F" />
+            <stop offset="0" style={{ stopColor: 'var(--az-accent-hi, #FFE7A3)' }} />
+            <stop offset=".55" style={{ stopColor: 'var(--az-accent, #EEB32B)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--az-accent-lo, #B9790F)' }} />
           </linearGradient>
           <filter id={`${id}f`} x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="2.4" />
           </filter>
         </defs>
         <path className="ow-bolt__arm" d={ARM} fill={`url(#${id}s)`} />
-        <path className="ow-bolt__halo" d={BOLT} fill="#FFC72C" filter={`url(#${id}f)`} />
+        <path className="ow-bolt__halo" d={BOLT} fill="var(--az-accent, #FFC72C)" filter={`url(#${id}f)`} />
         <path className="ow-bolt__bolt" d={BOLT} fill={`url(#${id}g)`} />
       </svg>
     </span>

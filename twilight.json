@@ -696,19 +696,19 @@
             "format": "dropdown-list",
             "icon": "sicon-color-palette",
             "label": "شكل المتجر",
-            "description": "«فخم» شكل الثيم الخاص: رأس صفحة كحلي غامق، أزرار كحلية، ذهبي للتوفير، وحدود رفيعة موحّدة. «ألوان المتجر» يلوّن كل شي من لون متجرك الأساسي.",
+            "description": "«هوية الثيم» ألوان أزهل الخاصة: رأس صفحة غامق وأزرار بنفس اللون، ولون مميز للمختار والتوفير، وحدود رفيعة موحّدة. تختار الهوية من «هوية الثيم» تحت. «ألوان المتجر» يلوّن كل شي من لون متجرك الأساسي.",
             "source": "Manual",
             "required": true,
             "selected": [
                 {
-                    "label": "فخم — كحلي وذهبي",
+                    "label": "هوية الثيم",
                     "value": "signature",
                     "key": "store-look-signature"
                 }
             ],
             "options": [
                 {
-                    "label": "فخم — كحلي وذهبي",
+                    "label": "هوية الثيم",
                     "value": "signature",
                     "key": "store-look-signature"
                 },
@@ -716,6 +716,55 @@
                     "label": "ألوان المتجر",
                     "value": "store",
                     "key": "store-look-store"
+                }
+            ],
+            "groups": [
+                "header"
+            ]
+        },
+        {
+            "id": "theme_identity",
+            "type": "items",
+            "format": "dropdown-list",
+            "icon": "sicon-color-palette",
+            "label": "هوية الثيم",
+            "description": "ألوان المتجر كلها: الرأس والأزرار والمختار والتوفير. «أزهل» من ألوان شعار الثيم.",
+            "source": "Manual",
+            "required": true,
+            "selected": [
+                {
+                    "label": "أزهل: كحلي بنفسجي ومرجاني على ورقي دافئ",
+                    "value": "azhal",
+                    "key": "theme-identity-azhal"
+                }
+            ],
+            "options": [
+                {
+                    "label": "أزهل: كحلي بنفسجي ومرجاني على ورقي دافئ",
+                    "value": "azhal",
+                    "key": "theme-identity-azhal"
+                },
+                {
+                    "label": "سايبر: أزرق ليلي وسيان",
+                    "value": "cyber",
+                    "key": "theme-identity-cyber"
+                },
+                {
+                    "label": "زمردي: أخضر غامق وبرتقالي",
+                    "value": "emerald",
+                    "key": "theme-identity-emerald"
+                },
+                {
+                    "label": "نيون: بنفسجي ليلي ووردي",
+                    "value": "neon",
+                    "key": "theme-identity-neon"
+                }
+            ],
+            "conditions": [
+                {
+                    "id": "store_look",
+                    "operation": "=",
+                    "value": "signature"
                 }
             ],
             "groups": [

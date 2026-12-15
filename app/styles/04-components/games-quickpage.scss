@@ -13,7 +13,7 @@ html body .owr-app:has(.qbp) {
 }
 
 #{$qp} {
-  --qp-ink: #201747;
+  --qp-ink: var(--az-ink);
   --qp-text: #1d1b2e;
   --qp-muted: #7c7a90;
   --qp-line: #e4e2ee;
@@ -160,7 +160,7 @@ html body .owr-app:has(.qbp) {
 
   .qbp__icon--fallback {
     background: var(--qp-ink);
-    color: #ffc72c;
+    color: var(--az-accent);
     font-size: 22px;
     font-weight: 800;
   }
@@ -192,7 +192,7 @@ html body .owr-app:has(.qbp) {
     padding: 14px;
     border: 0;
     border-radius: 20px;
-    background: linear-gradient(150deg, #ffd85e 0%, #ffc72c 46%, #f2b52a 100%);
+    background: linear-gradient(150deg, color-mix(in oklab, var(--az-accent) 70%, white) 0%, var(--az-accent) 46%, color-mix(in oklab, var(--az-accent) 88%, black) 100%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
     color: var(--qp-text);
 
@@ -523,7 +523,7 @@ html body .owr-app:has(.qbp) {
     padding: 0 18px;
     border: 0;
     border-radius: 24px;
-    background: #ffc72c;
+    background: var(--az-accent);
     box-shadow: none;
     color: var(--qp-ink);
     font-size: 15px;
@@ -667,7 +667,7 @@ html body .owr-app:has(.qbp) {
   }
 
   .owq-pay__icon--card {
-    background: #ffc72c;
+    background: var(--az-accent);
   }
 
   /* Every pack sold out: the notice alone, with no order to complete. */

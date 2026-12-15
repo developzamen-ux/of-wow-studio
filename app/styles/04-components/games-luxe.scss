@@ -25,7 +25,7 @@
   --px-glass: rgb(255 255 255 / 0.035);
   --px-glass-2: rgb(255 255 255 / 0.06);
   --px-hair: rgb(255 255 255 / 0.08);
-  --px-gold: linear-gradient(100deg, #ffe7a3, #f5c451 45%, #d99a2b);
+  --px-gold: linear-gradient(100deg, color-mix(in oklab, var(--az-accent) 45%, white), var(--az-accent) 45%, color-mix(in oklab, var(--az-accent) 80%, black));
 
   --px-aurora: linear-gradient(120deg, var(--px-warm) 0%, var(--px-glow) 45%, var(--px-cool) 100%);
   --px-fill: linear-gradient(120deg, color-mix(in oklab, var(--px-warm) 70%, var(--px-deep)) 0%, var(--px-brand) 50%, color-mix(in oklab, var(--px-cool) 65%, var(--px-deep)) 100%);
@@ -338,7 +338,7 @@
 
   .testimonial-card__quote,
   .testimonial-card__stars {
-    color: #f5c451;
+    color: var(--az-accent);
   }
 
   .testimonial-card__avatar {
@@ -474,7 +474,7 @@
   .owq .total-price,
   .owq .s-product-price-sale,
   .owq-buynow [class*='price']:not(del):not(s) {
-    color: #f5c451 !important;
+    color: var(--az-accent) !important;
   }
 
   /* ---- Search page ------------------------------------------------------------ */
@@ -752,7 +752,7 @@
   .ow-cart-item__total,
   .ow-cart-item .item-total,
   .s-cart-summary-total {
-    color: #f5c451 !important;
+    color: var(--az-accent) !important;
   }
 
   /* Quantity: both buttons the same glass, the field between them clear. */
@@ -993,7 +993,7 @@
   }
 
   .s-add-product-toast__price-sale {
-    color: #f5c451;
+    color: var(--az-accent);
   }
 
   .s-add-product-toast__close i {

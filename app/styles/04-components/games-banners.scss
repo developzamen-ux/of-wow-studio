@@ -16,7 +16,7 @@ $bn: 'html:not(.dark) body .owr-app.owr-app.owr-app .owh__slide.owh__slide--sig'
   block-size: 129px;
   padding: 0;
   border-radius: 16px;
-  background: #201747;
+  background: var(--az-ink);
   box-shadow: none;
   color: #fff;
   text-decoration: none;
@@ -57,8 +57,8 @@ $bn: 'html:not(.dark) body .owr-app.owr-app.owr-app .owh__slide.owh__slide--sig'
     margin-block-start: 8px;
     padding: 0 8px 0 10px;
     border-radius: 999px;
-    background: #ffc72c;
-    color: #201747;
+    background: var(--az-accent);
+    color: var(--az-ink);
     font-size: 12px;
     font-weight: 500;
     line-height: 1;
@@ -143,9 +143,9 @@ $bn: 'html:not(.dark) body .owr-app.owr-app.owr-app .owh__slide.owh__slide--sig'
     block-size: 40px;
     border: 3px solid #e9a912;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffe28a, #ffc72c 55%, #f0b429);
+    background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--az-accent) 55%, white), var(--az-accent) 55%, color-mix(in oklab, var(--az-accent) 88%, black));
     box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
-    color: #201747;
+    color: var(--az-ink);
 
     svg {
       inline-size: 18px;

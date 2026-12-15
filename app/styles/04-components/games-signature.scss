@@ -4,7 +4,7 @@
    Light only. A deep ink header with a quiet violet light in its corner that
    curves into the page, the search floating on its edge; ink buttons with no
    gradient and no coloured glow; champagne gold for savings and the announcement;
-   one hairline (#E4E1EA) for every border; neutral elevation instead of glows.
+   one hairline (var(--sg-line)) for every border; neutral elevation instead of glows.
    The palette itself (`--sg-*`, `--color-primary`) comes from ThemeLayout.
    ========================================================================= */
 
@@ -20,7 +20,7 @@ html:not(.dark) .owr-app.ow-sig {
   --ow-btn-ink: var(--sg-ink);
   --ow-btn-ink-2: var(--sg-ink);
   --owr-hd-bg: var(--sg-night);
-  --sg-lift: 0 1px 2px rgb(23 18 43 / 0.06), 0 8px 24px -12px rgb(23 18 43 / 0.22);
+  --sg-lift: 0 1px 2px color-mix(in srgb, var(--sg-ink) 6%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--sg-ink) 22%, transparent);
   --sg-glass: rgb(255 255 255 / 0.08);
   --sg-glass-line: rgb(255 255 255 / 0.16);
 
@@ -43,11 +43,11 @@ html:not(.dark) .owr-app.ow-sig {
     inline-size: 28px;
     block-size: 28px;
     border-radius: 8px;
-    background: rgb(29 19 0 / 0.1);
+    background: color-mix(in srgb, var(--sg-gold-ink) 10%, transparent);
     font-size: 16px;
 
     &:hover {
-      background: rgb(29 19 0 / 0.16);
+      background: color-mix(in srgb, var(--sg-gold-ink) 16%, transparent);
     }
   }
 
@@ -55,7 +55,7 @@ html:not(.dark) .owr-app.ow-sig {
   .site-header__bar:is([class]),
   .site-header__bar.is-scrolled:is([class]) {
     background:
-      radial-gradient(circle at 2px 2px, rgb(183 165 255 / 0.18) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
+      radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--sg-glow-soft) 18%, transparent) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
       radial-gradient(120% 95% at 100% 0%, var(--sg-glow) 0%, transparent 62%),
       var(--sg-night) !important;
     box-shadow: none !important;
@@ -88,7 +88,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .owr-brand-slogan {
-    color: #b7a5ff;
+    color: var(--sg-glow-soft);
   }
 
   /* The cart's count: a gold pill ringed by the band. */
@@ -234,8 +234,8 @@ html:not(.dark) .owr-app.ow-sig {
 
   .owh__slide:not(.owh__slide--banner) {
     background:
-      radial-gradient(90% 120% at 0% 0%, #3b1e94 0%, transparent 60%),
-      #1a0c42;
+      radial-gradient(90% 120% at 0% 0%, var(--sg-glow) 0%, transparent 60%),
+      var(--sg-night);
   }
 
   .owh__glow {
@@ -243,7 +243,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .owh__desc {
-    color: #d8ceff;
+    color: var(--sg-glow-soft);
   }
 
   .owh__cta {
@@ -266,7 +266,7 @@ html:not(.dark) .owr-app.ow-sig {
     &::before {
       inline-size: 6px;
       block-size: 6px;
-      background: #d9d5e2;
+      background: var(--sg-line);
     }
 
     &[aria-current='true']::before {
@@ -305,7 +305,7 @@ html:not(.dark) .owr-app.ow-sig {
       i {
         background: var(--sg-ink);
         color: #fff;
-        box-shadow: 0 10px 22px -8px rgb(23 18 43 / 0.2);
+        box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--sg-ink) 20%, transparent);
       }
     }
 
@@ -351,14 +351,14 @@ html:not(.dark) .owr-app.ow-sig {
   .owg__icon {
     border-radius: 20px;
     background: var(--sg-tint);
-    box-shadow: inset 0 0 0 1px rgb(23 18 43 / 0.08);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-ink) 8%, transparent);
 
     &::after {
       content: '';
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      box-shadow: inset 0 0 0 1px rgb(23 18 43 / 0.08);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-ink) 8%, transparent);
       pointer-events: none;
     }
   }
@@ -388,7 +388,7 @@ html:not(.dark) .owr-app.ow-sig {
 
   @media (hover: hover) and (pointer: fine) {
     .owg__tile:hover .owg__icon {
-      box-shadow: inset 0 0 0 1px rgb(23 18 43 / 0.08), 0 10px 20px -12px rgb(23 18 43 / 0.35);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-ink) 8%, transparent), 0 10px 20px -12px color-mix(in srgb, var(--sg-ink) 35%, transparent);
     }
 
     .owg__tile:hover .owg__name {
@@ -402,14 +402,14 @@ html:not(.dark) .owr-app.ow-sig {
 
   /* ---- Installment band: champagne, a hairline, no glow ---------------- */
   .owi__band {
-    border: 1px solid #ebd08a;
+    border: 1px solid var(--sg-gold-line);
     border-radius: 24px;
     background: var(--sg-gold-soft);
     box-shadow: none;
   }
 
   .owi__sub {
-    color: #6e5a1c;
+    color: var(--sg-gold-deep);
   }
 
   .owi__card {
@@ -439,7 +439,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .testimonial-card__text {
-    color: #2b2640;
+    color: var(--sg-text);
     line-height: 1.7;
   }
 
@@ -457,7 +457,7 @@ html:not(.dark) .owr-app.ow-sig {
   .scroll-carousel__count button,
   .s-block__dots button {
     &::before {
-      background: #d9d5e2;
+      background: var(--sg-line);
     }
 
     &[aria-current='true']::before {
@@ -467,7 +467,7 @@ html:not(.dark) .owr-app.ow-sig {
 
   /* ---- Footer: the deepest ink, lavender-grey text ---------------------- */
   .store-footer--ofwow {
-    background: #120c24;
+    background: var(--sg-night);
     color: #cfcbd8;
 
     .store-footer__menu a,
@@ -558,7 +558,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .owr-footer {
-    background: #120c24;
+    background: var(--sg-night);
 
     a {
       border-radius: 12px;
@@ -610,7 +610,7 @@ html:not(.dark) .owr-app.ow-sig {
       block-size: 40px;
       margin-bottom: 6px;
       border-radius: 12px;
-      background: #f2f0f7;
+      background: var(--sg-tint);
       color: var(--sg-ink);
     }
 
@@ -707,7 +707,7 @@ html:not(.dark) .owr-app.ow-sig {
       block-size: 28px;
       padding: 0;
       border-radius: 8px;
-      background: rgb(29 19 0 / 0.1);
+      background: color-mix(in srgb, var(--sg-gold-ink) 10%, transparent);
     }
   }
 
@@ -774,7 +774,7 @@ html:not(.dark) .owr-app.ow-sig {
   :is(.ow-btn, .s-button-primary, .s-button-solid.s-button-primary) {
     background: var(--sg-ink) !important;
     border-color: var(--sg-ink) !important;
-    box-shadow: 0 1px 2px rgb(23 18 43 / 0.18) !important;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--sg-ink) 18%, transparent) !important;
   }
 }
 
@@ -907,13 +907,13 @@ html:not(.dark) .owr-app.ow-sig .owq {
     &::-webkit-slider-runnable-track {
       block-size: 6px;
       border-radius: 9px;
-      background: linear-gradient(to var(--owl-to, left), var(--sg-ink) var(--owl-fill, 0%), #e3def0 0);
+      background: linear-gradient(to var(--owl-to, left), var(--sg-ink) var(--owl-fill, 0%), var(--sg-line) 0);
     }
 
     &::-moz-range-track {
       block-size: 6px;
       border-radius: 9px;
-      background: #e3def0;
+      background: var(--sg-line);
     }
 
     &::-moz-range-progress {
@@ -927,7 +927,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
       margin-block-start: -12px;
       border: 0;
       background: var(--sg-gold);
-      box-shadow: 0 0 0 5px #fff, 0 6px 16px -2px rgb(23 18 43 / 0.25);
+      box-shadow: 0 0 0 5px #fff, 0 6px 16px -2px color-mix(in srgb, var(--sg-ink) 25%, transparent);
     }
 
     &::-moz-range-thumb {
@@ -935,7 +935,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
       block-size: 30px;
       border: 0;
       background: var(--sg-gold);
-      box-shadow: 0 0 0 5px #fff, 0 6px 16px -2px rgb(23 18 43 / 0.25);
+      box-shadow: 0 0 0 5px #fff, 0 6px 16px -2px color-mix(in srgb, var(--sg-ink) 25%, transparent);
     }
   }
 
@@ -974,7 +974,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
   .owl-upgrade {
     margin-top: 12px;
     padding: 12px 14px;
-    border: 1px solid #f7de8a;
+    border: 1px solid var(--sg-gold-line);
     border-style: solid;
     border-radius: 18px;
     background: var(--sg-gold-soft);
@@ -985,7 +985,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
     }
 
     span {
-      color: #6e5a1c;
+      color: var(--sg-gold-deep);
       font-weight: 400;
     }
 
@@ -1013,7 +1013,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
 
     &__item.is-active {
       color: var(--sg-text);
-      box-shadow: 0 1px 2px rgb(23 18 43 / 0.08);
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--sg-ink) 8%, transparent);
     }
   }
 
@@ -1034,7 +1034,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
   .owq-form :is(input, textarea, select) {
     border: 1px solid var(--sg-line);
     border-radius: 14px;
-    background: #fbfafe;
+    background: var(--sg-tint);
   }
 
   @media (max-width: 767px) {
@@ -1043,7 +1043,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
        the hero's far corner, and the two never show a seam. */
     .owq-hero {
       background:
-        radial-gradient(circle at 2px 2px, rgb(183 165 255 / 0.16) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
+        radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--sg-glow-soft) 16%, transparent) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
         radial-gradient(90% 120% at 0% 100%, var(--sg-glow) 0%, transparent 60%),
         var(--sg-night);
     }
@@ -1071,7 +1071,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
       }
 
       &__desc {
-        color: #d8cefe;
+        color: var(--sg-glow-soft);
       }
 
       /* The design's band has no pick pill: the pick shows in the sheet below. */
@@ -1150,7 +1150,7 @@ html:not(.dark) .owr-app.ow-sig .owq {
         background: var(--sg-ink) !important;
         font-size: 16px;
         font-weight: 700;
-        box-shadow: 0 1px 2px rgb(23 18 43 / 0.18);
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--sg-ink) 18%, transparent);
       }
 
       salla-button {
@@ -1207,18 +1207,18 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .owh__slide--sig1 {
-    background: radial-gradient(90% 120% at 0% 0%, #3b1e94 0%, rgb(59 30 148 / 0) 60%), #1a0c42;
+    background: radial-gradient(90% 120% at 0% 0%, var(--sg-glow) 0%, transparent 60%), var(--sg-night);
   }
 
   .owh__slide--sig2 {
     background:
-      radial-gradient(80% 110% at 0% 100%, rgb(238 179 43 / 0.28) 0%, rgb(238 179 43 / 0) 55%),
-      radial-gradient(90% 120% at 100% 0%, #3b1e94 0%, rgb(59 30 148 / 0) 60%),
-      #140a30;
+      radial-gradient(80% 110% at 0% 100%, color-mix(in srgb, var(--sg-gold) 28%, transparent) 0%, color-mix(in srgb, var(--sg-gold) 0%, transparent) 55%),
+      radial-gradient(90% 120% at 100% 0%, var(--sg-glow) 0%, transparent 60%),
+      var(--sg-night);
   }
 
   .owh__slide--sig3 {
-    background: radial-gradient(90% 120% at 0% 0%, #24307a 0%, rgb(36 48 122 / 0) 60%), #0e1030;
+    background: radial-gradient(90% 120% at 0% 0%, var(--sg-glow) 0%, transparent 60%), var(--sg-night);
   }
 
   .owh-sig__copy {
@@ -1235,7 +1235,7 @@ html:not(.dark) .owr-app.ow-sig {
 
     .owh__desc {
       margin: 8px 0 14px;
-      color: #d8cefe;
+      color: var(--sg-glow-soft);
       font-size: 13px;
       line-height: 1.6;
     }
@@ -1249,7 +1249,7 @@ html:not(.dark) .owr-app.ow-sig {
     max-inline-size: 170px;
 
     .owh__desc {
-      color: #c9d0ff;
+      color: var(--sg-glow-soft);
     }
   }
 
@@ -1260,7 +1260,7 @@ html:not(.dark) .owr-app.ow-sig {
     padding: 0 16px;
     border-radius: 12px;
     background: #fff;
-    color: #140a30;
+    color: var(--sg-night);
     font-size: 14px;
     font-weight: 700;
   }
@@ -1298,7 +1298,7 @@ html:not(.dark) .owr-app.ow-sig {
   .owh-sig__fade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to left, #1a0c42 46%, rgb(26 12 66 / 0.2));
+    background: linear-gradient(to left, var(--sg-night) 46%, color-mix(in srgb, var(--sg-night) 20%, transparent));
   }
 
   .owh-sig__mark {
@@ -1328,14 +1328,14 @@ html:not(.dark) .owr-app.ow-sig {
       block-size: 26px;
       border-radius: 9px;
       background:
-        linear-gradient(#e4e1ea, #e4e1ea) 6px 50% / 38px 7px no-repeat,
-        linear-gradient(#efedf3, #efedf3) calc(100% - 6px) 50% / 24px 7px no-repeat;
+        linear-gradient(var(--sg-line), var(--sg-line)) 6px 50% / 38px 7px no-repeat,
+        linear-gradient(var(--sg-line-soft), var(--sg-line-soft)) calc(100% - 6px) 50% / 24px 7px no-repeat;
     }
 
     i.is-best {
       background:
-        linear-gradient(#160f2b, #160f2b) 6px 50% / 42px 8px no-repeat,
-        linear-gradient(#160f2b, #160f2b) calc(100% - 6px) 50% / 26px 8px no-repeat,
+        linear-gradient(var(--sg-text), var(--sg-text)) 6px 50% / 42px 8px no-repeat,
+        linear-gradient(var(--sg-text), var(--sg-text)) calc(100% - 6px) 50% / 26px 8px no-repeat,
         var(--sg-gold-soft);
       outline: 1px solid var(--sg-gold-line);
     }
@@ -1359,7 +1359,7 @@ html:not(.dark) .owr-app.ow-sig {
     inline-size: 138px;
     block-size: 88px;
     border-radius: 14px;
-    background: #f1f0f4;
+    background: var(--sg-tint);
     box-shadow: 0 18px 34px -12px #000;
 
     img {
@@ -1400,7 +1400,7 @@ html:not(.dark) .owr-app.ow-sig {
   .owr-brand-slogan {
     display: block;
     margin-top: 2px;
-    color: #b7a5ff;
+    color: var(--sg-glow-soft);
     font-family: var(--font-main);
     font-size: 12px;
     font-weight: 400;
@@ -1650,7 +1650,7 @@ html:not(.dark) .owr-app.ow-sig {
   }
 
   .mobile-bottom-bar__item.is-active .mobile-bottom-bar__badge {
-    box-shadow: 0 0 0 2px #140a30;
+    box-shadow: 0 0 0 2px var(--sg-night);
   }
 }
 

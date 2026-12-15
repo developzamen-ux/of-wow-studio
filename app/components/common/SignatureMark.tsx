@@ -28,8 +28,8 @@ export function SignatureMark({ size = 44, className, label = '' }: SignatureMar
     >
       <defs>
         <linearGradient id={body} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3A1D8F" />
-          <stop offset="1" stopColor="#120828" />
+          <stop offset="0" style={{ stopColor: 'var(--sg-glow, #3A1D8F)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--sg-night, #120828)' }} />
         </linearGradient>
         <linearGradient id={silver} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFFFFF" />
@@ -37,9 +37,9 @@ export function SignatureMark({ size = 44, className, label = '' }: SignatureMar
           <stop offset="1" stopColor="#8E86A8" />
         </linearGradient>
         <linearGradient id={gold} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFE7A3" />
-          <stop offset=".55" stopColor="#EEB32B" />
-          <stop offset="1" stopColor="#B9790F" />
+          <stop offset="0" style={{ stopColor: 'var(--az-accent-hi, #FFE7A3)' }} />
+          <stop offset=".55" style={{ stopColor: 'var(--az-accent, #EEB32B)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--az-accent-lo, #B9790F)' }} />
         </linearGradient>
       </defs>
       <path d="M21 3h22l18 18v22L43 61H21L3 43V21Z" fill={`url(#${body})`} stroke={`url(#${silver})`} strokeWidth="2.5" />

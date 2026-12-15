@@ -2958,7 +2958,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   border: 1px solid var(--owq-line, #e6e3ef);
   border-radius: 999px;
   background: #fff;
-  color: var(--owq-ink, #201747);
+  color: var(--owq-ink, var(--az-ink));
   box-shadow: 0 4px 12px -4px rgb(32 23 71 / 30%);
   cursor: pointer;
   animation: owq-nudge 1.6s ease-in-out 0.4s 2;
@@ -3081,10 +3081,10 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
 /* Pack grid («شبكة»): every pack at once, four to a row, the size big and the
    price under it; the best deals tinted gold with a tag over the top edge. */
 .owq .owp {
-  --owp-ink: #201747;
+  --owp-ink: var(--az-ink);
   --owp-muted: #5b5676;
   --owp-line: #dad7e8;
-  --owp-gold: #ffc72c;
+  --owp-gold: var(--az-accent);
   --owp-gold-soft: #fffbea;
   --owp-on: #f7f6fc;
   display: grid;
@@ -3177,13 +3177,13 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
       inline-size: 6px;
       block-size: 6px;
       border-radius: 999px;
-      background: color-mix(in oklab, var(--owp-ink, #201747) 20%, transparent);
+      background: color-mix(in oklab, var(--owp-ink, var(--az-ink)) 20%, transparent);
       transition: inline-size 0.2s ease, background 0.2s ease;
     }
 
     .is-on {
       inline-size: 16px;
-      background: var(--owp-ink, #201747);
+      background: var(--owp-ink, var(--az-ink));
     }
   }
 }
@@ -3328,7 +3328,7 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
       padding-inline: 16px;
       border: 1px solid #d2d0dc;
       background: #fff;
-      color: #201747;
+      color: var(--az-ink);
       font-size: 14px;
       font-weight: 700;
     }

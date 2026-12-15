@@ -939,7 +939,7 @@
 /* The copied chip icons keep their own colours: a 2px navy line, gold and orange inside. */
 html body .owg__chips svg.owg__ic-art {
   fill: none;
-  stroke: #201747;
+  stroke: var(--az-ink);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;

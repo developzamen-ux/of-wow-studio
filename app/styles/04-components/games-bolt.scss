@@ -5,7 +5,7 @@
    Loaded last.
    ========================================================================= */
 
-$bolt-gold: #ffc72c;
+$bolt-gold: var(--az-accent);
 $bolt-ink: #120828;
 $bolt-violet: #3a1d8f;
 
@@ -92,7 +92,7 @@ $bolt-violet: #3a1d8f;
 html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
   .owq-topbar {
     overflow: hidden;
-    background: #201747;
+    background: var(--az-ink);
 
     > :not(.ow-bolt) {
       position: relative;
@@ -144,7 +144,7 @@ html:not(.dark) body .owr-app.owr-app.owr-app .owq:not(.owq--embedded) {
   overflow: hidden;
   isolation: isolate;
   border-radius: 18px;
-  background: #201747;
+  background: var(--az-ink);
   box-shadow: 0 10px 26px rgb(32 23 71 / 0.22);
   color: #fff;
 

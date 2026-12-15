@@ -7,10 +7,10 @@
 $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
 
 #{$pp} {
-  --pp-ink: #201747;
+  --pp-ink: var(--az-ink);
   --pp-muted: #5b5676;
   --pp-line: #dad7e8;
-  --pp-gold: #ffc72c;
+  --pp-gold: var(--az-accent);
   --pp-gold-soft: #fffbea;
   --pp-on: #f7f6fc;
   --pp-lav: #efedf7;
@@ -323,14 +323,14 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     border: 0;
     border-radius: 18px;
     background: #f0f0f9;
-    color: #201747;
+    color: var(--az-ink);
     text-align: start;
     text-decoration: none;
     box-shadow: none;
   }
 
   .owq-tabs__item.is-active {
-    background: #ffc72c;
+    background: var(--az-accent);
     box-shadow: 0 8px 18px rgb(255 199 44 / 0.4);
   }
 
@@ -342,12 +342,12 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     block-size: 40px;
     border-radius: 50%;
     background: #fff;
-    color: #201747;
+    color: var(--az-ink);
   }
 
   .is-active .owq-tabs__icon {
-    background: #201747;
-    color: #ffc72c;
+    background: var(--az-ink);
+    color: var(--az-accent);
   }
 
   .owq-tabs__text {
@@ -410,7 +410,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
       min-block-size: 50px;
       border: 0;
       border-radius: 999px !important;
-      background: #201747 !important;
+      background: var(--az-ink) !important;
       color: #fff;
       font-size: 15px;
       font-weight: 800;
@@ -432,7 +432,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
       border-radius: 999px !important;
       background-position: right 14px center !important;
       background-size: 20px !important;
-      color: #201747;
+      color: var(--az-ink);
       font-size: 14px !important;
       font-weight: 700;
 
@@ -465,7 +465,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
 @media (max-width: 767px) {
   html:not(.dark) body .owr-app.owr-app.owr-app .owq.owq:not(.owq--embedded) {
     .owq-topbar {
-      background: #201747;
+      background: var(--az-ink);
 
       &__btn {
         inline-size: 34px;
@@ -498,7 +498,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
       display: block;
       margin: 2px 0 0;
       overflow: hidden;
-      color: #ffc72c;
+      color: var(--az-accent);
       font-size: 11px;
       font-weight: 600;
       text-overflow: ellipsis;
@@ -545,8 +545,8 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
         margin-inline-start: 6px;
         padding: 1px 8px;
         border-radius: 7px;
-        background: #ffc72c;
-        color: #201747;
+        background: var(--az-accent);
+        color: var(--az-ink);
         font-size: 11px;
         font-weight: 800;
         line-height: 1.6;
@@ -605,7 +605,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
 
     .owp__pack[aria-pressed='true'] {
-      border: 2px solid #201747;
+      border: 2px solid var(--az-ink);
       background: #f4f3fb;
     }
 
@@ -687,7 +687,7 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
 
     .owq-tabs .owq-tabs__item.is-active {
-      background: #ffc72c;
+      background: var(--az-accent);
       box-shadow: 0 4px 12px rgb(255 199 44 / 0.5);
     }
 
@@ -742,12 +742,12 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
 
     .owp__pack.is-deal {
-      border-color: #ffc72c;
+      border-color: var(--az-accent);
       background: #fffbea;
     }
 
     .owp__pack[aria-pressed='true'] {
-      border: 2px solid #201747;
+      border: 2px solid var(--az-ink);
       background: #f7f6fc;
     }
 

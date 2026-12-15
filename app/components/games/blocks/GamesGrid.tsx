@@ -71,10 +71,10 @@ const ICONS: Record<string, string> = {
   pie: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 3v18M3 12h18',
 };
 
-/* The chip icons as Abady draws them: a 2px navy line, gold inside, one part orange. */
-const GOLD = '#FFC72C';
-const ORANGE = '#ED8B00';
-const NAVY = '#201747';
+/* The chip icons: a 2px ink line, the identity's accent inside, one part deeper. */
+const GOLD = 'var(--az-accent, #FFC72C)';
+const ORANGE = 'var(--az-accent-lo, #ED8B00)';
+const NAVY = 'var(--az-ink, #201747)';
 const ICON_ART: Record<string, ReactNode> = {
   [ICONS.all]: (
     <>
