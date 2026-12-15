@@ -2903,6 +2903,70 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
   margin-block: 2px 14px;
 }
 
+/* The parts strip's frame: when parts sit past the edge, its far end fades and an
+   arrow there slides it on, so a phone shows there is more than what is in sight. */
+.owq-sections-wrap {
+  position: relative;
+  margin-bottom: 14px;
+
+  > .owq-sections {
+    margin-bottom: 0;
+  }
+
+  &.has-more > .owq-sections {
+    mask-image: linear-gradient(to right, transparent 0, #000 72px);
+    padding-inline-end: 40px;
+  }
+}
+
+[dir='ltr'] .owq-sections-wrap.has-more > .owq-sections {
+  mask-image: linear-gradient(to left, transparent 0, #000 72px);
+}
+
+.owq-sections__more {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  margin-block: auto;
+  padding: 0;
+  border: 1px solid var(--owq-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--owq-ink);
+  box-shadow: 0 4px 12px -4px rgb(32 23 71 / 30%);
+  cursor: pointer;
+  animation: owq-nudge 1.6s ease-in-out 0.4s 2;
+
+  [dir='ltr'] & svg {
+    transform: scaleX(-1);
+  }
+}
+
+/* Twice on arrival: a small push toward the hidden parts. */
+@keyframes owq-nudge {
+  0%, 100% { translate: 0; }
+  50% { translate: -4px; }
+}
+
+[dir='ltr'] .owq-sections__more {
+  animation-name: owq-nudge-ltr;
+}
+
+@keyframes owq-nudge-ltr {
+  0%, 100% { translate: 0; }
+  50% { translate: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owq-sections__more {
+    animation: none;
+  }
+}
+
 /* A game's parts («شحن · شعبية · براين روت · سيارات»): chips above the ways. */
 .owq-sections {
   display: flex;
