@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildLadder, buildPackGrid, ladderPicker, packAmount, packSaving, topDeals, upgradeFor } from '../../app/lib/packLadder';
+import { buildLadder, buildPackGrid, ladderPicker, packRarity, packAmount, packSaving, topDeals, upgradeFor } from '../../app/lib/packLadder';
 
 const pack = (id: string, name: string, price: number, extra: { regular?: number; out?: boolean } = {}) => ({
   id,
@@ -151,5 +151,13 @@ describe('buildPackGrid', () => {
     ]);
     expect(grid.sized.map((p) => p.amount)).toEqual([10, 20, 30]);
     expect(grid.named.map((p) => p.id)).toEqual(['d', 'e']);
+  });
+});
+
+describe('packRarity', () => {
+  it('makes the biggest legendary and splits the rest in thirds', () => {
+    expect(Array.from({ length: 7 }, (_, i) => packRarity(i, 7))).toEqual(['common', 'common', 'rare', 'rare', 'epic', 'epic', 'legendary']);
+    expect(Array.from({ length: 3 }, (_, i) => packRarity(i, 3))).toEqual(['common', 'rare', 'legendary']);
+    expect(packRarity(0, 2)).toBeUndefined();
   });
 });

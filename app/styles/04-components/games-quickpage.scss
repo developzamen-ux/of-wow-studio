@@ -839,3 +839,83 @@ html body .owr-app:has(.qbp) {
     padding-block-end: calc(170px + var(--twilight-bottom-inset, var(--ow-bottom-alert, 0px)));
   }
 }
+
+/* ---- Rarity: each size tinted as games colour loot, the biggest gold ------------
+   «عادي» stays plain; from «نادر» up, the tier's border and a glow rising from the foot; the picked pack keeps its
+   ink border. Loaded last and !important: the tier wins over the deal tint. */
+.owr-app .owp__pack[data-rarity]:not([data-rarity='common']) {
+  background: linear-gradient(to top, var(--r-glow) 0, #fff 64%) !important;
+}
+.owr-app .owp__pack[data-rarity='rare'] {
+  --r-line: #8db9f2;
+  --r-glow: #e1eeff;
+  --r-deep: #2f6fc4;
+}
+.owr-app .owp__pack[data-rarity='epic'] {
+  --r-line: #b996f2;
+  --r-glow: #efe5ff;
+  --r-deep: #7442c9;
+}
+.owr-app .owp__pack[data-rarity='legendary'] {
+  --r-line: #e2b23e;
+  --r-glow: #ffefc2;
+  --r-deep: #9a6a00;
+}
+.owr-app .owp__pack[data-rarity]:not([data-rarity='common']):not([aria-pressed='true']):not(:disabled) {
+  border-color: var(--r-line) !important;
+}
+
+/* The finish: light along the top edge, the price in the tier's deep shade, a small gem
+   in the corner, and one sweep of light over the legendary pack as it comes in. */
+.owr-app .owp__pack[data-rarity]:not([data-rarity='common']) {
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px color-mix(in srgb, var(--r-line) 35%, transparent) !important;
+}
+.owr-app .owp__pack[data-rarity]:not([data-rarity='common']):not([aria-pressed='true']) .owp__price {
+  color: var(--r-deep) !important;
+}
+.owr-app .owp__pack[data-rarity]:not([data-rarity='common'])::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 6px;
+  inline-size: 5px;
+  block-size: 5px;
+  background: var(--r-line);
+  transform: rotate(45deg);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.owr-app .owp__pack[data-rarity='legendary']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.8) 50%, transparent 60%) 150% 0 / 250% 100% no-repeat;
+  animation: owp-shine 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s 1 both;
+  pointer-events: none;
+}
+@keyframes owp-shine {
+  to {
+    background-position: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .owr-app .owp__pack[data-rarity='legendary']::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ---- Section chips: each section its own gem, as the packs' tiers ------------------
+   «الكل» keeps the identity's accent; the sections after it take purple, blue, teal,
+   gold and rose, at one lightness so none shouts. The icon fills with its gem on a soft
+   wash of the same hue, and the picked chip takes the gem whole. */
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 2) { --az-accent: #9b7bea; --az-accent-lo: #6a45c9; }
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 3) { --az-accent: #6fa8f0; --az-accent-lo: #2f6fc4; }
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 4) { --az-accent: #4cc3a5; --az-accent-lo: #1f8c70; }
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 5) { --az-accent: #f0b93e; --az-accent-lo: #9a6a00; }
+html body .owr-app .owg .owg__chips > button:nth-child(5n + 6) { --az-accent: #ee8aa6; --az-accent-lo: #b84a6c; }
+html body .owr-app .owg .owg__chips > button:not(:first-child):not([aria-pressed='true']) > i {
+  background: color-mix(in srgb, var(--az-accent) 16%, #fff) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--az-accent) 28%, transparent) !important;
+}

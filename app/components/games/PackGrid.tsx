@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type RefObject } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { packSaving, topDeals, type LadderPack, type NamedPack } from '../../lib/packLadder';
+import { packRarity, packSaving, topDeals, type LadderPack, type NamedPack } from '../../lib/packLadder';
 import { useMoney } from '../../hooks/useMoney';
 import { useStripDrag } from '../../hooks/useStripDrag';
 import { amountText } from './PackLadder';
@@ -109,6 +109,7 @@ export function PackGrid({
             <button
               type="button"
               className={`owp__pack${saving && pack.id !== popularId ? ' is-deal' : ''}`}
+              data-rarity={packRarity(index, ladder.length)}
               aria-pressed={isPicked(pack)}
               aria-label={`${amount(pack.amount)} ${pack.unit}`}
               disabled={pack.out}

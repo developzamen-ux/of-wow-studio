@@ -229,3 +229,17 @@ export function upgradeFor(ladder: readonly LadderPack[], id: string): Upgrade |
   const extra = Math.round((next.price - current.price) * 100) / 100;
   return { pack: next, extra, cheaper };
 }
+
+/** A pack's tier, as games colour loot: grey, blue, purple, and gold for the biggest. */
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+/**
+ * The tier of the pack at `index` in a list of `count` sizes, smallest first: the
+ * biggest is legendary, the rest split in thirds. None when fewer than three packs.
+ */
+export function packRarity(index: number, count: number): Rarity | undefined {
+  if (count < 3 || index < 0 || index >= count) return undefined;
+  if (index === count - 1) return 'legendary';
+  const third = Math.floor((index * 3) / (count - 1));
+  return third >= 2 ? 'epic' : third === 1 ? 'rare' : 'common';
+}
