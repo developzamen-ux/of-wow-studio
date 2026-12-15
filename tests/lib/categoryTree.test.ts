@@ -136,14 +136,14 @@ describe('store tree', () => {
   it('gives one tile per game under its section, and installment tiles under «تقسيط» only', () => {
     const tiles = treeTiles(readStoreTree(STORE)!);
     expect(tiles.map((t) => [t.name, t.group, t.url, t.only ?? false])).toEqual([
-      ['ببجي', 'ألعاب', '/c101', false],
-      ['يلا لودو', 'ألعاب', '/c111', false],
-      ['قنشن امباكت', 'ألعاب', '/c12', false],
-      ['روبلكس', 'ألعاب', '/c13', false],
-      ['ايتونز', 'متاجر التطبيقات', '/c20', false],
-      ['ببجي', 'تقسيط', '/c501', true],
-      ['يلا لودو', 'تقسيط', '/c511', true],
-      ['قنشن امباكت', 'تقسيط', '/c52', true],
+      ['ببجي', 'ألعاب', '/-/c101', false],
+      ['يلا لودو', 'ألعاب', '/-/c111', false],
+      ['قنشن امباكت', 'ألعاب', '/-/c12', false],
+      ['روبلكس', 'ألعاب', '/-/c13', false],
+      ['ايتونز', 'متاجر التطبيقات', '/-/c20', false],
+      ['ببجي', 'تقسيط', '/-/c501', true],
+      ['يلا لودو', 'تقسيط', '/-/c511', true],
+      ['قنشن امباكت', 'تقسيط', '/-/c52', true],
     ]);
     expect(tiles.find((t) => t.only && t.name === 'ببجي')?.badge).toBe('تقسيط');
   });

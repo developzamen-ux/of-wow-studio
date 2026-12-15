@@ -225,6 +225,34 @@
   }
 }
 
+/* The packs while they load: empty tiles the size of a pack. */
+.owp__ghost {
+  flex: 1;
+  min-block-size: 56px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, var(--owq-wash), color-mix(in oklab, var(--color-primary) 9%, white), var(--owq-wash));
+  background-size: 200% 100%;
+  animation: owq-shimmer 1.2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* The game page's buttons while it loads: their size, no words. */
+.owq-ghost {
+  min-inline-size: 72px;
+  border-color: transparent !important;
+  background: linear-gradient(90deg, var(--owq-wash), color-mix(in oklab, var(--color-primary) 9%, white), var(--owq-wash)) !important;
+  background-size: 200% 100% !important;
+  color: transparent !important;
+  animation: owq-shimmer 1.2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* «من …» while the packs load: the lowest price isn't known yet. On the dark hero. */
 .owq-hero__wait {
   display: inline-block;

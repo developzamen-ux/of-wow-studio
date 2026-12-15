@@ -256,7 +256,15 @@ export function treeGameSections(tree: StoreTree, currentId: string): { current?
 }
 
 /** The tile a game opens: its first part's first way, the game's own page when it has no parts. */
-export const treeGameLink = (game: TreeGame) => game.parts[0]?.ways[0]?.url ?? game.url;
+export const treeGameLink = (game: TreeGame) => directLink(game.parts[0]?.ways[0]) ?? game.url;
 /** The installment tile's link: the first part's installment page, else the twin's own page. */
 export const treeInstallmentLink = (game: TreeGame) =>
-  game.parts.find((p) => p.installment)?.installment?.url ?? game.installment?.url ?? game.url;
+  directLink(game.parts.find((p) => p.installment)?.installment ?? game.installment) ?? game.url;
+/**
+ * A category's page by its number (`/-/c123`, the form the engine itself opens), not
+ * its short link (`/category/XWdlnD`), which answers with a redirect before the page.
+ */
+function directLink(page: { id: string; url: string } | undefined): string | undefined {
+  if (!page) return undefined;
+  return /^\d+$/.test(page.id) ? `/-/c${page.id}` : page.url;
+}

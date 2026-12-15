@@ -11,12 +11,12 @@ import type { ProductListLoaderData } from '@salla.sa/twilight-theme-engine/rout
 import { matchingTiles } from '../../lib/categoryTiles';
 import { useGameTiles } from '../../hooks/useGameTiles';
 import { useTileImage } from '../../hooks/useTileImage';
-import { categoryIndex, searchKey } from '../../lib/quickBuyGroups';
+import { categoryIndex, categoryNumber, searchKey, type GroupableCategory } from '../../lib/quickBuyGroups';
+import { isRegionSet } from '../../lib/regions';
 import { isStoreTree } from '../../lib/categoryTree';
 import { localText } from '../../lib/localText';
 import { useStorePath } from '../../hooks/useStorePath';
 import { QuickBuy, isQuickBuyListing } from './QuickBuy';
-import { BagIcon, BoltIcon } from './BuyIcons';
 
 const ALL = '__all';
 
@@ -49,8 +49,23 @@ export function QuickBuyPage() {
 
   const picked = new URLSearchParams(location.searchStr).get('c') ?? '';
   const pickedPack = new URLSearchParams(location.searchStr).get('pack') ?? '';
+  // A game opens on its first part («شدات - نشحنها لك»), as its own page does, with the
+  // parts and ways as buttons over the packs: not on a list of its sections' raw names.
+  // Countries stay one page: the quick buy asks «بلد الحساب» there itself.
+  const firstPart = (id: string) => {
+    const parts = ((categoryIndex(categories.data).get(id) as Category | undefined)?.sub_categories ?? [])
+      .filter((c) => c?.url) as Category[];
+    if (!parts.length || isRegionSet(parts)) return id;
+    return categoryNumber(parts[0] as GroupableCategory) || id;
+  };
+  // Opening a game from the grid is a step back can undo; moving inside it (its parts,
+  // ways, card / installment) or putting it away replaces that step, so back from a
+  // game is one tap to the grid, never a walk back through every switch.
   const pick = (id: string, pack?: string) => {
-    navigate(`${location.pathname}${id ? `?c=${id}${pack ? `&pack=${pack}` : ''}` : ''}`);
+    const target = id ? firstPart(id) : '';
+    navigate(`${location.pathname}${target ? `?c=${target}${pack ? `&pack=${pack}` : ''}` : ''}`, {
+      replace: !!picked,
+    });
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   // Clearing the section returns to browsing; hand keyboard users the search field
@@ -224,10 +239,6 @@ export function QuickBuyPage() {
               <strong id="qbp-guide-title">{t('games.qbp_no_selection', 'ما اخترت قسم بعد')}</strong>
               <p>{t('games.qbp_choose_section', 'اختر القسم عشان تكمل.')}</p>
             </div>
-          </div>
-          <div className="qbp__guide-actions">
-            <button type="button" disabled><BoltIcon />{t('games.qb_add_and_pay', 'أضف وادفع')}</button>
-            <button type="button" disabled><BagIcon />{t('games.qb_add_to_cart', 'أضف للسلة')}</button>
           </div>
         </aside>
       )}

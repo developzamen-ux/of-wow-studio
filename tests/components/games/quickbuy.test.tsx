@@ -214,13 +214,13 @@ describe('QuickBuy', () => {
     const view = renderQuickBuy([item(5)], 'page-2');
     await waitFor(() => expect(listMock).toHaveBeenCalledWith(expect.objectContaining({ cursor: 'page-2' })));
     expect(amounts(view)).toEqual([]);
-    expect(view.container.querySelector('.owq-loading')).not.toBeNull();
+    expect(view.container.querySelector('.owp--loading')).not.toBeNull();
     expect(view.container.querySelector('.owq-panel')).toBeNull();
 
     finish({ items: [item(2)], next: null });
     await view.findByText('details 2');
     expect(shown(view)).toEqual(['20 شدة 2 SAR', '50 شدة 5 SAR']);
-    expect(view.container.querySelector('.owq-loading')).toBeNull();
+    expect(view.container.querySelector('.owp--loading')).toBeNull();
   });
 
   it('shows the first page when the later pages fail', async () => {
@@ -228,7 +228,7 @@ describe('QuickBuy', () => {
       cursor ? Promise.reject(new Error('offline')) : Promise.resolve({ items: [item(5)], next: 'page-2' })
     );
     const view = renderQuickBuy([item(5)], 'page-2');
-    await waitFor(() => expect(view.container.querySelector('.owq-loading')).toBeNull());
+    await waitFor(() => expect(view.container.querySelector('.owp--loading')).toBeNull());
     expect(shown(view)).toEqual(['50 شدة 5 SAR']);
   });
 
@@ -308,11 +308,9 @@ describe('QuickBuy', () => {
     expect(view.queryByTestId('crumb')).toBeNull();
     expect(amounts(view).every((button) => button.getAttribute('aria-pressed') === 'false')).toBe(true);
     expect(view.queryByTestId('buy-form')).toBeNull();
-    // Before a pack is picked, the only "أضف وادفع" is the guide's inert button.
-    const idlePay = view.queryAllByRole('button', { name: 'أضف وادفع' });
-    expect(idlePay).toHaveLength(1);
-    expect(idlePay[0].disabled).toBe(true);
-    expect(idlePay[0].closest('.qbp__guide')).not.toBeNull();
+    // Before a pack is picked there is nothing to pay for: the guide asks for one, no buy button.
+    expect(view.container.querySelector('.qbp__guide')).not.toBeNull();
+    expect(view.queryAllByRole('button', { name: 'أضف وادفع' })).toHaveLength(0);
     fireEvent.click(amounts(view)[1]);
     expect(view.container.querySelector('.qbp__guide')).toBeNull();
     const picked = view.container.querySelector('.owq-picked')!;
@@ -399,7 +397,7 @@ describe('QuickBuy', () => {
 
     it('keeps the ways on the installment page, with the top-up marked', async () => {
       const view = await open(501, 'شدات');
-      expect(state(view, '.owq-tabs__item')).toEqual([['نشحنها لك', 'on'], ['أكواد', '/c102']]);
+      expect(state(view, '.owq-tabs__item')).toEqual([['نشحنها لك', 'on'], ['أكواد', '/-/c102']]);
       expect(state(view, '.owq-pay__item').map((s) => s[0])).toEqual(['بطاقة', 'تقسيط']);
       expect(state(view, '.owq-pay__item')[1][1]).toBe('on');
       reset();
@@ -408,13 +406,13 @@ describe('QuickBuy', () => {
     it('keeps the picked size when the shopper changes how they pay', async () => {
       const view = await open(101, 'شدات - نشحنها لك');
       fireEvent.click(amounts(view)[1]);
-      await waitFor(() => expect(state(view, '.owq-pay__item')).toEqual([['بطاقة', 'on'], ['تقسيط', '/c501?pack=5012']]));
+      await waitFor(() => expect(state(view, '.owq-pay__item')).toEqual([['بطاقة', 'on'], ['تقسيط', '/-/c501?pack=5012']]));
       reset();
     });
 
     it('offers no installment on the codes page', async () => {
       const view = await open(102, 'شدات - أكواد');
-      expect(state(view, '.owq-tabs__item')).toEqual([['نشحنها لك', '/c101'], ['أكواد', 'on']]);
+      expect(state(view, '.owq-tabs__item')).toEqual([['نشحنها لك', '/-/c101'], ['أكواد', 'on']]);
       expect(view.container.querySelector('.owq-pay')).toBeNull();
       reset();
     });
@@ -446,8 +444,8 @@ describe('QuickBuy', () => {
     expect(amounts(view)).toHaveLength(0);
     const links = Array.from(view.container.querySelectorAll('.owq-subs a'));
     expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['ببجي', '/pubg/c1'],
-      ['روبلوكس', '/roblox/c2'],
+      ['ببجي', '/-/c1'],
+      ['روبلوكس', '/-/c2'],
     ]);
   });
 

@@ -1,5 +1,6 @@
 import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from '@tanstack/react-router';
 import { Breadcrumb, Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useMoney } from '../../hooks/useMoney';
 import { useOpenSearch } from '../../hooks/useOpenSearch';
@@ -33,7 +34,6 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ID_HELP_TEXT, idHelpFor } from '../../lib/idHelp';
 import { fulfilmentOf, optionPacks, productProfile, type Fulfilment, type ProductProfile } from '../../lib/productProfile';
 import { readFilledForm } from '../../lib/buyNow';
-import { BagIcon, BoltIcon } from './BuyIcons';
 
 /** 8 pages of 15: more amounts than any category sells. */
 const MAX_PAGES = 8;
@@ -137,10 +137,13 @@ function CategoryLink({
       </button>
     );
   }
+  // Straight to the category's page (`/-/c123`, the engine's own form) instead of its
+  // short link (`/category/XWdlnD`), which costs a redirect on every tap.
+  const path = /^\d+$/.test(id) ? `/-/c${id}` : to;
   // Moving inside one game (its parts, top-up / codes, card / installment) replaces the
   // page in history, so back leaves the game in one step instead of retracing each switch.
   return (
-    <Link replace to={pack ? `${to}${to.includes('?') ? '&' : '?'}pack=${pack}` : to} className={className}>
+    <Link replace to={pack ? `${path}${path.includes('?') ? '&' : '?'}pack=${pack}` : path} className={className}>
       {children}
     </Link>
   );
@@ -312,10 +315,56 @@ export function QuickBuy({
     placeholderData: (previous) => previous,
   });
   const queryClient = useQueryClient();
+  const router = useRouter();
   const prefetch = (id: string) => {
     void queryClient.prefetchQuery(productApi.queries.detail(id));
   };
   const updating = details.isPlaceholderData;
+  // The game's other parts, ways and installment pages load in the background once this
+  // one shows, so switching to them opens on their packs at once: no loading bars, no jump.
+  const siblingIds = useMemo(() => {
+    const group = quickBuyGroup(groups, currentId);
+    const ids = new Set<string>([
+      ...sectionsBar.sections.map((sec) => sec.id),
+      ...(group?.tabs ?? []).map((tab) => tab.id),
+      ...Object.values(group?.installments ?? {}).map((tab) => tab.id),
+      ...(group?.installment ? [group.installment.id] : []),
+    ]);
+    ids.delete(currentId);
+    ids.delete('');
+    return [...ids].join(',');
+  }, [groups, currentId, sectionsBar]);
+  useEffect(() => {
+    if (loadingPacks || !siblingIds || typeof window === 'undefined') return;
+    let cancelled = false;
+    const run = async () => {
+      const ids = siblingIds.split(',');
+      // Their pages first (one request each, what a tap waits for), then their full
+      // lists, one after the other so the page the shopper is on keeps the network first.
+      if (!embedded && router) {
+        await Promise.allSettled(
+          ids.map((id) => router.preloadRoute({ to: `/-/c${id}` } as Parameters<typeof router.preloadRoute>[0]))
+        );
+      }
+      for (const id of ids) {
+        if (cancelled) return;
+        await queryClient.prefetchQuery({
+          queryKey: ['games', 'quick-buy', 'all', id],
+          queryFn: () => loadAll(id),
+          staleTime: 60_000,
+        });
+      }
+    };
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(() => void run());
+    return () => {
+      cancelled = true;
+      cancelIdle(handle);
+    };
+    // loadAll is rebuilt each render and reads nothing that changes between them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadingPacks, siblingIds, queryClient, router, embedded]);
 
   const panel = useRef<HTMLDivElement>(null);
   const [folded, setFolded] = useState(false);
@@ -727,7 +776,7 @@ export function QuickBuy({
           <ul>
             {subs.map((sub) => (
               <li key={String(sub.id)}>
-                <CategoryLink embedded={embedded} id={/\/c(\d+)/.exec(String(sub.url))?.[1] ?? ''} to={sub.url} className="owq-subs__item">
+                <CategoryLink embedded={embedded} id={categoryNumber(sub)} to={sub.url} className="owq-subs__item">
                   <span className="owq-subs__name">{sub.name}</span>
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
                 </CategoryLink>
@@ -791,11 +840,13 @@ export function QuickBuy({
             </p>
           ) : (
           loadingPacks ? (
-            <div className="owq-loading" aria-busy="true" aria-live="polite">
-              <span />
-              <span />
-              <span />
-            </div>
+            // Pack-shaped while they load, as many as the first page, so the grid that
+            // follows takes the same place instead of pushing the page down.
+            <ul className="owp owp--loading" aria-busy="true" aria-label={t('games.qb_loading', 'جاري تحميل الفئات')}>
+              {Array.from({ length: Math.min(Math.max(products.length, 8), 24) }, (_, i) => (
+                <li key={i}><span className="owp__ghost" /></li>
+              ))}
+            </ul>
           ) : ladder && !multi ? (
             <PackLadder
               ladder={ladder}
@@ -1013,10 +1064,6 @@ export function QuickBuy({
               <strong id="qbp-pack-guide-title">{t('games.qbp_no_pack', 'لا يوجد اختيار بعد')}</strong>
               <p>{t('games.qbp_pick_pack', 'اختر البطاقة للمتابعة.')}</p>
             </div>
-          </div>
-          <div className="qbp__guide-actions">
-            <button type="button" disabled><BoltIcon />{t('games.qb_add_and_pay', 'أضف وادفع')}</button>
-            <button type="button" disabled><BagIcon />{t('games.qb_add_to_cart', 'أضف للسلة')}</button>
           </div>
         </aside>
       )}

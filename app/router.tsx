@@ -35,9 +35,20 @@ import { HeroBanner } from './components/games/blocks/HeroBanner';
 import { InstallmentRail } from './components/games/blocks/InstallmentRail';
 import { ProductListSkeleton } from './components/product/ProductListSkeleton';
 
-const ProductListPage = lazy(() =>
-  import('./components/product/ProductListPage').then((m) => ({ default: m.ProductListPage }))
-);
+const loadProductListPage = () => import('./components/product/ProductListPage');
+const ProductListPage = lazy(() => loadProductListPage().then((m) => ({ default: m.ProductListPage })));
+
+// Every game opens on this page. Fetched once the first page has settled, so the first
+// game a shopper taps opens at once, not on an empty page under the store header that
+// then jumps away when the game's own bar takes its place.
+if (typeof window !== 'undefined') {
+  const warm = () => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    idle(() => void loadProductListPage());
+  };
+  if (document.readyState === 'complete') warm();
+  else window.addEventListener('load', warm, { once: true });
+}
 
 // Register theme-level hooks (AddProductToast, DigitalFilesSettings, etc.)
 registerThemeHooks();

@@ -1,4 +1,5 @@
 import { FiltersSkeleton, Pulse, ProductsListSkeleton } from '@salla.sa/twilight-components-react';
+import { GamePageSkeleton, useGameDestination } from '../games/GamePageSkeleton';
 
 /**
  * `pendingComponent` for the product-listing / offers routes.
@@ -23,6 +24,9 @@ import { FiltersSkeleton, Pulse, ProductsListSkeleton } from '@salla.sa/twilight
  * already fixes its height.
  */
 export function ProductListSkeleton({ hideFilters = false }: { hideFilters?: boolean }) {
+  // A game opens in its own shape, not a catalog's (breadcrumb, toolbar, product cards).
+  const game = useGameDestination();
+  if (game) return <GamePageSkeleton {...game} />;
   return (
     <div className="container px-2.5 mb-10">
       <nav className="breadcrumbs w-full py-5" aria-hidden="true">
