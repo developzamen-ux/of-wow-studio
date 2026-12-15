@@ -15,9 +15,11 @@ export function storeLook(settings: unknown): StoreLook {
   return value === 'store' ? 'store' : 'signature';
 }
 
-/** One face for text, headings and numbers alike. */
-export const SIGNATURE_FONTS =
-  'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
+/** The body face, and the identity's heading face, as one Google Fonts request. */
+export function signatureFonts(identity: Identity = 'azhal'): string {
+  const display = IDENTITIES[identity].display.replace(/ /g, '+');
+  return `https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=${display}:wght@500;600;700&display=swap`;
+}
 
 /**
  * The theme's own identities (`theme_identity`), for the signature look. Each is a
@@ -29,6 +31,10 @@ export const SIGNATURE_FONTS =
 export type Identity = 'azhal' | 'lagoon' | 'olive' | 'orchid';
 
 interface Palette {
+  /** The headings' face, from Google Fonts. */
+  display: string;
+  /** The far end of the ink gradient on buttons. */
+  ink2: string;
   ink: string;
   night: string;
   glow: string;
@@ -47,26 +53,30 @@ interface Palette {
 }
 
 export const IDENTITIES: Record<Identity, Palette> = {
-  // Aubergine ink on warm ivory, with a copper-rose accent: the default.
+  // Obsidian ink on warm stone, a rosé-copper accent and Alexandria headings: the default.
   azhal: {
-    ink: '#2B1530',
-    night: '#24112A',
-    glow: '#6E2F57',
-    glowSoft: '#F2C6B4',
-    text: '#2B1530',
-    muted: '#786A74',
-    page: '#FAF6F1',
-    line: '#ECE2D8',
-    lineSoft: '#F3ECE4',
-    tint: '#F7EEE6',
-    accent: '#B8654A',
+    display: 'Alexandria',
+    ink2: '#3A2440',
+    ink: '#1A1622',
+    night: '#15111C',
+    glow: '#5A2F4F',
+    glowSoft: '#F1C9B8',
+    text: '#1A1622',
+    muted: '#77707E',
+    page: '#F7F3EE',
+    line: '#E9E1D8',
+    lineSoft: '#F1EBE4',
+    tint: '#F6EEE7',
+    accent: '#C8775C',
     accentInk: '#FFFFFF',
-    accentSoft: '#F6E6DE',
-    accentLine: '#DDA791',
-    accentDeep: '#8A4330',
+    accentSoft: '#F8E7DF',
+    accentLine: '#E3AE99',
+    accentDeep: '#93492F',
   },
   // Deep midnight teal with a turquoise-stone accent.
   lagoon: {
+    display: 'Readex Pro',
+    ink2: '#1F4A56',
     ink: '#102A35',
     night: '#0C222B',
     glow: '#1F5C63',
@@ -85,6 +95,8 @@ export const IDENTITIES: Record<Identity, Palette> = {
   },
   // Forest green on linen, with a terracotta accent.
   olive: {
+    display: 'El Messiri',
+    ink2: '#2F5340',
     ink: '#1F3329',
     night: '#182A21',
     glow: '#3E5E45',
@@ -103,6 +115,8 @@ export const IDENTITIES: Record<Identity, Palette> = {
   },
   // Royal plum with an orchid accent.
   orchid: {
+    display: 'Noto Kufi Arabic',
+    ink2: '#3E2F6B',
     ink: '#261B3F',
     night: '#1F1636',
     glow: '#4C3A7E',
@@ -136,7 +150,8 @@ export function signatureVars(identity: Identity = 'azhal'): string {
   const c = IDENTITIES[identity];
   return [
     "--font-main:'IBM Plex Sans Arabic',sans-serif",
-    "--sg-display:'IBM Plex Sans Arabic',sans-serif",
+    `--sg-display:'${c.display}','IBM Plex Sans Arabic',sans-serif`,
+    `--sg-ink-2:${c.ink2}`,
     `--color-primary:${c.ink}`,
     `--color-primary-dark:${c.night}`,
     `--color-primary-light:${c.tint}`,
@@ -167,6 +182,9 @@ export function signatureVars(identity: Identity = 'azhal'): string {
     `--sg-gold-deep:${c.accentDeep}`,
   ].join(';');
 }
+
+/** The default identity's fonts. */
+export const SIGNATURE_FONTS = signatureFonts('azhal');
 
 /** The default identity's variables, for code that has no settings at hand. */
 export const SIGNATURE_VARS = signatureVars('azhal');

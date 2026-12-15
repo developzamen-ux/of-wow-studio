@@ -1,9 +1,9 @@
 /* =========================================================================
    The signature look (`store_look` = signature): `.ow-sig` on the app root.
 
-   Light only. A deep ink header with a quiet violet light in its corner that
-   curves into the page, the search floating on its edge; ink buttons with no
-   gradient and no coloured glow; champagne gold for savings and the announcement;
+   Light only. A deep ink header with a quiet light in its corner that curves into
+   the page, the search floating on its edge; ink buttons that deepen into the
+   identity's second ink; the identity's accent for savings and the announcement;
    one hairline (var(--sg-line)) for every border; neutral elevation instead of glows.
    The palette itself (`--sg-*`, `--color-primary`) comes from ThemeLayout.
    ========================================================================= */
@@ -18,7 +18,7 @@ html:not(.dark) .owr-app.ow-sig {
   --ow-line: var(--sg-line);
   --ow-muted: var(--sg-muted);
   --ow-btn-ink: var(--sg-ink);
-  --ow-btn-ink-2: var(--sg-ink);
+  --ow-btn-ink-2: var(--sg-ink-2, var(--sg-ink));
   --owr-hd-bg: var(--sg-night);
   --sg-lift: 0 1px 2px color-mix(in srgb, var(--sg-ink) 6%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--sg-ink) 22%, transparent);
   --sg-glass: rgb(255 255 255 / 0.08);
@@ -1756,4 +1756,10 @@ html:not(.dark) .owr-app.ow-sig {
       font-size: 22px;
     }
   }
+}
+
+/* The press that matters most deepens into the identity's second ink. */
+html:not(.dark) .owr-app.ow-sig .owq-buynow__btn:not(.owq-buynow__btn--cart) {
+  background: linear-gradient(135deg, var(--sg-ink-2, var(--sg-ink)), var(--sg-ink)) !important;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--sg-ink) 70%, transparent) !important;
 }
