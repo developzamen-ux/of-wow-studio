@@ -758,6 +758,11 @@
                     "label": "أوركيد: برقوقي ملكي وبنفسجي",
                     "value": "orchid",
                     "key": "theme-identity-orchid"
+                },
+                {
+                    "label": "ميدان: زيتي ورمل ووهج الإسقاط",
+                    "value": "maydan",
+                    "key": "theme-identity-maydan"
                 }
             ],
             "conditions": [
