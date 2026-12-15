@@ -3089,3 +3089,54 @@ html body .owq--embedded .sticky-product-bar.sticky-product-bar.sticky-product-b
     font-size: 9.35px;
   }
 }
+
+/* Quick-buy page on phones, measured against Abady's (2026-12-15): 16px page
+   edges, grey 500 tile names, the bottom card at 12px with a 46px pay pill and
+   a 128px outlined cart pill. */
+@media (max-width: 767px) {
+  html:not(.dark) body .qbp {
+    padding-inline: 16px;
+
+    .qbp__guide {
+      inset-inline: 12px;
+      padding: 10px 12px;
+      border: 1px solid rgb(34 34 34 / 0.09);
+      border-radius: 22px;
+      box-shadow:
+        0 0 0 1px #eceaf3,
+        0 10px 26px rgb(32 23 71 / 0.16);
+    }
+
+    .qbp__guide-copy p {
+      color: #7d7996;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .qbp__guide-actions button {
+      min-block-size: 46px;
+      block-size: 46px;
+      border-radius: 24px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .qbp__guide-actions button:first-child {
+      flex: 1 1 auto;
+      padding-inline: 18px;
+      border: 0;
+      background: #e6e4ef;
+      color: #a9a6bc;
+    }
+
+    .qbp__guide-actions button:last-child {
+      flex: 0 0 128px;
+      padding-inline: 16px;
+      border: 1px solid #d2d0dc;
+      background: #fff;
+      color: #201747;
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+}

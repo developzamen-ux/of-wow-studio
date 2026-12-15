@@ -619,3 +619,160 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
     }
   }
 }
+
+/* Header, bottom bar and footer on phones, as Abady's (2026-12-15): a 78px navy
+   header with only the logo and a bare WhatsApp icon (the cart and menu live in
+   the bottom bar), four flex tabs at 43px, and no footer on phones. */
+@media (max-width: 767px) {
+  #{$hp} {
+    .site-header__bar-inner {
+      min-block-size: 0 !important;
+      padding: 4px 16px 24px !important;
+    }
+
+    .site-header__nav-toggle,
+    .site-header__actions .owr-cart,
+    .site-header__actions .owr-bell,
+    .site-header__actions .site-header__wishlist,
+    .site-header__actions .site-header__color-scheme {
+      display: none !important;
+    }
+
+    .site-header__actions .owr-whatsapp {
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 999px;
+      background: none !important;
+      box-shadow: none !important;
+    }
+
+    .mobile-bottom-bar__inner {
+      display: flex;
+      gap: 4px;
+      min-block-size: 64px;
+      block-size: calc(64px + var(--safe-bottom, 0px));
+    }
+
+    .mobile-bottom-bar__item {
+      flex: 1 1 0;
+      gap: 2px;
+      min-block-size: 0;
+      block-size: 43px;
+      padding: 0 2px;
+    }
+
+    .mobile-bottom-bar__label {
+      line-height: 13px;
+    }
+
+    .store-footer {
+      display: none;
+    }
+  }
+}
+
+/* Home on desktop, measured against Abady's at 1280px (2026-12-15): a 250px
+   banner with 16px corners, nine games a row with 124px pictures at 28px
+   corners, and the installment shelf with 5:4 pictures. */
+@media (min-width: 768px) {
+  #{$hp} {
+    .owg__head {
+      display: none;
+    }
+
+    .owg__grid {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 24px 16px;
+      margin-block-start: 0;
+      padding-inline: 4px;
+    }
+
+    .owg__tile {
+      gap: 12px;
+    }
+
+    .owg__icon {
+      inline-size: 124px;
+      max-inline-size: 100%;
+      border-radius: 28px;
+    }
+
+    .owg__name {
+      color: #201747;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .owi__band {
+      padding: 22px 24px 24px;
+      border-radius: 22px;
+    }
+
+    .owi__head {
+      margin-block-end: 14px;
+    }
+
+    .owi__head .ow-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 28px;
+
+      &::before {
+        content: '';
+        display: block !important;
+        flex: none;
+        inline-size: 4px;
+        block-size: 24px;
+        border-radius: 2px;
+        background: #201747;
+      }
+    }
+
+    .owi__sub,
+    .owi__providers,
+    .owi__title .ow-arrow {
+      display: none;
+    }
+
+    .owi__card {
+      gap: 0;
+      padding: 6px 6px 10px;
+      border: 0;
+      border-radius: 18px;
+    }
+
+    .owi__media {
+      overflow: hidden;
+      aspect-ratio: 5 / 4;
+      border-radius: 12px;
+      background: #201747;
+
+      img {
+        inline-size: 100%;
+        block-size: 100%;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+    }
+
+    .owi__title {
+      margin-block-start: 12px;
+      padding: 0;
+      color: #201747;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+}
+
+/* Phone chips: 8px between the icon box and its label, as Abady's. */
+@media (max-width: 767px) {
+  #{$hp} .owg .owg__chips button {
+    gap: 8px;
+    padding: 0 0 3px;
+  }
+}

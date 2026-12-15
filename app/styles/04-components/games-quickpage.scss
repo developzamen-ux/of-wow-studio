@@ -553,3 +553,11 @@ html body .owr-app:has(.qbp) {
     font-size: 12px;
   }
 }
+
+/* Game names in the grid as Abady's: grey, weight 500 (2026-12-15). */
+@media (max-width: 767px) {
+  #{$qp} .qbp__grid .qbp__name {
+    color: #7c7a90;
+    font-weight: 500;
+  }
+}
