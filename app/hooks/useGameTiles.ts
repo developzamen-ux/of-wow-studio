@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { categoryTiles, foldGameSections, gameTiles, type CategoryTile, type CategoryTileOptions } from '../lib/categoryTiles';
+import { categoryTiles, foldGameSections, gameTiles, treeTiles, type CategoryTile, type CategoryTileOptions } from '../lib/categoryTiles';
+import { readStoreTree } from '../lib/categoryTree';
 import { buildQuickBuyGroups, type GroupableCategory } from '../lib/quickBuyGroups';
 import { useStorePath } from './useStorePath';
 
@@ -17,7 +18,8 @@ export function useGameTiles(
   options: Pick<CategoryTileOptions, 'withImageOnly'> = {}
 ): CategoryTile[] {
   const { theme } = useTwilight();
-  const { locale } = useTranslation();
+  const { locale, t } = useTranslation();
+  const installmentBadge = t('games.chip_installment', 'تقسيط');
   const storePath = useStorePath();
   const settings = theme?.settings as Record<string, unknown> | undefined;
   const byRegion = settings?.region_step !== false;
@@ -26,9 +28,15 @@ export function useGameTiles(
   const withImageOnly = options.withImageOnly === true;
   return useMemo(() => {
     const list = categories ?? [];
+    // A store laid out as the tree: its games are the tiles, its sections the chips.
+    const tree = readStoreTree(list, storePath);
+    if (tree) {
+      const tiles = treeTiles(tree, installmentBadge);
+      return withImageOnly ? tiles.filter((t) => t.image) : tiles;
+    }
     const tiles = categoryTiles(list, storePath, { regionParents: byRegion });
     if (!byGame) return withImageOnly ? tiles.filter((t) => t.image) : tiles;
     const games = foldGameSections(gameTiles(tiles, buildQuickBuyGroups(list, ways, storePath, locale)), list);
     return withImageOnly ? games.filter((t) => t.image) : games;
-  }, [categories, storePath, byRegion, byGame, ways, locale, withImageOnly]);
+  }, [categories, storePath, byRegion, byGame, ways, locale, withImageOnly, installmentBadge]);
 }

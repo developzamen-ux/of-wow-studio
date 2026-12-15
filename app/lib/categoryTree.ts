@@ -1,0 +1,205 @@
+import { categoryNumber, searchKey, type GroupableCategory, type QuickBuyGroup, type QuickBuyTab } from './quickBuyGroups';
+import { isRegionSet } from './regions';
+
+/**
+ * A store that lays its categories out as a three-level tree, as the merchant builds it
+ * in Salla:
+ *
+ *   section (filter chip)  →  game (tile)  →  part · way («شدات - نشحنها لك», «شعبية»)
+ *   ألعاب                    ببجي             شدات - نشحنها لك · شدات - أكواد · شعبية …
+ *   تقسيط                    ببجي تقسيط       شدات · شعبية …
+ *
+ * The section named «تقسيط» holds each game's installment twin: «ببجي تقسيط» is ببجي's,
+ * and its «شدات» is the installment of ببجي's «شدات». A part sold more than one way is
+ * written «part - way» («شدات - نشحنها لك», «شدات - أكواد»), because Salla stops at three
+ * levels. Nothing here guesses from words beyond those two rules: the merchant's own tree
+ * says what is a section, a game, a part and a way.
+ */
+
+export interface TreeWay {
+  id: string;
+  label: string;
+  url: string;
+  image?: string;
+}
+
+export interface TreePart {
+  /** «شدات», «شعبية»: the part's tab on the game's page. */
+  label: string;
+  /** How the part is sold («نشحنها لك», «أكواد»); one way when the part is not split. */
+  ways: TreeWay[];
+  /** The part's page in the game's installment twin, if it has one. */
+  installment?: TreeWay;
+}
+
+export interface TreeGame {
+  id: string;
+  name: string;
+  url: string;
+  image?: string;
+  /** The section (chip) the game is under. */
+  section: string;
+  parts: TreePart[];
+  /** The game's installment twin («ببجي تقسيط»), if it has one. */
+  installment?: { id: string; name: string; url: string; image?: string; section: string };
+  /** The game's sub-categories are the countries it is sold for (iTunes → سعودي / أمريكي). */
+  byRegion: boolean;
+}
+
+export interface StoreTree {
+  /** The top-level sections, in the merchant's order: the grid's chips. */
+  sections: string[];
+  /** The section that holds the installment twins, if the store has one. */
+  installmentSection?: string;
+  games: TreeGame[];
+}
+
+const INSTALLMENT_WORD = /(?:^|[\s\-–—|/])(?:تقسيط|بالتقسيط|[اأ]قساط)(?=$|[\s\-–—|/])/;
+const CATCH_ALL = new Set(['جميع المنتجات', 'كل المنتجات', 'كافة المنتجات', 'all products']);
+const isCatchAll = (name: string) => CATCH_ALL.has(name.replace(/\s+/g, ' ').trim().toLowerCase());
+const PART_WAY = /\s+[-–—|]\s+/;
+
+const nameOf = (c: GroupableCategory) => String(c.name ?? '').trim();
+const kids = (c: GroupableCategory) => c.sub_categories ?? [];
+const imageOf = (c: GroupableCategory) =>
+  typeof c.image === 'string' && c.image.trim() && !/\/themes\/default\/|\/placeholder\./i.test(c.image) ? c.image : undefined;
+
+/**
+ * Whether the store is laid out as the tree: some section holds a game that holds
+ * parts (three levels). A store of flat categories, or of cards split by country only
+ * (two levels), is read the older way, from the category names.
+ */
+export function isStoreTree(categories: readonly GroupableCategory[] | null | undefined): boolean {
+  return (categories ?? []).some((section) => kids(section).some((game) => kids(game).length > 0 && !isRegionSet(kids(game))));
+}
+
+/** «شدات - نشحنها لك» → part «شدات», way «نشحنها لك»; «شعبية» → part «شعبية», no way word. */
+export function splitPartWay(name: string): { part: string; way?: string } {
+  const [part, ...rest] = name.split(PART_WAY);
+  const way = rest.join(' - ').trim();
+  return way ? { part: part.trim(), way } : { part: name.trim() };
+}
+
+/** The game an installment twin is for: «ببجي تقسيط» → «ببجي». */
+const twinKey = (name: string) => searchKey(name.replace(new RegExp(INSTALLMENT_WORD.source, 'g'), ' '));
+
+export function readStoreTree(
+  categories: readonly GroupableCategory[] | null | undefined,
+  toPath: (url: string) => string = (u) => u
+): StoreTree | undefined {
+  if (!isStoreTree(categories)) return undefined;
+  const way = (c: GroupableCategory, label: string): TreeWay | undefined => {
+    const id = categoryNumber(c);
+    if (!id || !c.url) return undefined;
+    const image = imageOf(c);
+    return { id, label, url: toPath(c.url), ...(image ? { image } : {}) };
+  };
+  const sections: string[] = [];
+  let installmentSection: string | undefined;
+  const games: TreeGame[] = [];
+  const twins: Array<{ key: string; c: GroupableCategory; section: string }> = [];
+
+  for (const section of categories ?? []) {
+    const sectionName = nameOf(section);
+    if (!sectionName || isCatchAll(sectionName)) continue;
+    sections.push(sectionName);
+    const isInstallment = INSTALLMENT_WORD.test(sectionName);
+    if (isInstallment) installmentSection ??= sectionName;
+    for (const game of kids(section)) {
+      const name = nameOf(game);
+      const id = categoryNumber(game);
+      if (!name || !id || !game.url) continue;
+      if (isInstallment) {
+        twins.push({ key: twinKey(name), c: game, section: sectionName });
+        continue;
+      }
+      const children = kids(game);
+      const byRegion = isRegionSet(children);
+      const parts: TreePart[] = [];
+      if (!byRegion) {
+        for (const child of children) {
+          const { part, way: wayName } = splitPartWay(nameOf(child));
+          const w = way(child, wayName ?? part);
+          if (!w || !part) continue;
+          const known = parts.find((p) => searchKey(p.label) === searchKey(part));
+          if (known) known.ways.push(w);
+          else parts.push({ label: part, ways: [w] });
+        }
+      }
+      const image = imageOf(game) ?? parts.flatMap((p) => p.ways).find((w) => w.image)?.image;
+      games.push({ id, name, url: toPath(game.url), ...(image ? { image } : {}), section: sectionName, parts, byRegion });
+    }
+  }
+
+  // Each installment twin goes with the game of its name; its parts with the game's
+  // parts of the same name, or the game itself when neither is split into parts.
+  for (const { key, c, section } of twins) {
+    const game = games.find((g) => searchKey(g.name) === key);
+    const id = categoryNumber(c);
+    if (!game || !id || !c.url) continue;
+    const image = imageOf(c);
+    game.installment = { id, name: nameOf(c), url: toPath(c.url), section, ...(image ? { image } : {}) };
+    const twinParts = kids(c);
+    if (!twinParts.length) {
+      if (!game.parts.length && !game.byRegion) {
+        game.parts.push({ label: game.name, ways: [{ id: game.id, label: game.name, url: game.url }] });
+      }
+      const part = game.parts.length === 1 ? game.parts[0] : undefined;
+      if (part) part.installment = { id, label: 'تقسيط', url: toPath(c.url) };
+      continue;
+    }
+    for (const child of twinParts) {
+      const { part } = splitPartWay(nameOf(child));
+      const mine = game.parts.find((p) => searchKey(p.label) === searchKey(part));
+      const w = way(child, 'تقسيط');
+      if (mine && w && !mine.installment) mine.installment = w;
+    }
+  }
+  return { sections, installmentSection, games };
+}
+
+/**
+ * The tree's quick-buy groups: one per part of a game, its ways as tabs and its
+ * installment page as the cash / installment switch. A part sold one way with no
+ * installment needs no group (no tabs to show). The group's name is the game's, so a
+ * game's parts share the player IDs the shopper saved.
+ */
+export function treeQuickBuyGroups(tree: StoreTree): QuickBuyGroup[] {
+  const groups: QuickBuyGroup[] = [];
+  for (const game of tree.games) {
+    for (const part of game.parts) {
+      if (part.ways.length < 2 && !part.installment) continue;
+      const tabs: QuickBuyTab[] = part.ways.map(({ id, label, url }) => ({ id, label, url }));
+      const installment = part.installment ? { id: part.installment.id, label: 'تقسيط', url: part.installment.url } : undefined;
+      groups.push({ name: game.name, tabs, ...(installment ? { installment } : {}) });
+    }
+  }
+  return groups;
+}
+
+/**
+ * The parts of the game a category is in («شدات · شعبية · براين روت»), each linking to
+ * its first way, or to its installment page when the shopper is on the installment side.
+ * Fewer than two parts: none (no bar for one tab).
+ */
+export function treeGameSections(tree: StoreTree, currentId: string): { current?: string; sections: { label: string; id: string; url: string }[] } {
+  for (const game of tree.games) {
+    const here = game.parts.find((p) => p.ways.some((w) => w.id === currentId) || p.installment?.id === currentId);
+    if (!here) continue;
+    if (game.parts.length < 2) return { sections: [] };
+    const onInstallment = here.installment?.id === currentId;
+    const sections = game.parts.map((p) => {
+      const target = onInstallment && p.installment ? p.installment : p.ways[0];
+      return { label: p.label, id: target.id, url: target.url };
+    });
+    const current = (onInstallment && here.installment ? here.installment : here.ways[0]).id;
+    return { current, sections };
+  }
+  return { sections: [] };
+}
+
+/** The tile a game opens: its first part's first way, the game's own page when it has no parts. */
+export const treeGameLink = (game: TreeGame) => game.parts[0]?.ways[0]?.url ?? game.url;
+/** The installment tile's link: the first part's installment page, else the twin's own page. */
+export const treeInstallmentLink = (game: TreeGame) =>
+  game.parts.find((p) => p.installment)?.installment?.url ?? game.installment?.url ?? game.url;

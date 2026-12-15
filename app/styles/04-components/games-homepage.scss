@@ -127,41 +127,73 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
 
     /* Chips: a small square each, lavender, the chosen one gold. */
     .owg__chips {
+      display: grid;
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
       gap: 2px;
+      margin: 0 0 12px;
 
       > button {
-        inline-size: 56px;
-        gap: 8px;
+        inline-size: auto;
+        min-inline-size: 0;
+        min-block-size: 64px;
+        padding: 2px 0 3px;
+        gap: 6px;
 
         > i {
           inline-size: 38px;
           block-size: 38px;
-          border-radius: 10px;
           background: var(--hp-lav);
           box-shadow: none;
           color: var(--hp-ink);
 
+          border-radius: 12px;
+
           svg {
-            inline-size: 20px;
-            block-size: 20px;
+            inline-size: 22px;
+            block-size: 22px;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+          }
+
+          /* Two tones as the games stores draw them: a navy line, the gold inside it. */
+          .owg__ic-fill {
+            fill: var(--hp-gold);
+            fill-opacity: 1;
+          }
+
+          .owg__ic-fill--deep {
+            fill: #ed8b00;
           }
         }
 
         > span {
-          color: var(--hp-muted);
-          font-size: 15px;
-          font-weight: 500;
+          color: var(--hp-ink);
+          font-size: 11.5px;
+          font-weight: 600;
+          line-height: 1.2;
+          opacity: 0.7;
         }
 
         &[aria-pressed='true'] {
           > i {
             background: var(--hp-gold);
             color: var(--hp-ink);
+
+            .owg__ic-fill {
+              fill: #fff;
+            }
+
+            .owg__ic-fill--deep {
+              fill: #ed8b00;
+            }
           }
 
           > span {
             color: var(--hp-ink);
             font-weight: 700;
+            opacity: 1;
           }
         }
       }
@@ -264,38 +296,9 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
   }
 }
 
-/* Wide screens: the chips as pills, lavender, the chosen one gold; the game
-   pictures with the same soft shadow; the installment band gold. */
+/* Wide screens: the game pictures with the same soft shadow; the installment band gold. */
 @media (min-width: 768px) {
   #{$hp} {
-    .owg__chips > button {
-      border: 0;
-      border-radius: 14px;
-      background: var(--hp-lav);
-      box-shadow: 0 3px 3px rgb(0 0 0 / 0.08);
-      color: var(--hp-ink);
-      font-weight: 500;
-
-      > i {
-        background: rgb(255 255 255 / 0.7);
-        color: var(--hp-ink);
-      }
-
-      &[aria-pressed='true'] {
-        background: var(--hp-gold);
-        color: var(--hp-ink);
-
-        > i {
-          background: rgb(255 255 255 / 0.5);
-          color: var(--hp-ink);
-        }
-
-        > span {
-          color: var(--hp-ink);
-        }
-      }
-    }
-
     .owg__icon {
       border-radius: 17px;
       box-shadow: 0 3px 10px rgb(32 23 71 / 0.16);
@@ -417,51 +420,81 @@ $hp: 'html:not(.dark) body .owr-app.owr-app.owr-app';
 /* Home filter chips on wide screens, as Abady's: a centred row of soft pills, the icon
    in a white circle beside the label, the chosen one yellow. Phones keep the icon boxes. */
 @media (min-width: 768px) {
-  html body .owg .owg__chips {
+  #{$hp} .owg .owg__chips {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px;
+    flex-wrap: nowrap;
+    gap: 14px;
     inline-size: auto;
+    margin-block-end: 30px;
+    padding-block-start: 4px;
+    overflow: visible;
   }
 
-  html body .owg .owg__chips > button {
+  /* Each chip: 64px tall, 18px corners, a hairline inside, sharing the row equally. */
+  #{$hp} .owg .owg__chips > button {
     display: inline-flex;
+    flex: 1 1 0;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    inline-size: 222px;
-    min-block-size: 72px;
-    padding: 0 18px;
-    border: 1px solid #e6e6f2;
-    border-radius: 20px;
-    background: #f0f0f8;
-    color: var(--owq-ink, #1e1b4b);
-    font-size: 16px;
-    font-weight: 800;
-    box-shadow: none;
+    gap: 10px;
+    inline-size: auto;
+    min-inline-size: 0;
+    block-size: 64px;
+    min-block-size: 64px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 18px;
+    background: #f0f0f9;
+    box-shadow: inset 0 0 0 1px #e2e2f3;
+    color: #201747;
+    font-size: 15.5px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    > span {
+      display: block;
+      overflow: hidden;
+      color: #201747;
+      font-size: 15.5px;
+      font-weight: 700;
+      opacity: 1;
+      text-overflow: ellipsis;
+    }
   }
 
-  html body .owg .owg__chips > button[aria-pressed='true'] {
-    border-color: transparent;
+  #{$hp} .owg .owg__chips > button[aria-pressed='true'] {
     background: #ffc72c;
-    box-shadow: 0 10px 24px rgb(255 199 44 / 0.35);
+    box-shadow: 0 8px 20px rgb(255 199 44 / 0.45);
   }
 
-  html body .owg .owg__chips > button > i {
+  /* The icon in a 38px white circle, on the chosen chip too. */
+  #{$hp} .owg .owg__chips > button > i,
+  #{$hp} .owg .owg__chips > button[aria-pressed='true'] > i {
     display: grid;
+    flex: none;
     place-items: center;
-    inline-size: 42px;
-    block-size: 42px;
-    border-radius: 999px;
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 50%;
     background: #fff;
-    box-shadow: 0 2px 6px rgb(30 27 75 / 0.12);
+    box-shadow: 0 3px 9px rgb(32 23 71 / 0.14);
+    color: #201747;
   }
 
-  html body .owg .owg__chips > button > i svg {
+  #{$hp} .owg .owg__chips > button > i svg {
     inline-size: 22px;
     block-size: 22px;
+    stroke-width: 2;
+  }
+
+  #{$hp} .owg .owg__chips > button > i .owg__ic-fill {
+    fill: #ffc72c;
+    fill-opacity: 1;
+  }
+
+  #{$hp} .owg .owg__chips > button > i .owg__ic-fill--deep {
+    fill: #ed8b00;
   }
 }
 

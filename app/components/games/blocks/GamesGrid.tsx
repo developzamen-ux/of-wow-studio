@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
@@ -10,8 +10,11 @@ import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useGameTiles } from '../../../hooks/useGameTiles';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { storeLook } from '../../../lib/storeLook';
+import { readStoreTree } from '../../../lib/categoryTree';
 
 interface Tile {
+  /** Shown only under its own chip, not under «الكل». */
+  only?: boolean;
   image?: string;
   name?: string;
   /** Filter key or legacy group label. */
@@ -58,15 +61,83 @@ export interface GamesGridProps {
 
 /* 24px line icons for the filter boxes. */
 const ICONS: Record<string, string> = {
-  all: 'M3 4.5A1.5 1.5 0 0 1 4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5zM14 4.5A1.5 1.5 0 0 1 15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5zM3 15.5A1.5 1.5 0 0 1 4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5zM14 15.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5z',
-  game: 'M6 8h12a4 4 0 0 1 4 4l-1 4a2 2 0 0 1-3 1l-4-3h-4l-4 3a2 2 0 0 1-3-1l-1-4a4 4 0 0 1 4-4ZM7 10v4m-2-2h4m7 0h.1m3 1h.1',
-  card: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M7 15h4',
-  phone: 'M9 2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2 16h2',
-  bag: 'M7 8h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Zm2 1V6a3 3 0 0 1 6 0v3',
+  all: 'M5.2 3h3.1a2.2 2.2 0 0 1 2.2 2.2v3.1a2.2 2.2 0 0 1-2.2 2.2h-3.1a2.2 2.2 0 0 1-2.2-2.2v-3.1a2.2 2.2 0 0 1 2.2-2.2ZM15.7 3h3.1a2.2 2.2 0 0 1 2.2 2.2v3.1a2.2 2.2 0 0 1-2.2 2.2h-3.1a2.2 2.2 0 0 1-2.2-2.2v-3.1a2.2 2.2 0 0 1 2.2-2.2ZM5.2 13.5h3.1a2.2 2.2 0 0 1 2.2 2.2v3.1a2.2 2.2 0 0 1-2.2 2.2h-3.1a2.2 2.2 0 0 1-2.2-2.2v-3.1a2.2 2.2 0 0 1 2.2-2.2ZM15.7 13.5h3.1a2.2 2.2 0 0 1 2.2 2.2v3.1a2.2 2.2 0 0 1-2.2 2.2h-3.1a2.2 2.2 0 0 1-2.2-2.2v-3.1a2.2 2.2 0 0 1 2.2-2.2Z',
+  game: 'M8 6.5h8a5.5 5.5 0 0 1 0 11H8a5.5 5.5 0 0 1 0-11ZM6.5 12h4M8.5 10v4',
+  card: 'M7.5 2.5h6.5L19 7.5v12a2 2 0 0 1-2 2H7.5a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2Z',
+  phone: 'M8.5 2.5h7a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 19V5a2.5 2.5 0 0 1 2.5-2.5ZM10.5 18h3',
+  bag: 'M5.5 8h13l-1 11.5a1.8 1.8 0 0 1-1.8 1.5H8.3a1.8 1.8 0 0 1-1.8-1.5ZM9 10V6.5a3 3 0 0 1 6 0V10',
   tag: 'M3 5v6l9 9 8-8-9-9H5a2 2 0 0 0-2 2Zm4 2h.01',
   apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6m-3-3v6',
-  pie: 'M12 3a9 9 0 1 0 9 9h-9zm3-0.5V9h6.5A9 9 0 0 0 15 2.5Z',
+  pie: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 3v18M3 12h18',
 };
+
+/* The chip icons as Abady draws them: a 2px navy line, gold inside, one part orange. */
+const GOLD = '#FFC72C';
+const ORANGE = '#ED8B00';
+const NAVY = '#201747';
+const ICON_ART: Record<string, ReactNode> = {
+  [ICONS.all]: (
+    <>
+      <rect x="3" y="3" width="7.5" height="7.5" rx="2.2" fill={GOLD} />
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2" fill={GOLD} />
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2" fill={GOLD} />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2" fill={ORANGE} />
+    </>
+  ),
+  [ICONS.game]: (
+    <>
+      <rect x="2.5" y="6.5" width="19" height="11.5" rx="5.7" fill={GOLD} />
+      <path d="M7 12.2h3.6M8.8 10.4V14" />
+      <circle cx="15" cy="13.3" r="1.15" fill={NAVY} stroke="none" />
+      <circle cx="17.4" cy="11.1" r="1.15" fill={NAVY} stroke="none" />
+    </>
+  ),
+  [ICONS.phone]: (
+    <>
+      <rect x="6" y="2.5" width="12" height="19" rx="3" />
+      <rect x="9" y="7" width="6" height="6" rx="1.5" fill={GOLD} />
+      <path d="M10.5 17.5h3" />
+    </>
+  ),
+  [ICONS.card]: (
+    <>
+      <path d="M7 3h6.5L19 8.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+      <rect x="8.5" y="11.5" width="7" height="6" rx="1.5" fill={GOLD} />
+    </>
+  ),
+  [ICONS.bag]: (
+    <>
+      <path d="M5.5 8h13l-.9 11.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5.5 8z" fill={GOLD} />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+    </>
+  ),
+  [ICONS.pie]: (
+    <>
+      <circle cx="12" cy="12" r="9" fill={GOLD} stroke="none" />
+      <path d="M12 12V3A9 9 0 0 1 21 12z" fill={ORANGE} stroke="none" />
+      <path d="M12 3v18M3 12h18" />
+      <circle cx="12" cy="12" r="9" />
+    </>
+  ),
+};
+
+/** A section's one-word name for the phone's chip row («متاجر التطبيقات» → «تطبيقات»), as
+    the games stores shorten it so every chip stays on one line. */
+const shortSection = (name: string): string =>
+  /تقسيط|[اأ]قساط/.test(name) ? 'تقسيط'
+    : /تطبيق/.test(name) ? 'تطبيقات'
+    : /اتصال/.test(name) ? 'اتصالات'
+    : /تسوق/.test(name) ? 'تسوق'
+    : /^[اأ]لعاب/.test(name) ? 'ألعاب'
+    : name;
+
+/** A section's chip icon from its name, as the games stores draw them. */
+const sectionIcon = (name: string): string =>
+  /تقسيط|[اأ]قساط|installment/i.test(name) ? ICONS.pie
+    : /تطبيق|متجر|متاجر|app|store/i.test(name) ? ICONS.phone
+    : /اتصال|جوال|شريح|telecom|mobile/i.test(name) ? ICONS.card
+    : /تسوق|خدمات|shop/i.test(name) ? ICONS.bag
+    : ICONS.game;
 
 /**
  * App-icon grid of games and cards with filter chips. Every tile is in the server
@@ -102,7 +173,11 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
     ],
     [t, gamesLabel, installmentLabel]
   );
+  /* A store laid out as the tree (section → game → part): its sections are the chips,
+     in the merchant's order, each with the icon its name calls for. */
+  const treeSections = useMemo(() => (auto ? readStoreTree(categories.data)?.sections : undefined), [auto, categories.data]);
   const tiles: Tile[] = useMemo(() => {
+    if (auto && treeSections) return gameList;
     if (auto)
       return gameList.map((tile) =>
         tile.sells
@@ -114,10 +189,14 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
     return picked
       .map((tile) => (tile.image ? tile : { ...tile, image: art.get(linkKey(blockLinkUrl(tile)) ?? '') }))
       .filter((tile) => tile.image);
-  }, [auto, needsArt, categories.data, picked, gameList, gamesLabel, installmentLabel]);
+  }, [auto, treeSections, needsArt, categories.data, picked, gameList, gamesLabel, installmentLabel]);
   const tabs = useMemo(() => {
     const groups = new Set(tiles.flatMap(tileGroups));
-    const result: { key: string; label: string; path: string; font?: string }[] = [];
+    const result: { key: string; label: string; short?: string; path: string; font?: string }[] = [];
+    if (auto && treeSections) {
+      for (const key of treeSections) result.push({ key, label: key, short: shortSection(key), path: sectionIcon(key) });
+      return result;
+    }
     if (auto) {
       for (const chip of autoChips) {
         groups.delete(chip.key);
@@ -138,48 +217,61 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
     }
     for (const key of groups) result.push({ key, label: key, path: ICONS.game });
     return result;
-  }, [data.tabs, tiles, auto, autoChips]);
+  }, [data.tabs, tiles, auto, autoChips, treeSections]);
   const [selected, setSelected] = useState<string | null>(null);
   const showFilters = data.show_filters !== false && (tabs.length > 1 || (tabs.length > 0 && (auto || !!data.tabs?.length)));
   const group = showFilters && tabs.some((t) => t.key === selected) ? selected : null;
   if (!tiles.length) return null;
   const firstScreen = (data.position ?? 99) <= 2;
   const heading = data.title?.trim() || (signature ? t('games.pick_game', 'اختر لعبتك') : '');
-  const shown = group === null ? tiles.length : tiles.filter((tile) => tileGroups(tile).includes(group)).length;
+  const inView = (tile: Tile) => (group === null ? !tile.only : tileGroups(tile).includes(group));
+  const shown = tiles.filter(inView).length;
 
   return (
     <div className={`owg container${data.crop_art === true ? ' owg--crop' : ''}`} id="ow-browse">
       {!signature && heading && <h2 className="ow-heading">{heading}</h2>}
       {showFilters && (
         <div className="owg__chips" role="toolbar" aria-label={t('games.filter_label', 'تصفية الأقسام')}>
-          {[{ key: null, label: data.all_label?.trim() || t('games.all', 'الكل'), path: ICONS.all }, ...tabs].map(({ key, label, path, font }: { key: string | null; label: string; path: string; font?: string }) => (
+          {[{ key: null, label: data.all_label?.trim() || t('games.all', 'الكل'), path: ICONS.all }, ...tabs].map(({ key, label, short, path, font }: { key: string | null; label: string; short?: string; path: string; font?: string }) => (
             <button key={key === null ? 'all' : `group:${key}`} type="button" aria-pressed={group === key} onClick={() => setSelected(key)}>
               <i aria-hidden="true">
                 {font ? (
                   <span className={`owg__font-icon ${font}`} />
                 ) : (
-                  <svg viewBox="0 0 24 24">
-                    <path d={path} />
-                  </svg>
+                  ICON_ART[path] ? (
+                    <svg className="owg__ic-art" viewBox="0 0 24 24">
+                      {ICON_ART[path]}
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24">
+                      <path d={path} />
+                    </svg>
+                  )
                 )}
               </i>
-              <span>{label}</span>
+              {short && short !== label ? (
+                <span>
+                  <b className="owg__chip-full">{label}</b>
+                  <b className="owg__chip-short">{short}</b>
+                </span>
+              ) : (
+                <span>{label}</span>
+              )}
             </button>
           ))}
         </div>
       )}
-      {/* The signature look puts the heading under the filters, with how many sections show. */}
+      {/* The signature look puts the heading under the filters. */}
       {signature && heading && (
         <div className="owg__head">
           <h2>{heading}</h2>
-          <span>{t('games.sections_count', ':count قسم').replace(':count', String(shown))}</span>
         </div>
       )}
       {shown === 0 && <p className="owg__soon">{t('games.chip_soon', 'قريباً')}</p>}
       <ul className="owg__grid">
         {tiles.map((t, i) => {
           const href = blockLinkUrl(t);
-          const hidden = group !== null && !tileGroups(t).includes(group);
+          const hidden = !inView(t);
           const badgeStyle = pickerValue(t.badge_style);
           const badgeClass = badgeStyle === 'ink' || badgeStyle === 'light' ? ` owg__badge--${badgeStyle}` : '';
           const inner = (

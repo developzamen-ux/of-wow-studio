@@ -12,6 +12,7 @@ import { matchingTiles } from '../../lib/categoryTiles';
 import { useGameTiles } from '../../hooks/useGameTiles';
 import { useTileImage } from '../../hooks/useTileImage';
 import { categoryIndex, searchKey } from '../../lib/quickBuyGroups';
+import { isStoreTree } from '../../lib/categoryTree';
 import { localText } from '../../lib/localText';
 import { useStorePath } from '../../hooks/useStorePath';
 import { QuickBuy, isQuickBuyListing } from './QuickBuy';
@@ -63,7 +64,8 @@ export function QuickBuyPage() {
   const tiles = useGameTiles(categories.data);
   // With the merchant's buy ways the tiles are games, so the store's parent categories
   // («جميع المنتجات», «يلا لودو - تقسيط») are not chips over them.
-  const byGames = Array.isArray(settings?.buy_ways) && (settings?.buy_ways as unknown[]).length > 0;
+  // A store laid out as the tree keeps its sections as chips («ألعاب · تقسيط»).
+  const byGames = !isStoreTree(categories.data) && Array.isArray(settings?.buy_ways) && (settings?.buy_ways as unknown[]).length > 0;
   const groups = useMemo(
     () => (byGames ? [] : [...new Set(tiles.map((tile) => tile.group).filter((g): g is string => Boolean(g)))]),
     [tiles, byGames]
@@ -71,13 +73,14 @@ export function QuickBuyPage() {
   const [group, setGroup] = useState(ALL);
   const [query, setQuery] = useState('');
   const activeGroup = groups.includes(group) ? group : ALL;
-  const inGroup = tiles.filter((tile) => activeGroup === ALL || tile.group === activeGroup);
+  const inGroup = tiles.filter((tile) => (activeGroup === ALL ? !tile.only : tile.group === activeGroup));
   const shown = query.trim() ? matchingTiles(inGroup, query, searchKey, inGroup.length) : inGroup;
 
   const duplicateNames = useMemo(() => {
     const seen = new Set<string>();
     const duplicates = new Set<string>();
     for (const tile of tiles) {
+      if (tile.only) continue;
       const key = searchKey(tile.name);
       if (seen.has(key)) duplicates.add(key);
       seen.add(key);

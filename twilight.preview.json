@@ -37,198 +37,7 @@
     "footer_branded": true,
     "footer_show_apps": false,
     "quick_buy": true,
-    "buy_ways": [
-      {
-        "group": "ببجي",
-        "category": [
-          "1253133234"
-        ],
-        "label": "نشحنها لك",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "ببجي",
-        "category": [
-          "1610896819"
-        ],
-        "label": "أكواد",
-        "fulfilment": "code",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "ببجي",
-        "category": [
-          "1233927298"
-        ],
-        "label": "تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "يلا لودو",
-        "category": [
-          "995760684"
-        ],
-        "label": "ماس",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "يلا لودو",
-        "category": [
-          "45581864"
-        ],
-        "label": "ذهب",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "يلا لودو",
-        "category": [
-          "529587234"
-        ],
-        "label": "ماس - تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "يلا لودو",
-        "category": [
-          "1728862254"
-        ],
-        "label": "ذهب - تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "قنشن امباكت",
-        "category": [
-          "424742289"
-        ],
-        "label": "نشحنها لك",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "قنشن امباكت",
-        "category": [
-          "1017374344"
-        ],
-        "label": "تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "هونكاي ستار ريل",
-        "category": [
-          "383806108"
-        ],
-        "label": "نشحنها لك",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "هونكاي ستار ريل",
-        "category": [
-          "2108673943"
-        ],
-        "label": "تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "شعبية ببجي",
-        "category": [
-          "90108088"
-        ],
-        "label": "نشحنها لك",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "شعبية ببجي",
-        "category": [
-          "728879551"
-        ],
-        "label": "تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "براين روت ببجي",
-        "category": [
-          "1502917310"
-        ],
-        "label": "نشحنها لك",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "براين روت ببجي",
-        "category": [
-          "265262013"
-        ],
-        "label": "تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "سيارات ببجي",
-        "category": [
-          "1038185660"
-        ],
-        "label": "نشحنها لك",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "سيارات ببجي",
-        "category": [
-          "1146230705"
-        ],
-        "label": "تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      },
-      {
-        "group": "بدلات ببجي",
-        "category": [
-          "373241522"
-        ],
-        "label": "نشحنها لك",
-        "fulfilment": "direct",
-        "note": "",
-        "installment": false
-      },
-      {
-        "group": "بدلات ببجي",
-        "category": [
-          "1786054832"
-        ],
-        "label": "تقسيط",
-        "fulfilment": "auto",
-        "note": "",
-        "installment": true
-      }
-    ],
+    "buy_ways": [],
     "id_help_text": "افتح اللعبة واضغط على صورتك، تلقى رقم الآيدي تحت اسمك. انسخه والصقه هنا.",
     "id_help_1_image": "",
     "id_help_1_categories": [],
@@ -253,14 +62,14 @@
             "title": "شحن شدات ببجي والبطاقات الرقمية",
             "description": "بأسعار تنافسية وتجربة شراء سهلة وسريعة.",
             "button_text": "تصفّح الأقسام",
-            "url": "/ببجي-نشحنها-لك/c1253133234"
+            "url": "/category/XWdlnD"
           },
           {
             "image": "https://cdn.salla.sa/eEmzO/CPN7NkBM94R6htWTsc5k6ofk4Uc04gLuM1ixSrs8.png",
             "title": "قسّطها على راحتك",
             "description": "اشحن الحين وادفع على دفعات حسب المزوّد المتاح في متجرك.",
             "button_text": "أقسام التقسيط",
-            "url": "/ببجي-نشحنها-لك-تقسيط/c1233927298"
+            "url": "/category/YWvQWa"
           }
         ]
       }
@@ -270,6 +79,7 @@
       "path": "games-grid",
       "fields": {
         "key": "f2fa2538-1709-4308-9215-cb599a06e148",
+        "grid_source": "automatic",
         "title": "",
         "show_filters": true,
         "crop_art": true,
@@ -436,12 +246,12 @@
           {
             "image": "https://cdn.salla.sa/eEmzO/80f6eba2-b003-4c07-956e-6ed671ceacad-1000x948-9Jxqn0oQFGtC85WlgY6tB47ELAIDPtdpnJBqBopB.png",
             "title": "تقسيط ببجي",
-            "url": "/ببجي-نشحنها-لك-تقسيط/c1233927298"
+            "url": "/category/YWvQWa"
           },
           {
             "image": "https://cdn.salla.sa/eEmzO/jC5Feqlo6krOWq7s11T8z4HqFo2sH3FdBmjb2Ldn.png",
             "title": "تقسيط يلا لودو",
-            "url": "/يلا-لودو-ماس-تقسيط/c529587234"
+            "url": "/category/jxYbxV"
           }
         ]
       }

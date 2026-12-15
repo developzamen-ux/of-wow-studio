@@ -1,5 +1,6 @@
 import { categoryNumber, gameSections, readCategoryName, type GroupableCategory, type QuickBuyGroup } from './quickBuyGroups';
 import { isRegionSet } from './regions';
+import { treeGameLink, treeInstallmentLink, type StoreTree } from './categoryTree';
 
 /** Known default artwork is not a merchant category image. */
 export const categoryImage = (value: unknown): string | undefined =>
@@ -27,6 +28,8 @@ export interface CategoryTile {
   keywords?: string;
   /** For a game's tile: whether it sells codes and installments (the grid's «أكواد · تقسيط» chips). */
   sells?: { codes: boolean; installment: boolean };
+  /** Shown only under its own chip, not under «الكل» (a game's installment tile). */
+  only?: boolean;
 }
 
 interface TileSource extends GroupableCategory {
@@ -169,4 +172,33 @@ export function foldGameSections(tiles: CategoryTile[], categories: readonly Gro
     );
     return { ...tile, keywords, sells };
   });
+}
+
+/**
+ * The tiles of a store laid out as the tree: one per game under its section's chip,
+ * opening the game's first way; and, under the installment section's chip only, one per
+ * game sold in installments, badged, opening its installment page. A game with no picture
+ * of its own takes its first part's.
+ */
+export function treeTiles(tree: StoreTree, installmentBadge = 'تقسيط'): CategoryTile[] {
+  const tiles: CategoryTile[] = [];
+  for (const game of tree.games) {
+    const keywords = game.parts.flatMap((p) => [p.label, ...p.ways.map((w) => w.label)]).join(' ');
+    const sells = { codes: game.parts.some((p) => p.ways.length > 1), installment: !!game.installment };
+    tiles.push({ id: game.id, name: game.name, url: treeGameLink(game), group: game.section, ...(game.image ? { image: game.image } : {}), ...(keywords ? { keywords } : {}), sells });
+  }
+  for (const game of tree.games) {
+    if (!game.installment) continue;
+    const image = game.installment.image ?? game.image;
+    tiles.push({
+      id: game.installment.id,
+      name: game.name,
+      url: treeInstallmentLink(game),
+      group: game.installment.section,
+      badge: installmentBadge,
+      only: true,
+      ...(image ? { image } : {}),
+    });
+  }
+  return tiles;
 }

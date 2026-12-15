@@ -37,7 +37,7 @@ export function QuickBrowseSheet({ open, onClose }: QuickBrowseSheetProps) {
   const q = searchKey(query) || query.trim().toLowerCase();
   const shown = tiles.filter(
     (tile) =>
-      (group === ALL || tile.group === group) &&
+      (group === ALL ? !tile.only : tile.group === group) &&
       (!q || searchKey(`${tile.name} ${tile.keywords ?? ''}`).includes(q) || tile.name.toLowerCase().includes(q))
   );
 

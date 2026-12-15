@@ -1,4 +1,5 @@
 import { localText } from './localText';
+import { readStoreTree, treeGameSections, treeQuickBuyGroups } from './categoryTree';
 
 /**
  * Categories that sell the same thing in different ways, so a quick-buy page can show
@@ -147,13 +148,20 @@ export function buyWayFor(
   return byName();
 }
 
-/** The groups the merchant set in `buy_ways`, resolved against the store's categories. */
+/**
+ * The store's quick-buy groups: from its category tree when the store is laid out as
+ * one (`readStoreTree`), else the groups the merchant set in `buy_ways`, else the
+ * category names (`autoQuickBuyGroups`).
+ */
 export function buildQuickBuyGroups(
   categories: GroupableCategory[],
   ways: unknown,
   toPath: (url: string) => string = (u) => u,
   locale?: string
 ): QuickBuyGroup[] {
+  // A store laid out as the tree (section → game → part) says it all itself.
+  const tree = readStoreTree(categories, toPath);
+  if (tree) return treeQuickBuyGroups(tree);
   const index = categoryIndex(categories);
   if (!Array.isArray(ways) || !hasWayRows(ways, index)) return autoQuickBuyGroups(categories, toPath);
   const byGroup = new Map<string, QuickBuyGroup>();
@@ -470,6 +478,8 @@ export function gameSections(
   currentId: string,
   toPath: (url: string) => string = (u) => u
 ): { current?: string; sections: GameSection[] } {
+  const tree = readStoreTree(categories, toPath);
+  if (tree) return treeGameSections(tree, currentId);
   const groups = autoQuickBuyGroups(categories, toPath);
   const families = new Map<string, Array<GameSection & { key: string; ids: string[] }>>();
   const seen = new Set<string>();
