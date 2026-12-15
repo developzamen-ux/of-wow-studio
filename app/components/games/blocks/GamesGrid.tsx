@@ -151,12 +151,23 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
     [data.items]
   );
   const source = pickerValue(data.grid_source);
-  const auto = source === 'automatic' || (source !== 'curated' && !picked.length);
   const { t } = useTranslation();
   const { theme } = useTwilight();
   const signature = storeLook(theme?.settings) === 'signature';
+  const categories = useQuery({
+    ...categoryApi.queries.list(),
+    enabled: source !== 'curated' || picked.some((tile) => !tile.image),
+  });
+  /* A store laid out as the tree (section → game → part): its sections are the chips,
+     in the merchant's order, each with the icon its name calls for. Such a store's own
+     categories come before cards picked earlier, as on the quick-buy page: a layout saved
+     with a few old cards would otherwise hide every other game. «curated» keeps the cards. */
+  const treeSections = useMemo(
+    () => (source === 'curated' ? undefined : readStoreTree(categories.data)?.sections),
+    [source, categories.data]
+  );
+  const auto = source === 'automatic' || (source !== 'curated' && (!picked.length || !!treeSections));
   const needsArt = !auto && picked.some((tile) => !tile.image);
-  const categories = useQuery({ ...categoryApi.queries.list(), enabled: auto || needsArt });
   /* Automatic: one tile per game, under Abady's chips «ألعاب · تطبيقات · اتصالات · تسوق ·
      تقسيط». A game is under «ألعاب», and «تقسيط» when sold in installments; a category
      outside any game keeps its parent's chip. A chip with nothing under it yet says so. */
@@ -173,9 +184,6 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
     ],
     [t, gamesLabel, installmentLabel]
   );
-  /* A store laid out as the tree (section → game → part): its sections are the chips,
-     in the merchant's order, each with the icon its name calls for. */
-  const treeSections = useMemo(() => (auto ? readStoreTree(categories.data)?.sections : undefined), [auto, categories.data]);
   const tiles: Tile[] = useMemo(() => {
     if (auto && treeSections) return gameList;
     if (auto)
@@ -215,7 +223,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
       const path = icon && Object.hasOwn(ICONS, icon) ? ICONS[icon] : ICONS.game;
       result.push({ key, label, path, font: sallaIcon(tab.icon) });
     }
-    for (const key of groups) result.push({ key, label: key, path: ICONS.game });
+    for (const key of groups) result.push({ key, label: key, path: sectionIcon(key) });
     return result;
   }, [data.tabs, tiles, auto, autoChips, treeSections]);
   const [selected, setSelected] = useState<string | null>(null);

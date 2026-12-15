@@ -99,6 +99,31 @@ describe('GamesGrid', () => {
     expect(tab.querySelector('svg')).toBeNull();
   });
 
+  it("shows every game of a store laid out as a tree over cards picked earlier, unless curated", () => {
+    storeCategories = [
+      cat(1, 'ألعاب', {
+        sub_categories: [
+          cat(10, 'ببجي', { sub_categories: [cat(100, 'شدات - نشحنها لك'), cat(101, 'شدات - أكواد')] }),
+          cat(11, 'روبلكس'),
+        ],
+      }),
+    ];
+    const items = [{ name: 'كرت قديم', image: 'https://cdn.salla.sa/old.png', group: 'تقسيط', badge: 'تقسيط' }];
+    try {
+      for (const grid_source of [undefined, 'standard', [{ value: 'standard' }]]) {
+        const html = renderToString(<GamesGrid data={{ items, grid_source }} />);
+        expect(html).toContain('ببجي');
+        expect(html).toContain('روبلكس');
+        expect(html).not.toContain('كرت قديم');
+      }
+      const curated = renderToString(<GamesGrid data={{ items, grid_source: 'curated' }} />);
+      expect(curated).toContain('كرت قديم');
+      expect(curated).not.toContain('روبلكس');
+    } finally {
+      storeCategories = [];
+    }
+  });
+
   it('does not silently inject catalog categories in curated-only mode', () => {
     storeCategories = [cat(3, 'ستيم')];
     try {
