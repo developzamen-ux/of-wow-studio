@@ -970,3 +970,9 @@ html body .owr-app .owg .owg__chips > button[aria-pressed='true'] { font-weight:
 html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i { color: #fff !important; }
 /* The card icon on its violet tile draws in white. */
 html body .owr-app .owq-pay__icon--card { color: var(--az-accent-ink) !important; }
+
+/* The icon's details take the gem's deep shade, not black; white on the picked violet tile. */
+html body .owr-app .owg .owg__chips > button > i { --az-ink: var(--az-accent-lo); }
+html body .owr-app .owg .owg__chips > button > i .owg__ic-art { stroke: var(--az-accent-lo) !important; }
+html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i { --az-ink: #fff; }
+html body .owr-app .owg .owg__chips > button[aria-pressed='true'] > i .owg__ic-art { stroke: #fff !important; }
