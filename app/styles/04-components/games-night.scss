@@ -731,3 +731,13 @@ html body .owr-app.owr-app.owr-app.ow-sig {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--az-accent) 24%, transparent) !important;
   }
 }
+
+/* Mouse hover at night: the same accent edge, on the night tile. */
+@media (hover: hover) and (pointer: fine) {
+  @include dark-root {
+    body .owr-app.owr-app.owr-app.ow-sig :is(.owp__pack.owp__pack.owp__pack.owp__pack.owp__pack, .owq-option, .owq-pay__item, .owq-tabs__item, .owq-sections__item, .owq-subs__item, .owq-regions__item, .owq-multi-toggle, .owq-picked__change, .qbp__change, .owq-hero__change, .owq-topbar__btn, .s-quantity-input-button, .owr-search-trigger):hover:not(:disabled):not([aria-pressed='true']):not([aria-selected='true']) {
+      border-color: color-mix(in oklab, var(--az-accent) 70%, var(--n-line)) !important;
+      box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--az-accent) 60%, transparent) !important;
+    }
+  }
+}
