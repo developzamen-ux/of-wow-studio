@@ -583,7 +583,8 @@ describe('QuickBuy short names and countries', () => {
       ] } },
     };
     const view = render(<QueryClientProvider client={client}><QuickBuy {...(parent as never)} /></QueryClientProvider>);
-    expect(view.getByText('بلد الحساب')).toBeTruthy();
+    // The step shows once every country is checked for packs.
+    expect(await view.findByText('بلد الحساب')).toBeTruthy();
     const saudi = view.getByRole('button', { name: /سعودي/ });
     expect(saudi.getAttribute('aria-pressed')).toBe('true');
     expect((await view.findAllByText('50 ريال')).length).toBeGreaterThan(0);

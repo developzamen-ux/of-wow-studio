@@ -82,6 +82,27 @@ describe('store tree', () => {
     ]);
   });
 
+  it('keeps a part, or a game, sold in installments only once its cash side is gone', () => {
+    // As the store reads with its empty categories left out: PUBG has no «شعبية» to sell
+    // in full, and Genshin nothing at all, but both sell in installments.
+    const store = STORE.map((s) => {
+      if (s.name === 'ألعاب') return { ...s, sub_categories: s.sub_categories.filter((g) => g.name !== 'قنشن امباكت').map((g) => g.name === 'ببجي' ? { ...g, sub_categories: g.sub_categories.filter((p) => p.name !== 'شعبية') } : g) };
+      return s;
+    });
+    const tree = readStoreTree(store)!;
+    const pubg = tree.games.find((g) => g.name === 'ببجي')!;
+    expect(pubg.parts.map((p) => [p.label, p.ways.map((w) => w.id)])).toEqual([
+      ['شدات', ['101', '102']],
+      ['سيارات', ['104']],
+      ['شعبية', ['502']],
+    ]);
+    const genshin = tree.games.find((g) => g.name === 'قنشن امباكت تقسيط')!;
+    expect(genshin.section).toBe('تقسيط');
+    expect(genshin.parts).toEqual([{ label: 'بطاقات', ways: [{ id: '52', label: 'بطاقات', url: '/c52' }] }]);
+    const tile = treeTiles(tree, 'تقسيط').find((t) => t.id === '52')!;
+    expect([tile.name, tile.badge, tile.group]).toEqual(['قنشن امباكت', 'تقسيط', 'تقسيط']);
+  });
+
   it('gives quick-buy groups per part, with the ways as tabs and the installment switch', () => {
     const groups = treeQuickBuyGroups(readStoreTree(STORE)!);
     expect(groups.map((g) => [g.name, g.tabs.map((t) => t.label), g.installment?.id])).toEqual([

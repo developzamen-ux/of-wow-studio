@@ -188,9 +188,23 @@ export function readStoreTree(
   // Each installment twin goes with the game of its name; its parts with the game's
   // parts of the same name, or the game itself when neither is split into parts.
   for (const { key, c, section } of twins) {
-    const game = games.find((g) => searchKey(g.name) === key);
     const id = categoryNumber(c);
-    if (!game || !id || !c.url) continue;
+    if (!id || !c.url) continue;
+    let game = games.find((g) => searchKey(g.name) === key);
+    // Sold in installments only (its cash game has nothing to sell, so it is not in the
+    // tree): a game of its own, so the installment pages stay within reach.
+    if (!game) {
+      const ownImage = imageOf(c);
+      game = { id, name: nameOf(c), url: toPath(c.url), ...(ownImage ? { image: ownImage } : {}), section, parts: [], byRegion: isRegionSet(kids(c)), ...(isRegionSet(kids(c)) ? { regions: kids(c).map(nameOf).filter(Boolean) } : {}) };
+      const own = kids(c);
+      if (!own.length || game.byRegion) game.parts.push({ label: DEFAULT_PART, ways: [{ id, label: DEFAULT_PART, url: toPath(c.url) }] });
+      else for (const child of own) {
+        const w = way(child, nameOf(child));
+        if (w) game.parts.push({ label: nameOf(child), ways: [{ ...w, label: nameOf(child) }] });
+      }
+      if (game.parts.length) games.push(game);
+      continue;
+    }
     const image = imageOf(c);
     game.installment = { id, name: nameOf(c), url: toPath(c.url), section, ...(image ? { image } : {}) };
     const twinParts = kids(c);
@@ -205,7 +219,10 @@ export function readStoreTree(
       const { part, way: wayName } = splitInstallment(nameOf(child));
       const mine = game.parts.find((p) => searchKey(p.label) === searchKey(part));
       const w = way(child, 'تقسيط');
-      if (mine && w) attachInstallment(mine, w, wayName);
+      if (!w) continue;
+      if (mine) attachInstallment(mine, w, wayName);
+      // Its cash part has nothing to sell: sold in installments only, a part of its own.
+      else game.parts.push({ label: part, ways: [{ ...w, label: part }] });
     }
   }
   return { sections, installmentSection, games };

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
-import { leafIds, pruneEmpty } from '../lib/liveCategories';
+import { bareParentIds, leafIds, pruneEmpty } from '../lib/liveCategories';
 import { useCategoryChecks } from './useEmptyWays';
 
 /**
@@ -13,7 +13,13 @@ import { useCategoryChecks } from './useEmptyWays';
 export function useLiveCategories(options: { enabled?: boolean } = {}) {
   const query = useQuery({ ...categoryApi.queries.list(), enabled: options.enabled ?? true });
   const ids = useMemo(() => leafIds(query.data), [query.data]);
-  const { empty } = useCategoryChecks(ids);
+  const leaves = useCategoryChecks(ids);
+  // A parent whose sections are all empty may still hold products of its own: checked too.
+  const leafKey = [...leaves.empty].sort().join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const parentIds = useMemo(() => bareParentIds(query.data, leaves.empty), [query.data, leafKey]);
+  const parents = useCategoryChecks(parentIds);
+  const empty = new Set([...leaves.empty, ...parents.empty]);
   const key = [...empty].sort().join();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const data = useMemo(() => (query.data ? pruneEmpty(query.data, empty) : query.data), [query.data, key]);

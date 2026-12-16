@@ -197,7 +197,8 @@ export function QuickBuy({
   const regionChecks = useCategoryChecks(regionStep ? sections.map((c) => categoryNumber(c)).filter(Boolean) : []);
   const regionSections = sections.filter((c) => !regionChecks.empty.has(categoryNumber(c)));
   const regionIds = regionStep ? regionSections.map((c) => categoryNumber(c)) : [];
-  const showRegions = regionStep && regionSections.length > 1;
+  // Shown once every country is checked: no flash of a country that turns out empty.
+  const showRegions = regionStep && regionChecks.done && regionSections.length > 1;
   const [regionId, setRegionId] = useState('');
   const activeRegion = regionStep ? (regionIds.includes(regionId) ? regionId : regionIds[0] ?? '') : '';
   const regional = useQuery({
@@ -206,7 +207,7 @@ export function QuickBuy({
     enabled: !!activeRegion,
     staleTime: 60_000,
   });
-  const loadingRegion = regionStep && !!activeRegion && !regional.data;
+  const loadingRegion = regionStep && (!regionChecks.done || (!!activeRegion && !regional.data));
   const loadingRest = !!pagination?.next && !!source.value && !regionStep;
   const rest = useQuery({
     queryKey: ['games', 'quick-buy', 'all', source.value],

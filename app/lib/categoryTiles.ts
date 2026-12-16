@@ -185,7 +185,11 @@ export function treeTiles(tree: StoreTree, installmentBadge = 'تقسيط'): Cat
   for (const game of tree.games) {
     const keywords = [...game.parts.flatMap((p) => [p.label, ...p.ways.map((w) => w.label)]), ...(game.regions ?? [])].join(' ');
     const sells = { codes: game.parts.some((p) => p.ways.length > 1), installment: !!game.installment || game.parts.some((p) => p.installment) };
-    tiles.push({ id: game.id, name: game.name, url: treeGameLink(game), group: game.section, ...(game.image ? { image: game.image } : {}), ...(keywords ? { keywords } : {}), sells });
+    // A game sold in installments only (its cash side has nothing to sell) reads as the
+    // other installment cards: the game's name with the «تقسيط» badge.
+    const onlyInstallment = !!tree.installmentSection && game.section === tree.installmentSection;
+    const name = onlyInstallment ? game.name.replace(/\s*تقسيط\s*/g, ' ').trim() || game.name : game.name;
+    tiles.push({ id: game.id, name, url: treeGameLink(game), group: game.section, ...(game.image ? { image: game.image } : {}), ...(keywords ? { keywords } : {}), sells, ...(onlyInstallment ? { badge: installmentBadge, only: true } : {}) });
   }
   for (const game of tree.games) {
     if (!game.installment) continue;
