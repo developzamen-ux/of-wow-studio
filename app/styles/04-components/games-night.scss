@@ -472,3 +472,39 @@
       var(--n-raised) !important;
   }
 }
+
+/* ---- Header and footer in the banner's finish, by day and by night ----
+   The banner's recipe: a dark base, a violet glow rising from one corner, a second
+   softer glow opposite, and a few white sparkles. No markup: sparkles are tiny
+   radial dots layered over the base. */
+$az-sparkles:
+  radial-gradient(circle at 8% 28%, rgb(255 255 255 / 0.7) 0 1.2px, transparent 1.8px),
+  radial-gradient(circle at 23% 72%, rgb(255 255 255 / 0.45) 0 1px, transparent 1.6px),
+  radial-gradient(circle at 41% 18%, rgb(255 255 255 / 0.55) 0 1px, transparent 1.6px),
+  radial-gradient(circle at 63% 64%, rgb(255 255 255 / 0.4) 0 1px, transparent 1.6px),
+  radial-gradient(circle at 79% 26%, rgb(255 255 255 / 0.65) 0 1.4px, transparent 2px),
+  radial-gradient(circle at 93% 70%, rgb(255 255 255 / 0.45) 0 1px, transparent 1.6px);
+
+@mixin az-banner-finish($base) {
+  background:
+    $az-sparkles,
+    radial-gradient(70% 140% at 0% 100%, color-mix(in srgb, var(--az-accent) 34%, transparent) 0%, transparent 62%),
+    radial-gradient(45% 120% at 100% 0%, color-mix(in srgb, var(--az-accent) 16%, transparent) 0%, transparent 70%),
+    $base !important;
+}
+
+html body .owr-app.owr-app.owr-app.ow-sig .site-header__bar {
+  @include az-banner-finish(var(--hp-ink));
+}
+html body .owr-app.owr-app.owr-app.ow-sig .store-footer {
+  @include az-banner-finish(var(--hp-ink));
+}
+
+@include dark-root {
+  body .owr-app.owr-app.owr-app.ow-sig .site-header__bar {
+    @include az-banner-finish(#0a0910);
+  }
+  body .owr-app.owr-app.owr-app.ow-sig .store-footer {
+    @include az-banner-finish(var(--sg-night));
+  }
+}
