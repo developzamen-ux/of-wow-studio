@@ -849,7 +849,7 @@ html body .owr-app:has(.qbp) {
 .owr-app .owp__pack[data-rarity='rare'] {
   --r-line: #8db9f2;
   --r-glow: #e1eeff;
-  --r-deep: #2f6fc4;
+  --r-deep: #2a62ad;
 }
 .owr-app .owp__pack[data-rarity='epic'] {
   --r-line: #b996f2;
@@ -859,7 +859,7 @@ html body .owr-app:has(.qbp) {
 .owr-app .owp__pack[data-rarity='legendary'] {
   --r-line: #e2b23e;
   --r-glow: #ffefc2;
-  --r-deep: #9a6a00;
+  --r-deep: #835a00;
 }
 .owr-app .owp__pack[data-rarity]:not([data-rarity='common']):not([aria-pressed='true']):not(:disabled) {
   border-color: var(--r-line) !important;
@@ -1090,3 +1090,8 @@ html body.index .owr-app.ow-sig .site-header__actions .site-header__color-scheme
 html.dark body.index .owr-app.ow-sig .site-header__actions .site-header__color-scheme {
   color: var(--sg-gold) !important;
 }
+
+/* Light-mode readability nudges found in the full sweep (each was just under 4.5:1). */
+html:not(.dark) body .owr-app .qbp .qbp__lead { color: #5f5973 !important; }
+html:not(.dark) body .owr-app .owq-pay__item.is-active span:not([class]) { color: #5f5973; }
+html:not(.dark) body .owr-app .site-header .owr-search-trigger span { color: #6b6580 !important; }

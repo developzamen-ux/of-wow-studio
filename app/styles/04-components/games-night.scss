@@ -323,3 +323,152 @@
 
   body .owr-app.ow-sig .mobile-bottom-bar__label { color: inherit !important; }
 }
+
+/* ---- Surfaces painted with ink: ink is light at night, so each gets a night surface ---- */
+@include dark-root {
+  /* Footer: the deepest night, a hairline above it. */
+  body .owr-app.owr-app.owr-app.ow-sig .store-footer {
+    background: var(--sg-night) !important;
+    border-block-start: 1px solid var(--n-line-soft);
+  }
+  body .owr-app.ow-sig .store-footer--ofwow {
+    color: var(--n-muted);
+
+    :is(.s-menu-footer-item, .store-footer__menu a) { color: var(--n-muted) !important; }
+    :is(.s-menu-footer-item, .store-footer__menu a):hover { color: var(--n-text) !important; }
+    :is(h3, .store-footer__col-title) { color: var(--n-text) !important; }
+    .s-contacts-item, .s-contacts-item .unicode, .s-trust-badges-number { color: var(--n-text) !important; }
+    :is(.s-trust-badges-label, .copyright-text, .copyright-text *, p.opacity-70, b.text-sm) { color: var(--n-muted) !important; }
+    :is(.store-footer__trust, .store-footer__sbc) { background: var(--n-card) !important; box-shadow: inset 0 0 0 1px var(--n-line-soft); }
+    /* Payment logos keep their light chips: the brands are drawn for light. */
+    .s-payments-list-item { background: #f4f2f8 !important; }
+  }
+
+  /* The three promises under the games: a night card with violet wells. */
+  body .owr-app.ow-sig .owg__trust {
+    background: var(--n-card) !important;
+    border-color: var(--n-line) !important;
+
+    i { background: var(--n-raised) !important; color: var(--az-accent-hi) !important; }
+    b { color: var(--n-text) !important; }
+    span { color: var(--n-muted) !important; }
+    li + li { border-color: var(--n-line) !important; }
+  }
+}
+
+/* ---- Game page hero on wide screens: the same night card as quick buy's ---- */
+@include dark-root {
+  @media (min-width: 768px) {
+    body .owr-app.owr-app.owr-app.ow-sig .owq:not(.owq--embedded) .owq-hero {
+      background:
+        radial-gradient(70% 160% at 100% 0%, color-mix(in srgb, var(--az-accent) 40%, transparent) 0%, transparent 62%),
+        #0a0910 !important;
+      box-shadow: inset 0 0 0 1px var(--n-line) !important;
+    }
+  }
+  body .owr-app.ow-sig .owq:not(.owq--embedded) .owq-hero {
+    .owq-hero__desc, .owq-hero__desc bdi { color: var(--n-muted) !important; }
+    .owq-hero__pick-price { color: var(--sg-gold) !important; }
+  }
+}
+
+/* ---- General store parts the old dark finish used to cover ---- */
+@include dark-root {
+  body .owr-app.ow-sig {
+    .no-content-placeholder p { color: var(--n-muted) !important; }
+    .no-content-placeholder .icon {
+      background: var(--n-card) !important;
+      box-shadow: inset 0 0 0 1px var(--n-line);
+      color: var(--az-accent-hi) !important;
+    }
+    .s-catalog-toolbar {
+      border: 1px solid var(--n-line);
+      background: var(--n-card) !important;
+    }
+    /* Descriptions pasted with black text read as nothing on the night page. */
+    .product__description :is([style*='color'], font[color]) { color: inherit !important; }
+  }
+
+  body:has(.owr-app.ow-sig) {
+    .s-add-product-toast {
+      border: 1px solid var(--n-line);
+      background: var(--n-card);
+      box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85);
+      color: var(--n-text);
+    }
+    .s-add-product-toast__progress { background: rgb(255 255 255 / 0.06); }
+    .s-add-product-toast__progress-bar { background: var(--az-accent); }
+    :is(.s-add-product-toast__title, .s-add-product-toast__name, .s-add-product-toast__price) { color: var(--n-text); }
+    :is(.s-add-product-toast__options span, .s-add-product-toast__price-original, .s-add-product-toast__close i) { color: var(--n-muted); }
+    .s-add-product-toast__price-sale { color: var(--az-accent-hi); }
+    .s-add-product-toast__divider { background: var(--n-line); }
+    .s-add-product-toast__button--primary { background: var(--az-accent); color: #fff; }
+    .s-add-product-toast__button--outline { border-color: var(--n-line); background: transparent; color: var(--n-text); }
+  }
+}
+
+/* ---- The store's primary at night: the violet, so links, outlines and Salla's own
+   components read on the night page instead of vanishing in near-black. ---- */
+@include dark-root {
+  body:has(.owr-app.ow-sig),
+  body .owr-app.ow-sig {
+    --color-primary: #7a5cec;
+    --color-primary-dark: #6a4bdc;
+    --color-primary-light: #b6a3f7;
+    --color-primary-reverse: #fff;
+  }
+
+  /* Phones: the page title bar under the header, night like the header. */
+  body .owr-app.ow-sig .mobile-page-title {
+    border-color: var(--n-line-soft) !important;
+    background: var(--n-page) !important;
+  }
+  body .owr-app.ow-sig :is(.mobile-page-title__text, .mobile-page-title__back) {
+    color: var(--n-text) !important;
+  }
+
+  body .owr-app.ow-sig .search-categories__more,
+  body .owr-app.ow-sig .btn--outline-primary {
+    border-color: var(--n-line) !important;
+    background: var(--n-card) !important;
+    color: var(--az-accent-hi) !important;
+  }
+
+  /* Game pictures sit in a night well, not a white one. */
+  body .owr-app.ow-sig .owg__icon { background: var(--n-raised) !important; }
+}
+
+@include dark-root {
+  /* Breadcrumb's home pill and the cart's "keep browsing" button. */
+  body .owr-app.ow-sig .s-breadcrumb-item > a {
+    background: var(--n-card) !important;
+    box-shadow: inset 0 0 0 1px var(--n-line);
+    color: var(--az-accent-hi) !important;
+  }
+  body .owr-app.ow-sig .owr-cart-links .owr-action {
+    background: var(--az-accent) !important;
+    color: #fff !important;
+  }
+}
+
+/* Banner dots at night: the current one in violet, the rest a soft light. */
+@include dark-root {
+  body .owr-app.owr-app.owr-app.ow-sig .owh__dots button {
+    background: transparent !important;
+    &::before { background: rgb(255 255 255 / 0.22) !important; }
+    &[aria-current='true']::before { background: var(--az-accent) !important; }
+  }
+  @media (max-width: 767px) {
+    body .owr-app.owr-app.owr-app.ow-sig .owh__dots button { background: rgb(255 255 255 / 0.22) !important; }
+    body .owr-app.owr-app.owr-app.ow-sig .owh__dots button[aria-current='true'] { background: var(--az-accent) !important; }
+  }
+}
+
+/* The banner's disc behind the art: a raised night disc with a violet glow, not white. */
+@include dark-root {
+  body .owr-app.owr-app.owr-app.ow-sig .owh__slide.owh__slide--sig :is(.owb__spot, .owb__card) {
+    background:
+      radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--az-accent) 35%, transparent) 0%, transparent 70%),
+      var(--n-raised) !important;
+  }
+}
