@@ -1222,3 +1222,23 @@ html body .owr-app .owp--multi .owp__name {
 html body .owr-app .owp.owp--multi {
   padding-block-start: 12px !important;
 }
+
+/* ---- Sold out, by day: a quiet dashed tile, words in muted ink, no rarity colour ----
+   Half-opacity tiles read as a grey smear; a dashed outline on the page tone says
+   «not now» while the amount stays legible. */
+html body .owr-app :is(.owp__pack, .owq-option):disabled {
+  border: 1px dashed color-mix(in oklab, var(--az-ink) 18%, white) !important;
+  background: color-mix(in oklab, var(--az-ink) 3%, white) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body .owr-app :is(.owp__pack, .owq-option):disabled :is(*, .owp__amount, .owp__name, .owp__price, .owq-option__name) {
+  color: color-mix(in oklab, var(--az-ink) 42%, white) !important;
+  background-image: none;
+}
+html body .owr-app :is(.owp__pack, .owq-option):disabled::before,
+html body .owr-app :is(.owp__pack, .owq-option):disabled::after,
+html body .owr-app :is(.owp__pack, .owq-option):disabled .owp__gem {
+  display: none !important;
+}

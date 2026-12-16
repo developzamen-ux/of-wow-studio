@@ -657,3 +657,77 @@ html body .owr-app.owr-app.owr-app.ow-sig {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eeebf6' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7A2 2 0 0 1 6.5 19Z'/%3E%3Cpath d='M12 11v6M9 14h6'/%3E%3C/svg%3E") !important;
   }
 }
+
+/* ---- Sold out, search, notices and the buy button at night ---- */
+@include dark-root {
+  body .owr-app.ow-sig :is(.owp__pack, .owq-option):disabled {
+    border-color: var(--n-line) !important;
+    background: color-mix(in oklab, var(--n-card) 70%, transparent) !important;
+  }
+  body .owr-app.ow-sig :is(.owp__pack, .owq-option):disabled :is(*, .owp__amount, .owp__name, .owp__price, .owq-option__name) {
+    color: color-mix(in oklab, var(--n-muted) 70%, var(--n-card)) !important;
+  }
+  /* «كل الفئات نافدة» in a calm red note, never red on black. */
+  body .owr-app.ow-sig .owq-confirm:has(.owq-confirm__line--out) {
+    border: 1px dashed color-mix(in oklab, #f87171 45%, var(--n-line)) !important;
+    background: color-mix(in oklab, #f87171 8%, var(--n-card)) !important;
+  }
+  body .owr-app.ow-sig .owq-confirm__line--out {
+    color: #fca5a5 !important;
+  }
+  /* A buy button that cannot buy: night glass with muted words. */
+  body .owr-app.ow-sig .owq :is(.owq-buynow__btn, .s-button-element, button):is(:disabled, [aria-disabled='true']) {
+    border-color: var(--n-line) !important;
+    background: var(--n-raised) !important;
+    color: var(--n-muted) !important;
+    opacity: 1 !important;
+  }
+  /* Search: the night hairline, the accent only while typing. */
+  body .owr-app.ow-sig .ow-search__field {
+    border-color: var(--n-line) !important;
+    background: var(--n-raised) !important;
+  }
+  body .owr-app.ow-sig .ow-search__field:focus-within {
+    border-color: var(--az-accent) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--az-accent) 24%, transparent) !important;
+  }
+  body .owr-app.ow-sig .ow-search__field :is(input, input::placeholder) {
+    color: var(--n-text) !important;
+  }
+  body .owr-app.ow-sig .ow-search__field input::placeholder {
+    color: var(--n-muted) !important;
+  }
+}
+
+/* Header search, cart steppers and cart fields at night. */
+@include dark-root {
+  body .owr-app.ow-sig .owr-search-trigger {
+    border-color: var(--n-line) !important;
+    box-shadow: none !important;
+  }
+  body .owr-app.ow-sig .owr-search-trigger:hover {
+    border-color: color-mix(in oklab, var(--az-accent) 55%, var(--n-line)) !important;
+  }
+  body .owr-app.ow-sig .s-quantity-input-button {
+    border-color: var(--n-line) !important;
+    background: var(--n-raised) !important;
+    color: var(--n-text) !important;
+  }
+  body .owr-app.ow-sig .s-quantity-input-button:hover:not(:disabled) {
+    border-color: var(--az-accent) !important;
+    color: #fff !important;
+    background: var(--az-accent) !important;
+  }
+  body .owr-app.ow-sig .s-quantity-input-input {
+    color: var(--n-text) !important;
+  }
+  body .owr-app.ow-sig :is(.cart-item, .cart-items, [class*='cart-item']) :is(input:not([type='checkbox']):not([type='radio']), textarea, select, .s-form-control) {
+    border-color: var(--n-line) !important;
+    background-color: var(--n-raised) !important;
+    color: var(--n-text) !important;
+  }
+  body .owr-app.ow-sig :is(.cart-item, .cart-items, [class*='cart-item']) :is(input, textarea, select, .s-form-control):focus {
+    border-color: var(--az-accent) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--az-accent) 24%, transparent) !important;
+  }
+}
