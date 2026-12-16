@@ -235,23 +235,23 @@
   }
 
   /* The buy bar lives outside the app root. Buy now in violet; cart as night glass. */
-  body:has(.owr-app.ow-sig) .sticky-product-bar {
+  &.ow-sig-root body .sticky-product-bar {
     background: var(--n-card, #1a1722) !important;
     border-color: #2e2840 !important;
     box-shadow: 0 -10px 24px -12px rgb(0 0 0 / 0.8) !important;
   }
-  body:has(.owr-app.ow-sig) .sticky-product-bar .s-fast-checkout-button.s-fast-checkout-button {
+  &.ow-sig-root body .sticky-product-bar .s-fast-checkout-button.s-fast-checkout-button {
     background: #7a5cec !important;
     border-color: #7a5cec !important;
     color: #fff !important;
     box-shadow: 0 8px 18px -8px rgb(122 92 236 / 0.7) !important;
   }
-  body:has(.owr-app.ow-sig) .sticky-product-bar :is(.s-button-primary, .s-quantity-input-button) {
+  &.ow-sig-root body .sticky-product-bar :is(.s-button-primary, .s-quantity-input-button) {
     background: #231f2e !important;
     border-color: #2e2840 !important;
     color: #eeebf6 !important;
   }
-  body:has(.owr-app.ow-sig) .sticky-product-bar :is(.s-button-primary, .s-fast-checkout-button) * {
+  &.ow-sig-root body .sticky-product-bar :is(.s-button-primary, .s-fast-checkout-button) * {
     color: inherit !important;
   }
 }
@@ -389,7 +389,7 @@
     .product__description :is([style*='color'], font[color]) { color: inherit !important; }
   }
 
-  body:has(.owr-app.ow-sig) {
+  &.ow-sig-root body {
     .s-add-product-toast {
       border: 1px solid var(--n-line);
       background: var(--n-card);
@@ -410,7 +410,7 @@
 /* ---- The store's primary at night: the violet, so links, outlines and Salla's own
    components read on the night page instead of vanishing in near-black. ---- */
 @include dark-root {
-  body:has(.owr-app.ow-sig),
+  &.ow-sig-root body,
   body .owr-app.ow-sig {
     --color-primary: #7a5cec;
     --color-primary-dark: #6a4bdc;
@@ -485,12 +485,17 @@ $az-sparkles:
   radial-gradient(circle at 79% 26%, rgb(255 255 255 / 0.65) 0 1.4px, transparent 2px),
   radial-gradient(circle at 93% 70%, rgb(255 255 255 / 0.45) 0 1px, transparent 1.6px);
 
-@mixin az-banner-finish($base) {
-  background:
-    $az-sparkles,
+/* `$sparkles: false` where buttons sit on the finish (the game band, quick buy's game
+   card): the dots fell between the chips and read as stray marks. */
+@mixin az-banner-finish($base, $sparkles: true) {
+  $glow:
     radial-gradient(70% 140% at 0% 100%, color-mix(in srgb, var(--az-accent) 34%, transparent) 0%, transparent 62%),
-    radial-gradient(45% 120% at 100% 0%, color-mix(in srgb, var(--az-accent) 16%, transparent) 0%, transparent 70%),
-    $base !important;
+    radial-gradient(45% 120% at 100% 0%, color-mix(in srgb, var(--az-accent) 16%, transparent) 0%, transparent 70%);
+  @if $sparkles {
+    background: $az-sparkles, $glow, $base !important;
+  } @else {
+    background: $glow, $base !important;
+  }
 }
 
 html body .owr-app.owr-app.owr-app.ow-sig .site-header__bar {
@@ -512,19 +517,19 @@ html body .owr-app.owr-app.owr-app.ow-sig .store-footer {
 /* The same finish on the game page's dark band (phones), its hero (wide screens) and
    quick buy's picked-game card. */
 html body .owr-app.owr-app.owr-app.ow-sig {
-  .owq.owq:not(.owq--embedded) .owq-topbar { @include az-banner-finish(var(--az-ink)); }
-  .owq--embedded.owq--embedded > .owq-hero { @include az-banner-finish(var(--az-ink)); }
+  .owq.owq:not(.owq--embedded) .owq-topbar { @include az-banner-finish(var(--az-ink), false); }
+  .owq--embedded.owq--embedded > .owq-hero { @include az-banner-finish(var(--az-ink), false); }
   @media (min-width: 768px) {
-    .owq.owq:not(.owq--embedded) .owq-hero { @include az-banner-finish(var(--az-ink)); }
+    .owq.owq:not(.owq--embedded) .owq-hero { @include az-banner-finish(var(--az-ink), false); }
   }
 }
 
 @include dark-root {
   body .owr-app.owr-app.owr-app.owr-app.ow-sig {
-    .owq.owq:not(.owq--embedded) .owq-topbar { @include az-banner-finish(#0a0910); }
-    .owq--embedded.owq--embedded > .owq-hero { @include az-banner-finish(#0a0910); }
+    .owq.owq:not(.owq--embedded) .owq-topbar { @include az-banner-finish(#0a0910, false); }
+    .owq--embedded.owq--embedded > .owq-hero { @include az-banner-finish(#0a0910, false); }
     @media (min-width: 768px) {
-      .owq.owq:not(.owq--embedded) .owq-hero { @include az-banner-finish(#0a0910); }
+      .owq.owq:not(.owq--embedded) .owq-hero { @include az-banner-finish(#0a0910, false); }
     }
   }
 }
@@ -547,5 +552,13 @@ html body .owr-app.owr-app.owr-app.ow-sig {
 @include dark-root {
   body .owr-app.ow-sig .banner img {
     background-color: var(--n-raised) !important;
+  }
+}
+
+@include dark-root {
+  body .owr-app.ow-sig :is(.owq-picked__change, .qbp__change) {
+    border-color: var(--n-line, #2e2840) !important;
+    background: var(--n-raised, #221d2e) !important;
+    color: var(--n-text, #f1eef8) !important;
   }
 }

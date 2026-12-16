@@ -1095,3 +1095,61 @@ html.dark body.index .owr-app.ow-sig .site-header__actions .site-header__color-s
 html:not(.dark) body .owr-app .qbp .qbp__lead { color: #5f5973 !important; }
 html:not(.dark) body .owr-app .owq-pay__item.is-active span:not([class]) { color: #5f5973; }
 html:not(.dark) body .owr-app .site-header .owr-search-trigger span { color: #6b6580 !important; }
+
+/* Quick buy lays its packs out itself (three columns, or two rows that slide): the
+   game page's phone pages of four by five must not place them, or they leave holes. */
+html body .owr-app .owq--embedded .owp.owp--paged > li {
+  grid-row: auto;
+  grid-column: auto;
+}
+
+html body .owr-app .owq--embedded .owp-pages {
+  display: none;
+}
+
+/* A pack named in words grows with its name: rows as tall as their longest name, never
+   below a size's height, so «هيبة 67 اليقطين» reads whole instead of squeezed. */
+html body .owr-app .owq--embedded .owp {
+  grid-template-rows: repeat(2, minmax(52px, auto));
+  align-items: stretch;
+}
+
+html body .owr-app .owq--embedded .owp:not(:has(> li:nth-child(7))) {
+  grid-template-rows: none;
+  grid-auto-rows: minmax(52px, auto);
+}
+
+html body .owr-app .owq--embedded .owp__pack--named {
+  block-size: auto;
+  min-block-size: 52px;
+  padding-block: 7px;
+}
+
+html body .owr-app .owq--embedded .owp__name {
+  max-inline-size: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* «تغيير» beside the picked pack (and the picked section): a small outlined pill, as
+   the game card's own «تغيير», not a bare underlined word. */
+html body .owr-app :is(.owq-picked__change, .qbp__change) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklab, var(--az-ink) 16%, white);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--az-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--az-ink) 8%, transparent);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+html body .owr-app :is(.owq-picked__change, .qbp__change):hover {
+  border-color: var(--az-accent);
+  background: color-mix(in oklab, var(--az-accent) 6%, white);
+}

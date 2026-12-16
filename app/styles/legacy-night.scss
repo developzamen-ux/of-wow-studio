@@ -1,0 +1,4 @@
+/* The old dark finish (games-luxe) on its own sheet: only stores without the signature
+   look (`ow-legacy` on <html>) use it, so ThemeLayout links it just for them and the
+   signature look's pages never parse or match its 1,000 rules. */
+@import './04-components/games-luxe';

@@ -1,5 +1,6 @@
 import { NativeAccountLinks } from '../games/NativeLinks';
 import { accentColor } from '../../lib/accentColor';
+import legacyNightCssUrl from '../../styles/legacy-night.scss?url';
 import { signatureFonts, signatureVars, storeIdentity, storeLook } from '../../lib/storeLook';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -179,11 +180,13 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
   const { scheme, toggleEnabled } = useColorScheme();
   const isDark = useIsDark(scheme);
   const hydrated = useHydrated();
+  // `ow-sig-root` / `ow-legacy` name the look on <html>, so the night rules pick their
+  // finish with a class instead of `html:has(.ow-sig)`, which re-checks the whole page
+  // on every change and cost the game page seconds of style work on a phone.
+  const signature = storeLook(theme?.settings) === 'signature';
+  const htmlClass = [isDark ? 'dark' : '', signature ? 'ow-sig-root' : 'ow-legacy'].filter(Boolean).join(' ');
   useDocumentClass({
-    html:
-      !toggleEnabled || hydrated
-        ? { 'data-color-scheme': scheme, ...(isDark ? { class: 'dark' } : {}) }
-        : {},
+    html: !toggleEnabled || hydrated ? { 'data-color-scheme': scheme, class: htmlClass } : {},
   });
 
   // Keeps the dock and buy bars above Salla's own bottom alert.
@@ -194,13 +197,14 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     ? ' square-photos--cover'
     : '';
 
-  const signature = storeLook(theme?.settings) === 'signature';
   const accent = signature ? null : accentColor(theme?.settings);
   return (
     <>
       {/* The merchant's accent colour, server-rendered so the first paint already has it. */}
       {accent && <style>{`:root{--gx-accent:${accent}}`}</style>}
       {/* The signature look: the theme's own palette in place of the store colour. */}
+      {/* The old dark finish, only for stores without the signature look. */}
+      {!signature && <link rel="stylesheet" href={legacyNightCssUrl} precedence="default" />}
       {signature && <link rel="stylesheet" href={signatureFonts(storeIdentity(theme?.settings))} precedence="default" />}
       {signature && <style>{`body{${signatureVars(storeIdentity(theme?.settings))}}`}</style>}
       <div

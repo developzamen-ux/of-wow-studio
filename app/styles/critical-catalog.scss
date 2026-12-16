@@ -40,12 +40,12 @@
 
 @import './05-utilities/font-customization';
 
-@import './04-components/games-luxe';
+/* games-luxe (the store look's old night finish) and games-banners (home banners) stay out:
+   neither is on these pages' first screen of the default look; app.css brings them. */
 @import './04-components/games-signature';
 @import './04-components/games-packpage';
 @import './04-components/games-homepage';
 @import './04-components/games-bolt';
-@import './04-components/games-banners';
 @import './04-components/games-quickpage';
 @import './04-components/games-night';
 

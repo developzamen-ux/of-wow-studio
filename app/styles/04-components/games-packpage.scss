@@ -807,3 +807,16 @@ $pp: 'html body .owr-app .owq.owq:not(.owq--embedded)';
     }
   }
 }
+
+/* A pack named in words grows with its name on the game page too: at least a size's
+   height, taller when the name takes two lines, never clipped. */
+html body .owr-app .owq:not(.owq--embedded) .owp__pack--named {
+  block-size: auto !important;
+  min-block-size: 56px;
+  padding-block: 8px !important;
+}
+
+html body .owr-app .owq:not(.owq--embedded) .owp__name {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}

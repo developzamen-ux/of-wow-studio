@@ -14,14 +14,15 @@
 }
 
 /* The old dark finish (games-luxe), for stores without the signature look. With the
-   signature on, dark mode is the same signature in night colours instead. */
+   signature on, dark mode is the same signature in night colours instead. `ow-legacy` on
+   <html> (ThemeLayout) marks a store without the signature. */
 @mixin dark-root-legacy {
-  html[data-color-scheme='dark']:not(:has(.ow-sig)) {
+  html[data-color-scheme='dark'].ow-legacy {
     @content;
   }
 
   @media (prefers-color-scheme: dark) {
-    html[data-color-scheme='system']:not(:has(.ow-sig)) {
+    html[data-color-scheme='system'].ow-legacy {
       @content;
     }
   }

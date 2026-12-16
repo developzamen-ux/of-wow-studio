@@ -127,8 +127,8 @@
   }
 }
 
-/* Last: the dark-mode luxury finish (metal accents, gilded titles, framed cards). */
-@import './04-components/games-luxe';
+/* The old dark finish (games-luxe) is its own sheet, legacy-night.scss, linked by
+   ThemeLayout only for stores without the signature look. */
 
 /* The signature look (`.ow-sig`), over everything above in light mode. */
 @import './04-components/games-signature';
