@@ -508,3 +508,23 @@ html body .owr-app.owr-app.owr-app.ow-sig .store-footer {
     @include az-banner-finish(var(--sg-night));
   }
 }
+
+/* The same finish on the game page's dark band (phones), its hero (wide screens) and
+   quick buy's picked-game card. */
+html body .owr-app.owr-app.owr-app.ow-sig {
+  .owq.owq:not(.owq--embedded) .owq-topbar { @include az-banner-finish(var(--az-ink)); }
+  .owq--embedded.owq--embedded > .owq-hero { @include az-banner-finish(var(--az-ink)); }
+  @media (min-width: 768px) {
+    .owq.owq:not(.owq--embedded) .owq-hero { @include az-banner-finish(var(--az-ink)); }
+  }
+}
+
+@include dark-root {
+  body .owr-app.owr-app.owr-app.owr-app.ow-sig {
+    .owq.owq:not(.owq--embedded) .owq-topbar { @include az-banner-finish(#0a0910); }
+    .owq--embedded.owq--embedded > .owq-hero { @include az-banner-finish(#0a0910); }
+    @media (min-width: 768px) {
+      .owq.owq:not(.owq--embedded) .owq-hero { @include az-banner-finish(#0a0910); }
+    }
+  }
+}
