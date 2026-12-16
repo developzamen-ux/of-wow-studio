@@ -988,7 +988,9 @@ export function QuickBuy({
               {idHelp.image && <Image src={idHelp.image} alt={t('games.qb_where_id_alt', 'مكان الآيدي داخل اللعبة')} width={480} height={270} />}
             </details>
           )}
-          {allSoldOut && !explicitlyPicked ? null : details.data ? (
+          {/* A plainly sold-out pack gets only Salla's disabled «نفدت الكمية», which the note
+              above already says; a «notify me» pack keeps the form for its button. */}
+          {(allSoldOut && !explicitlyPicked) || selected.status === 'out' ? null : details.data ? (
             <>
             <div
               ref={formHost}
