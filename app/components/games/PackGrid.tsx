@@ -100,7 +100,7 @@ export function PackGrid({
 
   return (
     <>
-    <ul className={`owp${places ? ' owp--paged' : ''}`} ref={listRef} onScroll={places ? onScroll : undefined}>
+    <ul className={`owp${places ? ' owp--paged' : ''}${pickedIds ? ' owp--multi' : ''}`} ref={listRef} onScroll={places ? onScroll : undefined}>
       {ladder.map((pack, index) => {
         const saving = deals.get(pack.id);
         const place = placeOf(index);
@@ -118,6 +118,7 @@ export function PackGrid({
               onPointerDown={() => onPrefetch(pack.id)}
               onFocus={() => onPrefetch(pack.id)}
             >
+              {pickedIds && <span className="owp__check" aria-hidden="true" />}
               {pack.id === popularId ? (
                 <em className="owp__tag owp__tag--top">{t('games.grid_popular', 'الأكثر طلبًا')}</em>
               ) : saving ? (
@@ -153,6 +154,7 @@ export function PackGrid({
               onPointerDown={() => onPrefetch(pack.id)}
               onFocus={() => onPrefetch(pack.id)}
             >
+              {pickedIds && <span className="owp__check" aria-hidden="true" />}
               {off >= 1 && !pack.out && (
                 <em className="owp__tag">
                   {t('games.ladder_save', 'أوفر')} <bdi dir="ltr">{off}%</bdi>

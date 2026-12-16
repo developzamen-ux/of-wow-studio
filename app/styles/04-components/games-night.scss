@@ -562,3 +562,24 @@ html body .owr-app.owr-app.owr-app.ow-sig {
     color: var(--n-text, #f1eef8) !important;
   }
 }
+
+/* Picking several at night: the same accent light on the night card. */
+@include dark-root {
+  body .owr-app.ow-sig .owp--multi .owp__check {
+    box-shadow: 0 0 0 2px var(--n-card, #1a1722);
+  }
+  body .owr-app.ow-sig .owp--multi .owp__pack:not([aria-pressed='true']) .owp__check {
+    border-color: var(--n-line, #3a3350);
+    background: var(--n-card, #1a1722);
+  }
+  body .owr-app.ow-sig .owp--multi .owp__pack[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--az-accent) 30%, var(--n-card, #1a1722)) !important;
+    color: var(--n-text, #f1eef8) !important;
+  }
+  body .owr-app.ow-sig .owp--multi .owp__pack[aria-pressed='true'] :is(.owp__name, .owp__amount) {
+    color: var(--n-text, #f1eef8) !important;
+  }
+  body .owr-app.ow-sig .owp--multi .owp__pack[aria-pressed='true'] .owp__price {
+    color: color-mix(in oklab, var(--az-accent) 55%, white) !important;
+  }
+}

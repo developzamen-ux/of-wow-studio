@@ -1153,3 +1153,72 @@ html body .owr-app :is(.owq-picked__change, .qbp__change):hover {
   border-color: var(--az-accent);
   background: color-mix(in oklab, var(--az-accent) 6%, white);
 }
+
+/* ---- Picking several («اختيار متعدد»): each pick lights up in the identity's accent ----
+   An empty ring in the corner says «you can pick this»; picking fills the tile with the
+   accent's wash, rings it in the accent and fills the ring with a white tick, with a
+   small pop, so a shopper feels each choice land. Names wrap whole, never cut. */
+html body .owr-app .owp--multi .owp__pack {
+  position: relative;
+  overflow: visible;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+html body .owr-app .owp--multi .owp__check {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -7px;
+  inset-inline-end: -5px;
+  inline-size: 18px;
+  block-size: 18px;
+  box-shadow: 0 0 0 2px #fff;
+  border: 1.5px solid color-mix(in oklab, var(--az-ink) 22%, white);
+  border-radius: 50%;
+  background: #fff;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html body .owr-app .owp--multi .owp__pack[aria-pressed='true'] {
+  border: 2px solid var(--az-accent) !important;
+  background: color-mix(in oklab, var(--az-accent) 11%, white) !important;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--az-accent) 70%, transparent) !important;
+  color: var(--az-ink) !important;
+  animation: owp-pick 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html body .owr-app .owp--multi .owp__pack[aria-pressed='true'] .owp__check {
+  border-color: var(--az-accent);
+  background: var(--az-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")
+    center / 10px no-repeat;
+  transform: scale(1.12);
+}
+
+html body .owr-app .owp--multi .owp__pack[aria-pressed='true'] :is(.owp__name, .owp__amount) {
+  color: var(--az-ink) !important;
+}
+
+html body .owr-app .owp--multi .owp__pack[aria-pressed='true'] .owp__price {
+  color: color-mix(in oklab, var(--az-accent) 70%, var(--az-ink)) !important;
+}
+
+html body .owr-app .owp--multi .owp__name {
+  -webkit-line-clamp: 3;
+  max-inline-size: none;
+  padding-inline: 4px;
+}
+
+@keyframes owp-pick {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .owr-app .owp--multi .owp__pack[aria-pressed='true'] { animation: none; }
+}
+
+/* Room above the first row for the pick rings, which the sliding row would clip. */
+html body .owr-app .owp.owp--multi {
+  padding-block-start: 12px !important;
+}
