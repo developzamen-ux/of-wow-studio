@@ -583,3 +583,51 @@ html body .owr-app.owr-app.owr-app.ow-sig {
     color: color-mix(in oklab, var(--az-accent) 55%, white) !important;
   }
 }
+
+/* Quick buy's buy bar at night: the night card, its words in night ink, the cart a
+   night-glass pill, so nothing reads faint on a white card. */
+@include dark-root {
+  body .owr-app.ow-sig .owq--embedded .owq-buynow {
+    border-color: var(--n-line) !important;
+    background: var(--n-card) !important;
+    box-shadow: 0 0 0 1px var(--n-line), 0 -8px 28px rgb(0 0 0 / 0.45) !important;
+  }
+  body .owr-app.ow-sig .owq--embedded :is(.owq-buynow__what, .owq-buynow__price, .owq-buynow__price *) {
+    color: var(--n-text) !important;
+  }
+  body .owr-app.ow-sig .owq--embedded .owq-buynow__btn--cart {
+    border-color: var(--n-line) !important;
+    background: var(--n-raised) !important;
+    color: var(--n-text) !important;
+  }
+}
+
+/* Quick buy and the game page at night: the picked-pack row's divider and every field
+   (player ID, options) in night colours, never a white box with faint text. */
+@include dark-root {
+  body .owr-app.ow-sig .owq-picked {
+    border-color: var(--n-line) !important;
+  }
+  body .owr-app.ow-sig .owq :is(input:not([type='checkbox']):not([type='radio']), textarea, select, .s-form-control) {
+    border-color: var(--n-line) !important;
+    background-color: var(--n-raised) !important;
+    color: var(--n-text) !important;
+    caret-color: var(--az-accent);
+  }
+  body .owr-app.ow-sig .owq :is(input, textarea)::placeholder {
+    color: var(--n-muted) !important;
+    opacity: 1;
+  }
+  body .owr-app.ow-sig .owq :is(input, textarea, select, .s-form-control):focus {
+    border-color: var(--az-accent) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--az-accent) 28%, transparent) !important;
+  }
+  /* A field Salla marks as filled or valid turns mint by day; at night a quiet green edge. */
+  body .owr-app.ow-sig .owq :is(input, textarea, select, .s-form-control):is(.is-valid, .valid, [aria-invalid='false']) {
+    border-color: color-mix(in oklab, #22c55e 55%, var(--n-line)) !important;
+    background-color: color-mix(in oklab, #22c55e 8%, var(--n-raised)) !important;
+  }
+  body .owr-app.ow-sig .owq :is(.owq-form label, .s-product-options-option-label, .s-product-options-option-label *) {
+    color: var(--n-text);
+  }
+}
