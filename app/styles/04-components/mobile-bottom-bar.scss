@@ -426,3 +426,15 @@ salla-app-install-alert.s-app-install-alert-wrapper[position='bottom'] {
     }
   }
 }
+
+/* Arabic letters reach below the line (the tail of «ع», the dots of «ي»): give the label
+   room and never clip it, so «شراء سريع» under its raised icon reads whole. */
+.mobile-bottom-bar__inner .mobile-bottom-bar__label {
+  overflow: visible;
+  line-height: 16px !important;
+  padding-block-end: 1px;
+}
+
+.mobile-bottom-bar__inner .mobile-bottom-bar__item {
+  overflow: visible;
+}
