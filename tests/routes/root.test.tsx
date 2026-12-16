@@ -5,7 +5,12 @@ import { describe, it, expect, vi } from 'vitest';
 import type { ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import type { ThemeStylesheetProps } from '@salla.sa/twilight-theme-engine/tanstack';
-import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../app/lib/routeIds';
+import {
+  CATEGORY_ROUTE_ID,
+  HOME_ROUTE_ID,
+  PRODUCT_ROUTE_ID,
+  QUICK_BUY_ROUTE_ID,
+} from '../../app/lib/routeIds';
 
 const rendered = vi.hoisted(() => ({ stylesheet: null as ThemeStylesheetProps | null }));
 
@@ -56,9 +61,10 @@ vi.mock('../../app/components/layout/ThemeLayout', () => ({ ThemeLayout: () => n
 vi.mock('../../app/styles/app.css?url', () => ({ default: '/app.css' }));
 vi.mock('../../app/styles/critical.scss?inline', () => ({ default: '.home{color:red}' }));
 vi.mock('../../app/styles/critical-product.scss?inline', () => ({ default: '.pdp{color:blue}' }));
+vi.mock('../../app/styles/critical-catalog.scss?inline', () => ({ default: '.cat{color:green}' }));
 
 describe('root head', () => {
-  it('paints the home and product pages from their own critical CSS', async () => {
+  it('paints home, product, the game page and quick buy from their own critical CSS', async () => {
     const { Route } = await import('../../app/routes/__root');
     const Shell = (Route as unknown as { shellComponent: ComponentType }).shellComponent;
 
@@ -68,6 +74,8 @@ describe('root head', () => {
     expect(rendered.stylesheet?.critical).toEqual({
       [HOME_ROUTE_ID]: '.home{color:red}',
       [PRODUCT_ROUTE_ID]: '.pdp{color:blue}',
+      [CATEGORY_ROUTE_ID]: '.cat{color:green}',
+      [QUICK_BUY_ROUTE_ID]: '.cat{color:green}',
     });
   });
 

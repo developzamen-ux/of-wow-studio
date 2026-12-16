@@ -5,3 +5,6 @@ export const PRODUCT_ROUTE_ID = '/{-$locale}/$slug/p{$id}';
 export const HOME_ROUTE_ID = '/{-$locale}/';
 
 export const QUICK_BUY_ROUTE_ID = '/{-$locale}/quick-buy';
+
+// The engine's category route (generated): game pages are categories.
+export const CATEGORY_ROUTE_ID = '/{-$locale}/$slug/c{$id}';

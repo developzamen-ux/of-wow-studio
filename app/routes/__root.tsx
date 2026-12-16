@@ -18,11 +18,17 @@ import {
   shopperToggleEnabled,
 } from '../lib/colorScheme';
 import { appShell, type AppShellStore } from '../lib/appShell';
-import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../lib/routeIds';
+import {
+  CATEGORY_ROUTE_ID,
+  HOME_ROUTE_ID,
+  PRODUCT_ROUTE_ID,
+  QUICK_BUY_ROUTE_ID,
+} from '../lib/routeIds';
 import { withStoreOrganizationName, type AdaptedHeadResult } from '../lib/seoHead';
 import appCssUrl from '../styles/app.css?url';
 import homeCriticalCss from '../styles/critical.scss?inline';
 import productCriticalCss from '../styles/critical-product.scss?inline';
+import catalogCriticalCss from '../styles/critical-catalog.scss?inline';
 
 // Dev-only: reads the theme's local twilight.json (settings + components),
 // fills defaults, and lets you edit them live. Imported from the engine's `/dev`
@@ -67,6 +73,9 @@ export const Route = createRoot({
 const CRITICAL_CSS = {
   [HOME_ROUTE_ID]: import.meta.env.SSR ? homeCriticalCss : '',
   [PRODUCT_ROUTE_ID]: import.meta.env.SSR ? productCriticalCss : '',
+  // The game page (a category) and quick buy: where shoppers buy, so they paint first.
+  [CATEGORY_ROUTE_ID]: import.meta.env.SSR ? catalogCriticalCss : '',
+  [QUICK_BUY_ROUTE_ID]: import.meta.env.SSR ? catalogCriticalCss : '',
 };
 
 /**
@@ -144,7 +153,7 @@ function RootComponent() {
           </>
         )}
         {shell.manifest && <link rel="manifest" href={shell.manifest} />}
-        {/* Home and product paint from inline critical CSS; `bootClient` adds the full sheet once
+        {/* Home, product, category and quick buy paint from inline critical CSS; `bootClient` adds the full sheet once
             their first screen has painted. Other routes: the full sheet blocks, as before. */}
         <ThemeStylesheet href={appCssUrl} critical={CRITICAL_CSS} />
         <ThemeHeadContent />
