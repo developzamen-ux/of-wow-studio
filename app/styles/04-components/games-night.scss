@@ -528,3 +528,24 @@ html body .owr-app.owr-app.owr-app.ow-sig {
     }
   }
 }
+
+/* Loading placeholders at night: dark tiles with a soft violet sweep, not light ones glaring
+   on the dark page while the packs and lists load. */
+@include dark-root {
+  body .owr-app.ow-sig :is(.owp__ghost, .owq-ghost, .owq-loading span) {
+    background: linear-gradient(
+        90deg,
+        var(--n-raised),
+        color-mix(in srgb, var(--az-accent) 22%, var(--n-raised)),
+        var(--n-raised)
+      ) !important;
+    background-size: 200% 100% !important;
+  }
+}
+
+/* A banner image before it arrives: the night card colour, not a neutral grey box. */
+@include dark-root {
+  body .owr-app.ow-sig .banner img {
+    background-color: var(--n-raised) !important;
+  }
+}

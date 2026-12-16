@@ -1182,3 +1182,16 @@ body.topnav-is-dark .site-header__topnav {
 .owr-cart {
   display: none;
 }
+
+/* First paint, no jumps. The search popup (`<SallaSearch>`, mounted under the header) is a
+   modal, but its server placeholder drew a grey bar that took space, then vanished. */
+.owr-app > div:has(> .s-skeleton-search) {
+  display: none;
+}
+
+/* A home block holds an estimated height (often 350px) until it mounts. One whose content is
+   already server-rendered (a banner) needs none: on a phone the gap under it closed with a jump.
+   Empty blocks keep theirs as reserved space. */
+.owr-app section[data-live-block]:not(:empty) {
+  min-height: 0 !important;
+}
