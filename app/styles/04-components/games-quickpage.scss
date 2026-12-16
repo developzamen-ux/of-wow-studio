@@ -1134,19 +1134,19 @@ html body .owr-app .owq--embedded .owp__name {
 /* «تغيير» beside the picked pack (and the picked section): a small outlined pill, as
    the game card's own «تغيير», not a bare underlined word. */
 html body .owr-app :is(.owq-picked__change, .qbp__change) {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 34px;
-  padding: 0 14px;
-  border: 1px solid color-mix(in oklab, var(--az-ink) 16%, white);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--az-ink);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--az-ink) 8%, transparent);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  min-block-size: 34px !important;
+  padding: 0 14px !important;
+  border: 1px solid color-mix(in oklab, var(--az-ink) 16%, white) !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: var(--az-ink) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--az-ink) 8%, transparent) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease !important;
 }
 
 html body .owr-app :is(.owq-picked__change, .qbp__change):hover {
