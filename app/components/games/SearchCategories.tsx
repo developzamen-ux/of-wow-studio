@@ -1,7 +1,7 @@
+import { useLiveCategories } from '../../hooks/useLiveCategories';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { matchingTiles } from '../../lib/categoryTiles';
@@ -20,7 +20,7 @@ export function SearchCategories({ query }: { query: string }) {
   const { t, locale } = useTranslation();
   const { theme } = useTwilight();
   const ways = (theme?.settings as Record<string, unknown> | undefined)?.buy_ways;
-  const categories = useQuery(categoryApi.queries.list());
+  const categories = useLiveCategories();
   const [all, setAll] = useState(false);
   // The home grid's tiles: a country («سعودي») finds its card's one tile, not a tile of its own.
   const gameTiles = useGameTiles(categories.data);

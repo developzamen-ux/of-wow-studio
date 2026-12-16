@@ -1,3 +1,4 @@
+import { useLiveCategories } from '../../hooks/useLiveCategories';
 import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
@@ -19,7 +20,6 @@ import { packAmount } from '../../lib/packLadder';
 import { buildLadder, buildPackGrid, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
 import { PackPageReviews } from '../product/ProductReviews';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { QUICK_TYPES, buildQuickBuyGroups, buyWayFor, categoryNumber, gameSections, installmentFor, isCodesWay, payPair, pickedCategoryIds, quickBuyGroup, withoutEmptyWays } from '../../lib/quickBuyGroups';
 import { useCategoryChecks, useEmptyWays } from '../../hooks/useEmptyWays';
 import { useSavedIds } from '../../hooks/useSavedIds';
@@ -192,16 +192,21 @@ export function QuickBuy({
   const sections = (category?.sub_categories ?? category?.items ?? []).filter((c) => c?.url);
   const regionStep = (theme?.settings as { region_step?: unknown } | undefined)?.region_step !== false
     && isRegionSet(sections);
-  const regionIds = regionStep ? sections.map((c) => categoryNumber(c)) : [];
+  // A country with nothing to sell is not offered: no tab that opens on an empty page.
+  // With one country left, its packs show without the step.
+  const regionChecks = useCategoryChecks(regionStep ? sections.map((c) => categoryNumber(c)).filter(Boolean) : []);
+  const regionSections = sections.filter((c) => !regionChecks.empty.has(categoryNumber(c)));
+  const regionIds = regionStep ? regionSections.map((c) => categoryNumber(c)) : [];
+  const showRegions = regionStep && regionSections.length > 1;
   const [regionId, setRegionId] = useState('');
-  const activeRegion = regionStep ? (regionIds.includes(regionId) ? regionId : regionIds[0]) : '';
+  const activeRegion = regionStep ? (regionIds.includes(regionId) ? regionId : regionIds[0] ?? '') : '';
   const regional = useQuery({
     queryKey: ['games', 'quick-buy', 'all', activeRegion],
     queryFn: () => loadAll(activeRegion),
     enabled: !!activeRegion,
     staleTime: 60_000,
   });
-  const loadingRegion = regionStep && !regional.data;
+  const loadingRegion = regionStep && !!activeRegion && !regional.data;
   const loadingRest = !!pagination?.next && !!source.value && !regionStep;
   const rest = useQuery({
     queryKey: ['games', 'quick-buy', 'all', source.value],
@@ -262,7 +267,7 @@ export function QuickBuy({
   // The merchant's buy ways (theme setting `buy_ways`) give the tabs and the installment switch.
   const storePath = useStorePath();
   const goBack = useGoBack();
-  const categories = useQuery(categoryApi.queries.list());
+  const categories = useLiveCategories();
   const groups = useMemo(
     () =>
       buildQuickBuyGroups(
@@ -431,7 +436,7 @@ export function QuickBuy({
   }, [productDetails]);
 
   const regionSection = sections.find((c) => categoryNumber(c) === activeRegion);
-  const regionPicker = regionStep && (
+  const regionPicker = showRegions && (
     <section className="owq-card" aria-labelledby="owq-region">
       <h2 id="owq-region" className="owq-step">
         <i className="owq-step__n" aria-hidden="true">1</i>
@@ -442,7 +447,7 @@ export function QuickBuy({
         ) : t('games.qb_region', 'بلد الحساب')}
       </h2>
       <div className="owq-regions">
-        {sections.map((c) => {
+        {regionSections.map((c) => {
           const id = categoryNumber(c);
           return (
             <button
@@ -471,7 +476,7 @@ export function QuickBuy({
 
   if (!selected) {
     // A country with no packs right now: keep the country step so another can be picked.
-    return regionStep ? (
+    return showRegions ? (
       <div className={`owq${embedded ? ' owq--embedded' : ' container'}`}>
         <div className="owq-layout">
           {regionPicker}
@@ -547,7 +552,7 @@ export function QuickBuy({
     }
     return best ? String(best.id) : undefined;
   })();
-  const step = regionStep ? 1 : 0;
+  const step = showRegions ? 1 : 0;
   const blurb = category?.description?.replace(/<[^>]+>/g, '').trim();
 
   // The player ID is a text option of the pack itself, which the form draws; the
@@ -595,7 +600,9 @@ export function QuickBuy({
   // the merchant's long label and its repeated hint.
   const idLabel = t('games.qb_id_label', 'آيدي اللاعب');
   const idPlaceholder = t('games.qb_id_placeholder', 'اكتب أو الصق الآيدي');
-  const formProduct = useMemo(() => {
+  // Plain code, not a hook: this runs after the early return for a country with no packs,
+  // and a hook here made React fail on that page («Rendered fewer hooks»).
+  const formProduct = (() => {
     const data = details.data;
     if (!data || !idOption || !Array.isArray(data.options)) return data;
     return {
@@ -604,7 +611,7 @@ export function QuickBuy({
         o && String(o.id) === idOption ? { ...o, name: idLabel, placeholder: idPlaceholder, description: '' } : o
       ),
     } as typeof data;
-  }, [details.data, idOption, idLabel, idPlaceholder]);
+  })();
   const variant = nativePack?.product === productDetails
     ? variants.find((p) => p.valueId === nativePack?.value)
     : undefined;

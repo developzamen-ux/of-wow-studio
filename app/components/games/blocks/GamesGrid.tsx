@@ -1,7 +1,7 @@
+import { useLiveCategories } from '../../../hooks/useLiveCategories';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { blockLinkUrl } from '../../../lib/blockLink';
 import { categoryArt, linkKey } from '../../../lib/categoryArt';
 import { pickerValue } from '../../../lib/pickerValue';
@@ -154,10 +154,7 @@ export const GamesGrid = memo(function GamesGrid({ data }: GamesGridProps) {
   const { t } = useTranslation();
   const { theme } = useTwilight();
   const signature = storeLook(theme?.settings) === 'signature';
-  const categories = useQuery({
-    ...categoryApi.queries.list(),
-    enabled: source !== 'curated' || picked.some((tile) => !tile.image),
-  });
+  const categories = useLiveCategories({ enabled: source !== 'curated' || picked.some((tile) => !tile.image) });
   /* A store laid out as the tree (section → game → part): its sections are the chips,
      in the merchant's order, each with the icon its name calls for. Such a store's own
      categories come before cards picked earlier, as on the quick-buy page: a layout saved

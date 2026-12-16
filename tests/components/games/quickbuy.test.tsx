@@ -592,4 +592,26 @@ describe('QuickBuy short names and countries', () => {
     expect(view.queryAllByText('50 ريال')).toHaveLength(0);
     listMock.mockImplementation(() => Promise.resolve({ items: [], next: null }));
   });
+  it('leaves out a country with nothing to sell, and the step with it when one is left', async () => {
+    listMock.mockImplementation(((params: { sourceValue?: string }) =>
+      Promise.resolve({
+        items: params.sourceValue === '3'
+          ? []
+          : [item(5, { name: 'بطاقة ايتونز سعودي 50 ريال' }), item(6, { name: 'بطاقة ايتونز سعودي 100 ريال' })],
+        next: null,
+      })) as never);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const parent = {
+      ...(data([]) as object),
+      source: { type: 'categories', value: '1', entity: { id: 1, name: 'ايتونز', url: '/c1', sub_categories: [
+        { id: 2, id_: 2, name: 'سعودي', url: '/c2' },
+        { id: 3, id_: 3, name: 'أمريكي', url: '/c3' },
+      ] } },
+    };
+    const view = render(<QueryClientProvider client={client}><QuickBuy {...(parent as never)} /></QueryClientProvider>);
+    expect((await view.findAllByText('50 ريال')).length).toBeGreaterThan(0);
+    await waitFor(() => expect(view.queryByRole('button', { name: /أمريكي/ })).toBeNull());
+    expect(view.queryByText('بلد الحساب')).toBeNull();
+    listMock.mockImplementation(() => Promise.resolve({ items: [], next: null }));
+  });
 });

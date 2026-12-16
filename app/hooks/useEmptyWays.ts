@@ -25,7 +25,7 @@ export function useCategoryChecks(ids: string[]): { empty: Set<string>; done: bo
   const checks = useQueries({
     queries: ids.map((id) => ({
       queryKey: ['games', 'way-has-products', id],
-      queryFn: async () => (await productApi.list({ source: 'categories', sourceValue: id })).items.length > 0,
+      queryFn: async () => (await productApi.list({ source: 'categories', sourceValue: id, perPage: 1 })).items.length > 0,
       staleTime: 5 * 60_000,
     })),
   });

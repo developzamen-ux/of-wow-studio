@@ -1,7 +1,7 @@
+import { useLiveCategories } from '../../hooks/useLiveCategories';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { BottomSheet } from '../common';
 import { searchKey } from '../../lib/quickBuyGroups';
@@ -24,7 +24,7 @@ export function QuickBrowseSheet({ open, onClose }: QuickBrowseSheetProps) {
   const { t } = useTranslation();
   const [opened, setOpened] = useState(open);
   if (open && !opened) setOpened(true);
-  const categories = useQuery({ ...categoryApi.queries.list(), enabled: opened });
+  const categories = useLiveCategories({ enabled: opened });
   const tiles = useGameTiles(categories.data);
   const groups = useMemo(
     () => [...new Set(tiles.map((tile) => tile.group).filter((g): g is string => Boolean(g)))],

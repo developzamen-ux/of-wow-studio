@@ -1,7 +1,7 @@
+import { useLiveCategories } from '../../hooks/useLiveCategories';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { buildQuickBuyGroups, gameSections, pickedCategoryIds, quickBuyGroup } from '../../lib/quickBuyGroups';
@@ -25,7 +25,7 @@ export function useGameDestination(): GameDestination | undefined {
   const { theme } = useTwilight();
   const { locale } = useTranslation();
   const storePath = useStorePath();
-  const categories = useQuery({ ...categoryApi.queries.list(), enabled: !!id });
+  const categories = useLiveCategories({ enabled: !!id });
   const settings = theme?.settings as
     | { quick_buy?: unknown; buy_ways?: unknown; quick_buy_exclude?: unknown }
     | undefined;

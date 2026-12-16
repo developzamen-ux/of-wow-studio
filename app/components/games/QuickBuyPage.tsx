@@ -1,7 +1,7 @@
+import { useLiveCategories } from '../../hooks/useLiveCategories';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { product as productApi } from '@salla.sa/twilight-theme-engine/api/product';
 import { useNavigate, useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useRouterState } from '@tanstack/react-router';
@@ -78,7 +78,7 @@ export function QuickBuyPage() {
     );
   };
 
-  const categories = useQuery(categoryApi.queries.list());
+  const categories = useLiveCategories();
   const tiles = useGameTiles(categories.data);
   // With the merchant's buy ways the tiles are games, so the store's parent categories
   // («جميع المنتجات», «يلا لودو - تقسيط») are not chips over them.

@@ -1,6 +1,6 @@
+import { useLiveCategories } from '../../../hooks/useLiveCategories';
 import { memo, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { blockLinkUrl } from '../../../lib/blockLink';
@@ -102,7 +102,7 @@ export interface InstallmentRailProps {
 export const InstallmentRail = memo(function InstallmentRail({ data }: InstallmentRailProps) {
   const { t } = useTranslation();
   /* A card with no picture of its own takes the picture of the category it links to. */
-  const categories = useQuery(categoryApi.queries.list());
+  const categories = useLiveCategories();
   const storePath = useStorePath();
   const tiles = useGameTiles(categories.data as GroupableCategory[] | undefined);
   const { cards, picked } = useMemo(() => {

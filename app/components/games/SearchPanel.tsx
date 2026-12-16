@@ -1,7 +1,7 @@
+import { useLiveCategories } from '../../hooks/useLiveCategories';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
-import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { useNavigate } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { type CategoryTile } from '../../lib/categoryTiles';
@@ -77,7 +77,7 @@ export function SearchPanel({ term }: { term: string }) {
     return () => clearTimeout(timer);
   }, [value, term, navigate]);
 
-  const categories = useQuery({ ...categoryApi.queries.list(), enabled: !term });
+  const categories = useLiveCategories({ enabled: !term });
   // The same tiles as the home grid: a card sold per country (iTunes → سعودي / أمريكي)
   // is one tile, its countries a step inside it, not tiles of their own; under the
   // installment section, one tile per game sold in installments.
