@@ -631,3 +631,29 @@ html body .owr-app.owr-app.owr-app.ow-sig {
     color: var(--n-text);
   }
 }
+
+/* Game page and quick buy buy bar at night: the signature paints «اشتر الآن» in --sg-ink,
+   which turns light at night, so it read white on pale. At night it is the accent with
+   white words, and the cart square is night glass with a light icon. */
+@include dark-root {
+  body .owr-app.ow-sig .owq .sticky-product-bar salla-add-product-button .s-add-product-button-main .s-fast-checkout-button.s-fast-checkout-button {
+    border-color: var(--az-accent) !important;
+    background: var(--sg-ink-2, var(--az-accent)) !important;
+    background-color: var(--az-accent) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--az-accent) 70%, transparent) !important;
+  }
+  body .owr-app.ow-sig .owq .sticky-product-bar salla-add-product-button .s-fast-checkout-button * {
+    color: #fff !important;
+  }
+  body .owr-app.ow-sig .owq .sticky-product-bar salla-add-product-button salla-button .s-button-element {
+    border-color: var(--n-line) !important;
+    background-color: var(--n-raised) !important;
+    color: var(--n-text) !important;
+  }
+}
+@include dark-root {
+  body .owr-app.ow-sig .owq .sticky-product-bar salla-add-product-button salla-button .s-button-element {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eeebf6' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7A2 2 0 0 1 6.5 19Z'/%3E%3Cpath d='M12 11v6M9 14h6'/%3E%3C/svg%3E") !important;
+  }
+}
