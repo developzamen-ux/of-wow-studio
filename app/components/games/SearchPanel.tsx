@@ -4,14 +4,14 @@ import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { useNavigate } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { categoryTiles, type CategoryTile } from '../../lib/categoryTiles';
+import { type CategoryTile } from '../../lib/categoryTiles';
+import { useGameTiles } from '../../hooks/useGameTiles';
 import {
   addRecentSearch,
   clearRecentSearches,
   readRecentSearches,
   removeRecentSearch,
 } from '../../lib/recentSearches';
-import { useStorePath } from '../../hooks/useStorePath';
 import { useTileImage } from '../../hooks/useTileImage';
 
 /** How long the shopper pauses before the results follow what they typed. */
@@ -41,7 +41,6 @@ export function groupTiles(tiles: CategoryTile[]): { name?: string; tiles: Categ
 export function SearchPanel({ term }: { term: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const storePath = useStorePath();
   const [value, setValue] = useState(term);
   const [recent, setRecent] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
@@ -79,10 +78,10 @@ export function SearchPanel({ term }: { term: string }) {
   }, [value, term, navigate]);
 
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: !term });
-  const groups = useMemo(
-    () => groupTiles(categoryTiles(categories.data ?? [], storePath)),
-    [categories.data, storePath]
-  );
+  // The same tiles as the home grid: a card sold per country (iTunes → سعودي / أمريكي)
+  // is one tile, its countries a step inside it, not tiles of their own.
+  const tiles = useGameTiles(categories.data);
+  const groups = useMemo(() => groupTiles(tiles.filter((tile) => !tile.only)), [tiles]);
   const placeholder = t('games.search_placeholder', 'ابحث عن أي لعبة أو بطاقة تبيها');
 
   return (

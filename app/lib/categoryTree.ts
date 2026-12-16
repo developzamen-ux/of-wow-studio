@@ -53,6 +53,8 @@ export interface TreeGame {
   installment?: { id: string; name: string; url: string; image?: string; section: string };
   /** The game's sub-categories are the countries it is sold for (iTunes → سعودي / أمريكي). */
   byRegion: boolean;
+  /** The countries it is sold for («سعودي · أمريكي»), when `byRegion`: words a search finds it by. */
+  regions?: string[];
 }
 
 export interface StoreTree {
@@ -179,7 +181,7 @@ export function readStoreTree(
       // on the game's own page: its tab, and the «بطاقات | تقسيط» switch once it has a twin.
       if (!parts.length) parts.push({ label: DEFAULT_PART, ways: [{ id, label: DEFAULT_PART, url: toPath(game.url) }] });
       const image = imageOf(game) ?? parts.flatMap((p) => p.ways).find((w) => w.image)?.image;
-      games.push({ id, name, url: toPath(game.url), ...(image ? { image } : {}), section: sectionName, parts, byRegion });
+      games.push({ id, name, url: toPath(game.url), ...(image ? { image } : {}), section: sectionName, parts, byRegion, ...(byRegion ? { regions: children.map(nameOf).filter(Boolean) } : {}) });
     }
   }
 

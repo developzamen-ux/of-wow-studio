@@ -4,9 +4,9 @@ import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
 import { category as categoryApi } from '@salla.sa/twilight-theme-engine/api/category';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { categoryTiles, matchingTiles } from '../../lib/categoryTiles';
+import { matchingTiles } from '../../lib/categoryTiles';
+import { useGameTiles } from '../../hooks/useGameTiles';
 import { buyWayFor, searchKey } from '../../lib/quickBuyGroups';
-import { useStorePath } from '../../hooks/useStorePath';
 
 /** How many matching sections show before "show all": the products stay in view. */
 export const SEARCH_CATEGORIES_SHOWN = 3;
@@ -20,13 +20,11 @@ export function SearchCategories({ query }: { query: string }) {
   const { t, locale } = useTranslation();
   const { theme } = useTwilight();
   const ways = (theme?.settings as Record<string, unknown> | undefined)?.buy_ways;
-  const storePath = useStorePath();
   const categories = useQuery(categoryApi.queries.list());
   const [all, setAll] = useState(false);
-  const tiles = useMemo(
-    () => matchingTiles(categoryTiles(categories.data ?? [], storePath), query, searchKey),
-    [categories.data, storePath, query]
-  );
+  // The home grid's tiles: a country («سعودي») finds its card's one tile, not a tile of its own.
+  const gameTiles = useGameTiles(categories.data);
+  const tiles = useMemo(() => matchingTiles(gameTiles, query, searchKey), [gameTiles, query]);
   if (!tiles.length) return null;
   return (
     <section className="search-categories" aria-labelledby="search-categories-title">

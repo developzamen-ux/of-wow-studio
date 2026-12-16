@@ -183,7 +183,7 @@ export function foldGameSections(tiles: CategoryTile[], categories: readonly Gro
 export function treeTiles(tree: StoreTree, installmentBadge = 'تقسيط'): CategoryTile[] {
   const tiles: CategoryTile[] = [];
   for (const game of tree.games) {
-    const keywords = game.parts.flatMap((p) => [p.label, ...p.ways.map((w) => w.label)]).join(' ');
+    const keywords = [...game.parts.flatMap((p) => [p.label, ...p.ways.map((w) => w.label)]), ...(game.regions ?? [])].join(' ');
     const sells = { codes: game.parts.some((p) => p.ways.length > 1), installment: !!game.installment || game.parts.some((p) => p.installment) };
     tiles.push({ id: game.id, name: game.name, url: treeGameLink(game), group: game.section, ...(game.image ? { image: game.image } : {}), ...(keywords ? { keywords } : {}), sells });
   }
