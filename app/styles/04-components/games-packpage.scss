@@ -820,3 +820,17 @@ html body .owr-app .owq:not(.owq--embedded) .owp__name {
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
+
+/* Phones: the pack step keeps no heading, but «اختيار متعدد» stays, set at the end of a
+   slim row above the packs, so picking several is still one tap away. */
+@media (max-width: 767px) {
+  #{$pp} .owq-step-row {
+    display: flex !important;
+    justify-content: flex-end;
+    margin-block-end: 10px;
+  }
+
+  #{$pp} .owq-step-row .owq-step {
+    display: none;
+  }
+}

@@ -1271,7 +1271,7 @@ html body .owr-app :is(#{$ow-press}):active:not(:disabled) {
   transition-duration: 0.06s;
 }
 
-html body .owr-app :is(a, button, input, select, textarea, summary, [role='button'], [role='tab'], [tabindex]:not([tabindex='-1'])):focus-visible {
+html body .owr-app :is(a, button, summary, [role='button'], [role='tab'], [tabindex]:not([tabindex='-1'])):not(input, textarea, select):focus-visible {
   outline: 2px solid var(--az-accent) !important;
   outline-offset: 2px;
 }
@@ -1285,4 +1285,24 @@ html body .owr-app :is(a, button, [role='button'], [role='tab']):focus:not(:focu
     transform: none !important;
     transition: none;
   }
+}
+
+/* Typing fields show focus with their own edge and a soft glow, not a second ring. */
+html body .owr-app :is(.qbp__search, .quick-browse__search):focus {
+  outline: none;
+  border-color: var(--az-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--az-accent) 20%, transparent) !important;
+}
+
+/* The search page field: one rounded frame. The input inside is bare, so no inner box or
+   second ring shows; the frame itself takes the accent while typing. */
+html body .owr-app .ow-search__field :is(input, input:focus, input:focus-visible) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html body .owr-app .ow-search__field:focus-within {
+  border-color: var(--az-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--az-accent) 20%, transparent) !important;
 }
