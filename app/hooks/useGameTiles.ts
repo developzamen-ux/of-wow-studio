@@ -5,6 +5,7 @@ import { categoryTiles, foldGameSections, gameTiles, treeTiles, type CategoryTil
 import { readStoreTree } from '../lib/categoryTree';
 import { buildQuickBuyGroups, type GroupableCategory } from '../lib/quickBuyGroups';
 import { useStorePath } from './useStorePath';
+import { useCategoryChecks } from './useEmptyWays';
 
 /**
  * The store's categories as quick-browse tiles, as the leading games stores show them:
@@ -26,7 +27,7 @@ export function useGameTiles(
   const byGame = settings?.quick_browse_by_game !== false;
   const ways = settings?.buy_ways;
   const withImageOnly = options.withImageOnly === true;
-  return useMemo(() => {
+  const tiles = useMemo(() => {
     const list = categories ?? [];
     // A store laid out as the tree: its games are the tiles, its sections the chips.
     const tree = readStoreTree(list, storePath);
@@ -39,4 +40,13 @@ export function useGameTiles(
     const games = foldGameSections(gameTiles(tiles, buildQuickBuyGroups(list, ways, storePath, locale)), list);
     return withImageOnly ? games.filter((t) => t.image) : games;
   }, [categories, storePath, byRegion, byGame, ways, locale, withImageOnly, installmentBadge]);
+  // A game's installment tile («ايتونز تقسيط») leads nowhere while its category has no
+  // products: left out once the check says so (the game page hides that switch too).
+  const installmentIds = useMemo(() => tiles.filter((t) => t.only && t.id).map((t) => t.id as string), [tiles]);
+  const { empty } = useCategoryChecks(installmentIds);
+  return useMemo(
+    () => (empty.size ? tiles.filter((t) => !(t.only && t.id && empty.has(t.id))) : tiles),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tiles, [...empty].join()]
+  );
 }

@@ -79,9 +79,10 @@ export function SearchPanel({ term }: { term: string }) {
 
   const categories = useQuery({ ...categoryApi.queries.list(), enabled: !term });
   // The same tiles as the home grid: a card sold per country (iTunes → سعودي / أمريكي)
-  // is one tile, its countries a step inside it, not tiles of their own.
+  // is one tile, its countries a step inside it, not tiles of their own; under the
+  // installment section, one tile per game sold in installments.
   const tiles = useGameTiles(categories.data);
-  const groups = useMemo(() => groupTiles(tiles.filter((tile) => !tile.only)), [tiles]);
+  const groups = useMemo(() => groupTiles(tiles), [tiles]);
   const placeholder = t('games.search_placeholder', 'ابحث عن أي لعبة أو بطاقة تبيها');
 
   return (
