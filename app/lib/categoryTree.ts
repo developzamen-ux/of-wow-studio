@@ -194,7 +194,9 @@ export function readStoreTree(
     const image = imageOf(c);
     game.installment = { id, name: nameOf(c), url: toPath(c.url), section, ...(image ? { image } : {}) };
     const twinParts = kids(c);
-    if (!twinParts.length) {
+    // A card sold per country (ايتونز تقسيط → سعودي · أمريكي) is one installment page with
+    // its own country step, as its cash page is.
+    if (!twinParts.length || (game.byRegion && isRegionSet(twinParts))) {
       const part = game.parts.length === 1 ? game.parts[0] : undefined;
       if (part) attachInstallment(part, { id, label: 'تقسيط', url: toPath(c.url) });
       continue;

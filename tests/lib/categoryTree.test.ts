@@ -71,6 +71,17 @@ describe('store tree', () => {
     expect(tree.games.find((g) => g.name === 'روبلكس')?.parts.map((p) => p.label)).toEqual(['بطاقات']);
   });
 
+  it('pairs a card sold per country with its installment twin, countries and all', () => {
+    const store = STORE.map((s) =>
+      s.name === 'تقسيط' ? { ...s, sub_categories: [...s.sub_categories, c(53, 'ايتونز تقسيط', [c(531, 'سعودي'), c(532, 'أمريكي')])] } : s
+    );
+    const itunes = readStoreTree(store)!.games.find((g) => g.name === 'ايتونز')!;
+    expect(itunes.installment?.id).toBe('53');
+    expect(itunes.parts).toEqual([
+      { label: 'بطاقات', ways: [{ id: '20', label: 'بطاقات', url: '/c20' }], installment: { id: '53', label: 'تقسيط', url: '/c53' } },
+    ]);
+  });
+
   it('gives quick-buy groups per part, with the ways as tabs and the installment switch', () => {
     const groups = treeQuickBuyGroups(readStoreTree(STORE)!);
     expect(groups.map((g) => [g.name, g.tabs.map((t) => t.label), g.installment?.id])).toEqual([

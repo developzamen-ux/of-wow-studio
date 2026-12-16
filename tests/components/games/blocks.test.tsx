@@ -23,7 +23,8 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
 // The store's categories, read once by the blocks that fill themselves.
 let storeCategories: unknown[] = [];
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: (opts: { enabled?: boolean }) => ({ data: opts.enabled === false ? undefined : storeCategories }),
+  useQuery: (opts: { enabled?: boolean }) => ({ data: opts.enabled === false ? undefined : storeCategories }),  // Product checks for installment tiles: unknown, so nothing is left out.
+  useQueries: () => [],
 }));
 vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
   category: { queries: { list: () => ({ queryKey: ['categories'] }) } },

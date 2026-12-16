@@ -16,7 +16,8 @@ const tree = [
 ];
 
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: (o: { enabled?: boolean }) => ({ data: o.enabled ? tree : undefined, isPending: !o.enabled }),
+  useQuery: (o: { enabled?: boolean }) => ({ data: o.enabled ? tree : undefined, isPending: !o.enabled }),  // Product checks for installment tiles: unknown, so nothing is left out.
+  useQueries: () => [],
 }));
 vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
   category: { queries: { list: () => ({ queryKey: ['categories'] }) } },
