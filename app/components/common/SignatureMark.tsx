@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { FLAME_GOLD, FLAME_LEFT, FLAME_RIGHT } from './flame';
 
 export interface SignatureMarkProps {
   size?: number;
@@ -8,13 +9,13 @@ export interface SignatureMarkProps {
 }
 
 /**
- * The signature look's logo mark: an ink octagon in a silver rim, a silver arm and a
- * gold bolt making the V. Drawn as SVG so it stays sharp at every size.
+ * The signature look's logo mark: OF WOW's flame. The two outer tongues run from
+ * soft lilac to the identity's violet, so they read on the ink header and on a
+ * light page alike; the middle tongue is gold. Drawn as SVG so it stays sharp at every size.
  */
 export function SignatureMark({ size = 44, className, label = '' }: SignatureMarkProps) {
   const id = useId().replace(/:/g, '');
-  const body = `${id}-body`;
-  const silver = `${id}-silver`;
+  const violet = `${id}-violet`;
   const gold = `${id}-gold`;
   return (
     <svg
@@ -27,24 +28,18 @@ export function SignatureMark({ size = 44, className, label = '' }: SignatureMar
       aria-hidden={label ? undefined : true}
     >
       <defs>
-        <linearGradient id={body} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: 'var(--sg-glow, #3A1D8F)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--sg-night, #120828)' }} />
-        </linearGradient>
-        <linearGradient id={silver} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset=".55" stopColor="#D5D0E4" />
-          <stop offset="1" stopColor="#8E86A8" />
+        <linearGradient id={violet} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--sg-glow-soft, #CFC2F7)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--az-accent, #6E4FD8)' }} />
         </linearGradient>
         <linearGradient id={gold} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: 'var(--az-accent-hi, #FFE7A3)' }} />
-          <stop offset=".55" style={{ stopColor: 'var(--az-accent, #EEB32B)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--az-accent-lo, #B9790F)' }} />
+          <stop offset="0" stopColor="#FFE66B" />
+          <stop offset="1" stopColor="#FFC400" />
         </linearGradient>
       </defs>
-      <path d="M21 3h22l18 18v22L43 61H21L3 43V21Z" fill={`url(#${body})`} stroke={`url(#${silver})`} strokeWidth="2.5" />
-      <path d="M14 17h9l9 23-4 11Z" fill={`url(#${silver})`} />
-      <path d="M50 13H39l-8 20h7l-8 19 20-25h-8Z" fill={`url(#${gold})`} />
+      <path d={FLAME_LEFT} fill={`url(#${violet})`} />
+      <path d={FLAME_RIGHT} fill={`url(#${violet})`} />
+      <path d={FLAME_GOLD} fill={`url(#${gold})`} />
     </svg>
   );
 }
