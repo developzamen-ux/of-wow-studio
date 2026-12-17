@@ -29,6 +29,7 @@ import appCssUrl from '../styles/app.css?url';
 import homeCriticalCss from '../styles/critical.scss?inline';
 import productCriticalCss from '../styles/critical-product.scss?inline';
 import catalogCriticalCss from '../styles/critical-catalog.scss?inline';
+import { brandName } from '../lib/brandName';
 
 // Dev-only: reads the theme's local twilight.json (settings + components),
 // fills defaults, and lets you edit them live. Imported from the engine's `/dev`
@@ -52,8 +53,9 @@ const engineHead = (createRoot({}) as unknown as { options: { head?: RootHeadFn 
 
 function storeNameForOrganization(): string | undefined {
   try {
-    const name = getTwilightContext().settings?.store?.name;
-    return typeof name === 'string' && name.trim() ? name.trim() : undefined;
+    const ctx = getTwilightContext();
+    const name = brandName(ctx.settings?.store, ctx.settings?.theme?.settings, ctx.locale);
+    return name || undefined;
   } catch {
     return undefined;
   }
@@ -126,7 +128,9 @@ function RootComponent() {
   const ctx = getTwilightContext();
   const settings = readThemeSettings(ctx);
   const scheme = settingsColorScheme(settings);
-  const shell = appShell(readStore(ctx), settings, { lang: ctx.locale, dir: ctx.dir });
+  const store = readStore(ctx);
+  const named = brandName(store, settings, ctx.locale);
+  const shell = appShell(store && named ? { ...store, name: named } : store, settings, { lang: ctx.locale, dir: ctx.dir });
   return (
     <html lang={ctx.locale} dir={ctx.dir} data-color-scheme={scheme} suppressHydrationWarning>
       <head>

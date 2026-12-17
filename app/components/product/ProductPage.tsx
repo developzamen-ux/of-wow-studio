@@ -25,6 +25,7 @@ import { Image } from '@salla.sa/twilight-theme-engine/common';
 import { ProductsSlider } from '../home';
 import { usePackPage } from '../../hooks/usePackPage';
 import { ProductListSkeleton } from './ProductListSkeleton';
+import { useBrandName } from '../../hooks/useBrandName';
 
 /** Start the related fetch well before the section enters the viewport (CLS). */
 const BELOW_FOLD_ROOT_MARGIN = '800px 0px';
@@ -83,6 +84,7 @@ function RelatedProducts({ productId, title }: { productId: number; title: strin
  */
 export function ProductPage({ product: initialProduct, page }: ProductPageProps) {
   const { theme, store } = useTwilight();
+  const brand = useBrandName();
   const { t } = useTranslation();
   const { product } = useProduct(initialProduct);
   const { commentsKey } = useComments();
@@ -160,7 +162,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
               </span>
             )}
             <div className="ow-pbanner__copy">
-              {(product.category?.name || store?.name) && <span className="ow-pbanner__eyebrow">{product.category?.name || store?.name}</span>}
+              {(product.category?.name || brand) && <span className="ow-pbanner__eyebrow">{product.category?.name || brand}</span>}
               <p className="ow-pbanner__title">{product.name}</p>
             </div>
           </div>

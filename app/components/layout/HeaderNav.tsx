@@ -38,6 +38,7 @@ import { builtInMenuKind, type BuiltInMenuKind } from '../../lib/menuItemKind';
 import { canSwitchScope, openStoreSwitcher, type StoreSwitcher } from '../../lib/storeSwitchers';
 import { pruneUntitled } from '../../lib/menuOverflow';
 import { isCatchAll } from '../../lib/categoryTiles';
+import { useBrandName } from '../../hooks/useBrandName';
 
 interface HeaderNavProps {
   open: boolean;
@@ -213,7 +214,7 @@ interface NavHeadProps {
 function NavHead({ canGoBack, onBack, onClose }: NavHeadProps) {
   const { t } = useTranslation();
   const { store } = useTwilight();
-  const storeName = store?.name || 'Store';
+  const storeName = useBrandName() || 'Store';
   return (
     <div className="site-nav-drawer__head">
       <div className="site-nav-drawer__head-start">

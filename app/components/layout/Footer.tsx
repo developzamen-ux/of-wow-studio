@@ -15,6 +15,7 @@ import { ImageModal } from '@salla.sa/twilight-theme-engine/modal';
 import { MadeWithSalla } from '@salla.sa/twilight-theme-engine/layout';
 import { storeLook } from '../../lib/storeLook';
 import { menu } from '@salla.sa/twilight-theme-engine/api/menu';
+import { useBrandName } from '../../hooks/useBrandName';
 
 /**
  * The footer's row of links: the merchant's footer menu (pages, policies, blog…) laid out
@@ -347,16 +348,17 @@ function FooterApps({ className }: { className: string }) {
  *  with no logo uploaded shows its name instead, so the footer still says whose it is. */
 function FooterLogo({ className }: { className: string }) {
   const { store } = useTwilight();
+  const name = useBrandName();
   return (
     <Link
       to="/"
       className={`store-footer__logo inline-flex items-center m-0 transition-opacity hover:opacity-75 ${className}`}
     >
-      {!store.logo?.trim() && store.name && (
-        <span className="store-footer__name text-xl font-extrabold">{store.name}</span>
+      {!store.logo?.trim() && name && (
+        <span className="store-footer__name text-xl font-extrabold">{name}</span>
       )}
       <StoreLogo
-        alt={store.name || 'Store'}
+        alt={name || 'Store'}
         // ~3x the box below (180x44), so the CDN copy stays sharp on 2x/3x screens.
         width={540}
         height={132}
@@ -522,6 +524,7 @@ export interface FooterProps {
  */
 export function Footer({ inSheet = false }: FooterProps = {}) {
   const { store, theme } = useTwilight();
+  const name = useBrandName();
   const { t } = useTranslation();
   const year = new Date().getFullYear();
   const isCentered = theme.settings?.footer_layout === 'centered';
@@ -563,12 +566,12 @@ export function Footer({ inSheet = false }: FooterProps = {}) {
         <span className={`text-sm copyright-text ${isDark ? 'text-gray-400' : 'text-gray-700'}`}>
           <HookSlot
             name="copyright"
-            context={{ storeName: store.name }}
+            context={{ storeName: name }}
             fallback={
               <>
                 {t('blocks.footer.copyright', 'All rights reserved')}{' '}
                 <Link to="/" className="transition-opacity hover:opacity-75 hover:text-primary">
-                  {store.name}
+                  {name}
                 </Link>{' '}
                 © {year}
                 <MadeWithSalla className="ms-2" />

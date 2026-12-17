@@ -1,6 +1,7 @@
 import { withHead } from '@salla.sa/twilight-theme-engine/tanstack';
 import type { HeadDescriptor } from '@salla.sa/twilight-theme-engine/utils/head';
 import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/product';
+import { brandName } from './brandName';
 
 /** Merchant SEO fields on a product detail payload (engine types only list `title`). */
 export type ProductSeoMetadata = {
@@ -17,9 +18,18 @@ type StoreLike = {
 
 /** Minimal head-context shape (avoids a non-public `twilight/context` import). */
 export type ThemeHeadContext = {
+  locale?: string;
   settings?: {
     store?: StoreLike;
+    theme?: { settings?: unknown };
   };
+};
+
+/** The store as the theme names it (the `brand_name` setting, else its name in Salla). */
+const namedStore = (ctx: ThemeHeadContext): StoreLike => {
+  const store = ctx.settings?.store;
+  const name = brandName(store, ctx.settings?.theme?.settings, ctx.locale);
+  return (name ? { ...store, name } : store) as StoreLike;
 };
 
 const BASIC_ENTITIES: Record<string, string> = {
@@ -120,7 +130,7 @@ export function withThemeHead<T>(
   return withHead(route as Parameters<typeof withHead>[0], (result, ctx, data) => {
     const themeCtx = ctx as ThemeHeadContext;
     const afterCaller = extend ? extend(result, themeCtx, data as T) : result;
-    return applyThemeTitleSuffix(afterCaller, themeCtx.settings?.store);
+    return applyThemeTitleSuffix(afterCaller, namedStore(themeCtx));
   });
 }
 
@@ -173,7 +183,7 @@ export function extendProductHead(
   const product = data?.product;
   if (!product) return result;
 
-  const storeName = ctx.settings?.store?.name ?? '';
+  const storeName = namedStore(ctx)?.name ?? '';
   const description = productSeoDescription(product);
   const title = productSeoTitle(product, storeName);
 

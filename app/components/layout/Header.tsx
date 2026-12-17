@@ -25,6 +25,7 @@ import { HeaderNav } from './HeaderNav';
 import { HeaderTopnav } from './HeaderTopnav';
 import { formatCount, useCartCount } from '../../hooks/useCartCount';
 import { PageAdvertisements } from './PageAdvertisements';
+import { useBrandName } from '../../hooks/useBrandName';
 
 
 const openScopes = () => window.salla?.event?.dispatch('scopes::open');
@@ -98,6 +99,7 @@ function ScopeButton({ label }: { label: string }) {
  *  phone and email are in the footer, under its description. */
 function HeaderIntro({ isHomePage }: { isHomePage: boolean }) {
   const { store } = useTwilight();
+  const name = useBrandName();
   // The page's `<h1>` on home. `isHomePage` is the route match, which the server
   // and the client agree on (unlike `useIsHome()`, e.g. on a 404), so the `<h1>`
   // is in the SSR HTML without a hydration mismatch.
@@ -107,7 +109,7 @@ function HeaderIntro({ isHomePage }: { isHomePage: boolean }) {
   return (
     <div className="site-header__intro">
       <div className="container site-header__intro-inner">
-        <Title className="site-header__intro-title">{store?.name}</Title>
+        <Title className="site-header__intro-title">{name}</Title>
         {store?.description && (
           <div
             className="site-header__intro-text"
@@ -154,6 +156,7 @@ interface HeaderProps {
 export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = {}) {
   const { store, theme } = useTwilight();
   const { t, locale } = useTranslation();
+  const name = useBrandName();
   const openSearch = useOpenSearch();
   const isDefaultLayout = theme?.settings?.header_layout !== 'lite';
   const signature = storeLook(theme?.settings) === 'signature';
@@ -320,10 +323,10 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               />
               {/* With no intro row, the home page's only `<h1>` is the store name here,
                   as in the engine Header. */}
-              <BrandName className="sr-only">{store?.name || 'Store'}</BrandName>
-              {store?.name && (
+              <BrandName className="sr-only">{name || 'Store'}</BrandName>
+              {name && (
                 <span className="owr-brand-text" aria-hidden="true">
-                  {store.name}
+                  {name}
                   {/* The merchant's slogan from the store settings, under the name. */}
                   {store.slogan?.trim() && <small className="owr-brand-slogan">{store.slogan.trim()}</small>}
                 </span>

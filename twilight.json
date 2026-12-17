@@ -801,6 +801,21 @@
         {
             "type": "string",
             "format": "text",
+            "icon": "sicon-store",
+            "id": "brand_name",
+            "label": "الاسم في الهيدر",
+            "description": "الاسم اللي يظهر للعملاء في رأس الصفحة وأسفلها وعنوان التبويب، بالكتابة اللي تبيها. فاضي = اسم المتجر من إعدادات سلة.",
+            "value": "",
+            "required": false,
+            "placeholder": "مثال: أف واو",
+            "groups": [
+                "header"
+            ],
+            "multilanguage": true
+        },
+        {
+            "type": "string",
+            "format": "text",
             "icon": "sicon-megaphone",
             "id": "announcement_text",
             "label": "نص شريط الإعلان",
