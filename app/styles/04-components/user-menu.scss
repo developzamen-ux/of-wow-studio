@@ -129,10 +129,21 @@
 /* ── Dark mode ────────────────────────────────────────────────────────────
    (The masked icons take `dark:bg-muted` in `account-menu-icon` above, so items
    that keep the component's own SVG, like loyalty, don't get a filled square.)
-   The panel takes the dark surface (bg-white), but `<salla-user-menu>` colours
+   `<salla-user-menu>` paints its panel a literal white (given the dark surface below) and colours
    its text and icons with literal greys (#444 items, #9ca3af icons, #374151 login
    icon), which sink into it. Lighten them while the page is dark; the logout
    item keeps its red. Light mode is the component's own CSS. */
+/* The panel itself: the component paints it a literal white, which the light text
+   above would vanish into. Two classes deep so it beats the component's one. */
+.s-user-menu-toggler .s-user-menu-dropdown {
+  @apply dark:bg-surface dark:shadow-black/40;
+}
+
+/* The line under the customer's name, which the component draws in a light grey. */
+.s-user-menu-dropdown-header {
+  @apply dark:border-gray-200;
+}
+
 .s-user-menu-dropdown-item a {
   @apply dark:text-main dark:hover:bg-gray-100;
 }
