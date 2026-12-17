@@ -15,8 +15,7 @@ import { MultiPickPanel, type PickedPack } from './MultiPickPanel';
 import { PackLadder, amountText } from './PackLadder';
 import { PackGrid } from './PackGrid';
 import { EdgeStrip } from './EdgeStrip';
-import { BrandFlame } from '../common/BrandFlame';
-import { FLAME } from '../common/flame';
+import { VictorBolt } from '../common/VictorBolt';
 import { packAmount } from '../../lib/packLadder';
 import { buildLadder, buildPackGrid, ladderPicker } from '../../lib/packLadder';
 import { FormSavedIds } from './FormSavedIds';
@@ -680,7 +679,7 @@ export function QuickBuy({
               {codes ? (
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="10" rx="2.5" /><path d="M7 12h4M15 12h2" /></svg>
               ) : (
-                <svg viewBox="14 3 35 59" width="18" height="18" fill="currentColor">{FLAME.map((d) => <path key={d} d={d} />)}</svg>
+                <svg viewBox="16 10 38 46" width="18" height="18" fill="currentColor"><path d="M50 13H39l-8 20h7l-8 19 20-25h-8Z" /></svg>
               )}
             </span>
             <span className="owq-tabs__text">
@@ -732,7 +731,7 @@ export function QuickBuy({
       )}
 
       <header className="owq-hero">
-        {!embedded && <BrandFlame className="ow-bolt--hero" />}
+        {!embedded && <VictorBolt className="ow-bolt--hero" />}
         {heroImage ? (
           <Image src={heroImage} alt="" width={64} height={64} className="owq-hero__img" priority />
         ) : (

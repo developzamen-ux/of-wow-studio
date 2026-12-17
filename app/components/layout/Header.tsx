@@ -325,7 +325,9 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
                 <span className="owr-brand-text" aria-hidden="true">
                   {store.name}
                   {/* The merchant's slogan from the store settings, under the name. */}
-                  {store.slogan?.trim() && <small className="owr-brand-slogan">{store.slogan.trim()}</small>}
+                  {(store.slogan?.trim() || (signature ? t('games.sig_slogan', 'أبشر بعزّك') : '')) && (
+                    <small className="owr-brand-slogan">{store.slogan?.trim() || t('games.sig_slogan', 'أبشر بعزّك')}</small>
+                  )}
                 </span>
               )}
             </Link>
