@@ -773,3 +773,30 @@ html body .owr-app.owr-app.owr-app.ow-sig {
     border-color: var(--az-accent) !important;
   }
 }
+
+/* The account pages' side menu at night (games-base.css paints it, and the inline
+   `<salla-user-menu>` list in it, a near-white violet): the night card with its hairline;
+   hover and the current page in the raised night tones, the current page's text violet. */
+@include dark-root {
+  body .owr-app.owr-app.ow-sig #main-content nav.sidebar,
+  body .owr-app.owr-app.ow-sig #main-content nav.sidebar .s-user-menu-inline {
+    background: var(--n-card) !important;
+    border-color: var(--n-line) !important;
+  }
+  body .owr-app.owr-app.ow-sig #main-content nav.sidebar .s-user-menu-inline {
+    border: 0 !important;
+  }
+  body .owr-app.owr-app.ow-sig #main-content nav.sidebar a {
+    color: var(--n-text) !important;
+  }
+  body .owr-app.owr-app.ow-sig #main-content nav.sidebar a:is(:hover, :focus-visible) {
+    background: var(--n-raised) !important;
+  }
+  body .owr-app.owr-app.ow-sig #main-content nav.sidebar a[aria-current='page'] {
+    background: color-mix(in oklab, var(--az-accent) 28%, var(--n-card)) !important;
+    color: var(--az-accent-lo) !important;
+  }
+  body .owr-app.owr-app.ow-sig #main-content nav.sidebar .s-user-menu-dropdown-item-logout a {
+    color: #ff6b63 !important;
+  }
+}
