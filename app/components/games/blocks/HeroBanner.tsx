@@ -9,6 +9,7 @@ import { useMotionAllowed } from '../../../hooks/useMotionAllowed';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { StoreLogo } from '../../common/StoreLogo';
 import { storeLook } from '../../../lib/storeLook';
+import { FLAME } from '../../common/flame';
 
 interface HeroSlide {
   image?: string;
@@ -249,8 +250,8 @@ function SignatureSlide({ kind, art }: { kind: number; art: readonly string[] })
           </span>
         ))}
         <span className="owb__coin">
-          <svg viewBox="29 12 22 42" width="22" height="22" fill="currentColor">
-            <path d="M50 13H39l-8 20h7l-8 19 20-25h-8Z" />
+          <svg viewBox="14 3 35 59" width="22" height="22" fill="currentColor">
+            {FLAME.map((d) => <path key={d} d={d} />)}
           </svg>
         </span>
       </span>

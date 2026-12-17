@@ -19,7 +19,7 @@ import { useSavedIds } from '../../hooks/useSavedIds';
 import { useIdGame } from '../../hooks/useIdGame';
 import { playerIdFieldOf } from '../../lib/savedIds';
 import { BlockHookSlot } from '../common';
-import { VictorBolt } from '../common/VictorBolt';
+import { BrandFlame } from '../common/BrandFlame';
 import { storeLook } from '../../lib/storeLook';
 import { Image } from '@salla.sa/twilight-theme-engine/common';
 import { ProductsSlider } from '../home';
@@ -153,7 +153,7 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
                 <Image src={String(product.image?.url || product.images?.[0]?.url)} alt="" width={160} height={160} objectFit="cover" sizes="160px" srcSetWidths={[160]} />
               </span>
             )}
-            <VictorBolt />
+            <BrandFlame />
             {(product.image?.url || product.images?.[0]?.url) && (
               <span className="ow-pbanner__img">
                 <Image src={String(product.image?.url || product.images?.[0]?.url)} alt="" width={72} height={72} objectFit="cover" sizes="72px" srcSetWidths={[72, 144]} />
